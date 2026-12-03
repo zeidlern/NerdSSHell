@@ -82,7 +82,7 @@ async function listDirectory(remote, requested = '~', { signal, timeoutMs = 2000
 }
 
 /** Explicit single-file download. Never opens files, executes them or overwrites a local target. */
-async function download(remote, requested, destination, { signal, progress, timeoutMs = 20000, idleTimeoutMs = 30000 } = {}) {
+async function download(remote, requested, destination, { signal, progress, expectedSize = null, timeoutMs = 20000, idleTimeoutMs = 30000 } = {}) {
   remotePath(requested);
   if (!path.isAbsolute(destination)) throw new Error('Choose an absolute local destination.');
   for (const n of [timeoutMs, idleTimeoutMs]) if (!Number.isInteger(n) || n < 1 || n > 300000) throw new Error('Invalid download timeout.');
@@ -99,6 +99,7 @@ async function download(remote, requested, destination, { signal, progress, time
     const before = await req('lstat', target);
     if (!before.isFile() || before.isSymbolicLink?.()) throw new Error('Download supports regular files only, not folders or symbolic links.');
     if (!Number.isSafeInteger(before.size) || before.size < 0) throw new Error('Invalid remote file size.');
+    if (expectedSize !== null && before.size !== expectedSize) throw new Error('The remote file size changed since the folder was listed. Refresh and select the file again.');
     handle = await req('open', target, 'r');
     const opened = await req('fstat', handle);
     if (!opened.isFile() || opened.size !== before.size || opened.mtime !== before.mtime) throw new Error('The remote file changed before download. Refresh and try again.');

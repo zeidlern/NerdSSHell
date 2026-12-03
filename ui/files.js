@@ -80,7 +80,7 @@
       const item = this.selected();
       if (this.disposed || !this.visible || !this.connected || this.loading || item?.kind !== 'file') return null;
       // Capture owner and path before any native dialog/await.
-      return this.api.downloadFile(this.key, item.path);
+      return this.api.downloadFile(this.key, this.browserId, item.path);
     }
     destroy() { if (this.disposed) return; this.cancel(); this.disposed = true; this.changed = () => {}; }
   }

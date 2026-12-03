@@ -32,6 +32,8 @@ Uploads use temporary remote files and publish to the final path. Replacing an e
 
 Select a remote file and choose the download control or supported Remote-to-Local drag. Confirm the local destination. Downloads publish to a **new local filename**; they do not silently overwrite an existing local file. Choose a different filename when the destination already exists.
 
+If the server reports a file size in the folder listing, a download checks that the size still matches before reading the file. If the size changed, refresh the Remote listing and review the file again.
+
 Opening a remote file in the browser is not an instruction to execute it. Treat downloaded scripts and executables as untrusted until reviewed. Nothing should be launched simply because transfer completed.
 
 ## Progress, cancellation and isolation

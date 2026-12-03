@@ -91,8 +91,8 @@ function createFileOperations({ forKey, getRemote, dialog, getWindow, confirm, e
       } }));
   }
 
-  function downloadTo(owner, source, target) {
-    return runTransfer(owner, sftp.downloadName(source), options => download(owner.remote, source, target, options));
+  function downloadTo(owner, source, target, expectedSize) {
+    return runTransfer(owner, sftp.downloadName(source), options => download(owner.remote, source, target, { ...options, expectedSize }));
   }
 
   function register(handle) {
@@ -111,15 +111,16 @@ function createFileOperations({ forKey, getRemote, dialog, getWindow, confirm, e
     });
     handle('cancelFileList', (key, browserId) => listings.cancel(key, browserId));
     handle('browserUpload', (key, directory, dropped) => uploadSelection(capturePane(key), directory, dropped));
-    handle('downloadFile', async (key, source) => {
+    handle('downloadFile', async (key, browserId, source) => {
       sftp.remotePath(source);
       const owner = capturePane(key);
+      const remoteSelection = files.captureRemote(key, browserId, source);
       const result = await dialog.showSaveDialog(getWindow(), {
         title: `Download from ${owner.remote.profile.name} (choose a new filename)`, defaultPath: sftp.downloadName(source)
       });
       if (result.canceled || !result.filePath) return null;
-      owner.validate();
-      return downloadTo(owner, source, result.filePath);
+      remoteSelection.validate();
+      return downloadTo(owner, source, result.filePath, remoteSelection.size);
     });
     handle('localFilesList', (key, browserId, directory = '~') => files.list(key, browserId, directory));
     handle('localFilesChoose', async (key, browserId) => {
@@ -145,12 +146,13 @@ function createFileOperations({ forKey, getRemote, dialog, getWindow, confirm, e
       const remoteSelection = files.captureRemote(key, browserId, source);
       const localSelection = await files.capture(key, browserId), { owner } = localSelection;
       const target = path.join(localSelection.directory, sftp.downloadName(source));
-      if (!await confirm('Copy Remote → Local?', 'Download this file without replacing an existing local file?', `${owner.remote.profile.username}@${owner.remote.profile.host}\nRemote: ${source}\nLocal: ${target}`)) return null;
+      const size = remoteSelection.size === null ? '' : `\nSize: ${remoteSelection.size.toLocaleString()} bytes`;
+      if (!await confirm('Copy Remote → Local?', 'Download this file without replacing an existing local file?', `${owner.remote.profile.username}@${owner.remote.profile.host}\nRemote: ${source}${size}\nLocal: ${target}`)) return null;
       remoteSelection.validate();
       await localSelection.revalidate();
       localSelection.validate();
       remoteSelection.validate();
-      return downloadTo(owner, source, target);
+      return downloadTo(owner, source, target, remoteSelection.size);
     });
     handle('cancelTransfer', transferId => transfers.get(transferId)?.controller.abort());
   }

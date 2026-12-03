@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const os = require('node:os');
 const fs = require('node:fs'), path = require('node:path'), { randomBytes } = require('node:crypto');
 const asar = require('@electron/asar');
-const { hostedEnvironment, FROM, PUBLIC_SAMPLE, controllerProtocol, isCandidateControllerEntry, updaterFromArchive, readPostResultObservation } = require('../scripts/Published-Update-Smoke.cjs');
+const { hostedEnvironment, FROM, PUBLIC_SAMPLE, controllerProtocol, isCandidateControllerEntry, updaterFromArchive, readPostResultObservation, registrations } = require('../scripts/Published-Update-Smoke.cjs');
 const permitted = {
   GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted', GITHUB_REPOSITORY: 'zeidlern/NerdSSHell',
   RUNNER_TEMP: os.tmpdir(), GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_ACTOR: 'zeidlern', GITHUB_REF: 'refs/heads/main'
@@ -24,6 +24,13 @@ test('real consumer installer fixture refuses workstations, self-hosted runners,
 test('published consumer acceptance binds original immutable installers rather than newly rebuilt bytes', () => {
   assert.deepEqual(FROM, { version: '1.2.10', sha256: 'cbecfeea754b5f5ae1532ed9359e45ec91428f98967f21001b5c5971c4693ecf' });
   assert.deepEqual(PUBLIC_SAMPLE, { version: '1.2.11', sha256: 'b594cbd8142c1d18554244ece6b58a6980b8505fe8c401c0213f9226769e5a2f' });
+});
+test('the read-only install scope probe returns a JSON array from native PowerShell', {
+  skip: process.platform !== 'win32' ? 'Windows registry views.' : false
+}, async () => {
+  const entries = await registrations();
+  assert.ok(Array.isArray(entries) && entries.length <= 2);
+  assert.ok(entries.every(entry => ['CurrentUser', 'LocalMachine'].includes(entry.scope)));
 });
 function protocolFixture(t) {
   const temporary = fs.realpathSync.native(os.tmpdir()), directory = fs.mkdtempSync(path.join(temporary, 'nerdsshell-candidate-controller-'));

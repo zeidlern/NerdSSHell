@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.14 — Dependency security and Windows maintenance
+
+- Update Electron to 45.6.0, including embedded Node 24.23.0 and Chromium 156.0.8078.114. Update the Windows console provider to node-pty 1.2.0-beta.19.
+- Refresh the build dependency graph, including fixes for the `tar` and `cross-spawn` advisories. Update the dependency inventories and keep CodeQL initialization and analysis on the same pinned release.
+- Keep Windows installer upgrades within the selected current-user or all-users installation scope.
+- Check the listed remote file size before an SFTP download begins. If the size changed, refresh the folder and select the file again.
+- Coalesce overlapping Persistent terminal display refreshes after tmux pauses output, and keep each resume tied to its original pane and connection.
+- Keep additional terminal control sequences out of history search and export, including sequences split across SSH output chunks.
+- See [validation results](docs/VALIDATION.md) for the measured Windows and dependency checks.
+
 ## 1.2.13 — Terminal upload approval and lifecycle fixes
 
 - Cancel pending terminal upload approval when its originating pane closes. Reopening the pane or replying to the old prompt cannot approve the upload.

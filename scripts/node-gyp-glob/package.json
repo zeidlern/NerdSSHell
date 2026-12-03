@@ -6,6 +6,6 @@
   "license": "AGPL-3.0-only",
   "main": "index.cjs",
   "dependencies": {
-    "glob": "14.0.6"
+    "glob": "14.0.7"
   }
 }

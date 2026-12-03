@@ -107,27 +107,31 @@ function publishExport(source, destination) {
     throw error;
   }
 }
-/** Streaming VT text filter. State persists across packets, including split OSC/CSI sequences and UTF-8. */
+/** Streaming VT text filter. Escape sequences and UTF-8 can span packets. */
 class PlainText {
   constructor() { this.decoder = new StringDecoder('utf8'); this.state = 'text'; this.cr = false; }
   push(data) {
     let out = '';
     for (const ch of this.decoder.write(data)) {
       if (this.cr) { this.cr = false; out += '\n'; if (ch === '\n') continue; }
-      if (this.state === 'text') {
-        if (ch === '\x1b') this.state = 'escape';
-        else if (ch === '\r') this.cr = true;
+      // UTF-8 can carry the same C1 controls as the corresponding ESC forms.
+      if (ch === '\x1b') this.state = 'escape';
+      else if (ch === '\x9b') this.state = 'csi';
+      else if (ch === '\x9d') this.state = 'osc';
+      else if ('\x90\x98\x9e\x9f'.includes(ch)) this.state = 'string';
+      else if ('\x18\x1a\x9c'.includes(ch)) this.state = 'text';
+      else if (this.state === 'text') {
+        if (ch === '\r') this.cr = true;
         else if (ch === '\n' || ch === '\t' || ch.codePointAt(0) >= 32 && !/[\x7f-\x9f]/.test(ch)) out += ch;
       } else if (this.state === 'escape') {
         if (ch === '[') this.state = 'csi';
-        else if (ch === ']' || ch === 'P' || ch === '_' || ch === '^' || ch === 'X') this.state = 'string';
+        else if (ch === ']') this.state = 'osc';
+        else if ('PX^_'.includes(ch)) this.state = 'string';
         else if ('()*+-./'.includes(ch)) this.state = 'charset';
         else this.state = 'text';
       } else if (this.state === 'charset') this.state = 'text';
       else if (this.state === 'csi') { if (ch >= '@' && ch <= '~') this.state = 'text'; }
-      else if (this.state === 'string') {
-        if (ch === '\x07') this.state = 'text'; else if (ch === '\x1b') this.state = 'stringEscape';
-      } else if (this.state === 'stringEscape') this.state = ch === '\\' ? 'text' : 'string';
+      else if (this.state === 'osc' && ch === '\x07') this.state = 'text';
     }
     return out;
   }

@@ -31,6 +31,7 @@ class FakeStream extends EventEmitter {
   }
   destroy() { this.destroyed = true; this.emit('close'); }
   output(text) { this.emit('data', Buffer.from(`%output %1 ${text}\n`)); }
+  pause() { this.emit('data', Buffer.from('%pause %1\n')); }
 }
 class FakeClient extends EventEmitter {
   constructor(key, marker) { super(); this.key = key; this.marker = marker; this.streams = []; }
@@ -150,6 +151,86 @@ test('a replaced control channel cannot deliver output or detach its replacement
   assert.equal(remote.views.get(pane.key).initialized, true);
   client.streams.at(-1).output('CURRENT_OUTPUT');
   assert.deepEqual(output, [[pane.key, 'CURRENT_OUTPUT']]);
+});
+
+test('duplicate display pauses share one recovery and a pause after resume starts its own recovery', async t => {
+  const { remote, client, pane } = endpoint('hostA', 'key-A', 'ALPHA');
+  t.after(() => remote.disconnect());
+  await remote.connect(); await remote.open(pane.key);
+  const stream = client.streams[0], write = stream.write.bind(stream), events = [];
+  let resumes = 0;
+  remote.on('notice', () => events.push('notice'));
+  remote.on('snapshot', () => events.push('snapshot'));
+  stream.write = command => {
+    if (!command.startsWith('refresh-client -A ')) return write(command);
+    const first = ++resumes === 1;
+    queueMicrotask(() => {
+      stream.respond();
+      // The next pause may arrive before the prior request's promise settles.
+      if (first) { stream.pause(); stream.pause(); }
+    });
+    return true;
+  };
+  stream.pause(); stream.pause();
+  await tick();
+  assert.deepEqual(events, ['notice', 'snapshot', 'notice', 'snapshot']);
+  assert.equal(resumes, 2);
+  assert.equal(remote.views.get(pane.key).initialized, true);
+});
+
+test('a paused pane reopens with a fresh snapshot and live output on its sibling’s retained control', async t => {
+  const { remote, client, pane } = endpoint('hostA', 'key-A', 'ALPHA');
+  t.after(() => remote.disconnect());
+  await remote.connect(); await remote.open(pane.key);
+  const control = remote.controls.get(pane.sessionId), stream = client.streams[0], write = stream.write.bind(stream);
+  const sibling = { ...pane, key: paneKey('hostA', token, '%2'), paneId: '%2' };
+  remote.panes.push(sibling); await remote.open(sibling.key);
+  const busy = 'display-message -p fixture-sibling';
+  const resume = "refresh-client -A '%1:continue'";
+  stream.write = command => {
+    const text = command.trim();
+    if (text !== busy && text !== resume) return write(command);
+    stream.commands.push(text);
+    if (text === resume) queueMicrotask(() => { stream.respond(); stream.output('BEFORE_FRESH_SNAPSHOT'); });
+    return true;
+  };
+  let siblingWork;
+  remote.once('snapshot', () => { siblingWork = control.request(busy); });
+  const notices = []; remote.on('notice', message => notices.push(message));
+  stream.pause(); await tick();
+  assert.deepEqual(control.queue.map(job => job.command), [resume]);
+  const original = remote.views.get(pane.key), events = [];
+  remote.on('snapshot', key => { if (key === pane.key) events.push('FRESH_SNAPSHOT'); });
+  remote.on('output', (key, bytes) => { if (key === pane.key) events.push(bytes.toString()); });
+  remote.closeView(pane.key);
+  const reopened = remote.open(pane.key); stream.pause(); await tick();
+  assert.notEqual(remote.views.get(pane.key), original);
+  assert.equal(remote.views.get(pane.key).initialized, false);
+  stream.respond(); await siblingWork; await reopened;
+  stream.output('LIVE_OUTPUT');
+  assert.deepEqual(events, ['FRESH_SNAPSHOT', 'LIVE_OUTPUT']);
+  assert.equal(stream.commands.filter(command => command === resume).length, 1);
+  assert.equal(control.queue.length, 0);
+  assert.equal(remote.controls.get(pane.sessionId), control);
+  assert.equal(remote.views.get(sibling.key).initialized, true);
+  assert.equal(notices.length, 1);
+});
+
+test('a queued display resume is discarded when discovery loses the pane identity', async t => {
+  const { remote, client, pane } = endpoint('hostA', 'key-A', 'ALPHA');
+  t.after(() => remote.disconnect());
+  await remote.connect(); await remote.open(pane.key);
+  const control = remote.controls.get(pane.sessionId), stream = client.streams[0], write = stream.write.bind(stream);
+  const busy = 'display-message -p fixture-blocker';
+  stream.write = command => command.trim() === busy || write(command);
+  let blocker;
+  remote.once('snapshot', () => { blocker = control.request(busy); });
+  stream.pause(); await tick();
+  assert.match(control.queue[0]?.command, /^refresh-client -A /);
+  remote.panes = [{ ...pane, sessionToken: replacementToken }];
+  stream.respond(); await blocker; await tick();
+  assert.equal(stream.commands.some(command => command.startsWith('refresh-client -A ')), false);
+  assert.equal(control.queue.length, 0);
 });
 
 test('a closed view cannot send input after control attachment resolves', async () => {

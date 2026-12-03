@@ -292,6 +292,7 @@ class Remote extends EventEmitter {
         stream.destroy(); throw new Error('View closed while attaching. Remote work was left running.');
       }
       const control = new Control(stream); control.sessionToken = token; control.verified = false; this.controls.set(sid, control);
+      const pauseRecoveries = new Map();
       control.on('output', (pid, bytes) => {
         if (this.controls.get(sid) !== control || !control.verified || !this.connected || this.closing) return;
         for (const view of this.views.values()) if (view.pane.sessionId === sid && view.pane.sessionToken === token && view.pane.paneId === pid && view.active && view.initialized) this.emit('output', view.pane.key, bytes);
@@ -299,11 +300,28 @@ class Remote extends EventEmitter {
       control.on('notification', message => {
         if (this.controls.get(sid) !== control || !control.verified || !this.connected || this.closing) return;
         if (message.startsWith('%pause ')) {
-          const pid = message.split(' ')[1]; const view = [...this.views.values()].find(v => v.pane.sessionId === sid && v.pane.sessionToken === token && v.pane.paneId === pid && v.active);
-          if (view) {
-            this.emit('notice', 'The display fell behind server output. Refreshing from retained server history; some earlier output may be unavailable.');
-            this.snapshot(view.pane.key).then(() => control.request(`refresh-client -A ${q(pid + ':continue')}`)).catch(e => this.emit('notice', e.message));
-          }
+          const pid = message.split(' ')[1];
+          if (pauseRecoveries.has(pid)) return;
+          const samePane = p => p.sessionId === sid && p.sessionToken === token && p.paneId === pid && !p.dead;
+          const pausedPane = this.panes.find(samePane);
+          if (!pausedPane) return;
+          const key = pausedPane.key, view = this.views.get(key);
+          const sameView = () => view?.active && this.views.get(key) === view;
+          // tmux pauses its pane on this control channel, even if a sibling
+          // keeps the channel open after the view closes.
+          const canResume = () => this.controls.get(sid) === control && control.verified && !control.closed &&
+            this.connected && !this.closing && this.panes.some(samePane);
+          const finish = () => { if (pauseRecoveries.get(pid) === finish) pauseRecoveries.delete(pid); };
+          pauseRecoveries.set(pid, finish);
+          const recover = async () => {
+            if (sameView()) {
+              this.emit('notice', 'The display fell behind server output. Refreshing from retained server history; some earlier output may be unavailable.');
+              try { await this.snapshot(key); } catch (error) { if (sameView()) throw error; }
+            }
+            // A valid new pause can follow the continue acknowledgment in the same read.
+            if (canResume()) await control.request(`refresh-client -A ${q(pid + ':continue')}`, finish, canResume);
+          };
+          recover().catch(error => { if (sameView() && canResume()) this.emit('notice', error.message); }).finally(finish);
         } else if (/^%(sessions-changed|session-renamed|window-add|window-close|window-renamed|layout-change)/.test(message)) {
           clearTimeout(this.refreshTimer); this.refreshTimer = setTimeout(() => this.discover().catch(e => this.emit('notice', e.message)), 350);
         }

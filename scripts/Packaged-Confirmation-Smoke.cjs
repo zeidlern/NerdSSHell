@@ -143,15 +143,21 @@ async function runFixture() {
       }));
     });
     server.on('error', () => {});
-    // Main must register its privileged protocol synchronously before Electron readiness.
-    // A generated high loopback port lets settings be written without yielding first.
-    const port = require('node:crypto').randomInt(49152, 65535);
-    const listening = new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve); });
-    const store = new StateStore(directory);
-    store.data.profiles = [profile({ id: 'fixture-confirmation', name: 'Confirmation acceptance fixture', host: '127.0.0.1', port, username: 'fixture', auth: 'password', rememberPassword: false, sessionMode: 'standard', autoConnect: false, record: false, scrollback: 1000 })];
-    store.data.pins['127.0.0.1:' + port] = fingerprint(utils.parseKey(hostKey).getPublicSSH());
-    store.data.notifications = { enabled: false, desktop: false, audio: false, visual: false };
-    store.save();
+    const listening = new Promise((resolve, reject) => {
+      server.once('error', error => { error.fixtureStep = 'Bind the disposable SSH listener'; reject(error); });
+      server.listen(0, '127.0.0.1', resolve);
+    }).then(() => {
+      const { address, port } = server.address();
+      check('Windows assigned an available port to the disposable loopback listener', address === '127.0.0.1' && Number.isInteger(port) && port > 0);
+      const store = new StateStore(directory);
+      store.data.profiles = [profile({ id: 'fixture-confirmation', name: 'Confirmation acceptance fixture', host: '127.0.0.1', port, username: 'fixture', auth: 'password', rememberPassword: false, sessionMode: 'standard', autoConnect: false, record: false, scrollback: 1000 })];
+      store.data.pins['127.0.0.1:' + port] = fingerprint(utils.parseKey(hostKey).getPublicSSH());
+      store.data.notifications = { enabled: false, desktop: false, audio: false, visual: false };
+      store.save();
+    });
+    // The fixture reports listener failures itself. Keep the application's
+    // startup callback pending on failure so it cannot show a native dialog.
+    const profileReady = new Promise(resolve => { listening.then(resolve, () => {}); });
     app.commandLine.appendSwitch('user-data-dir', directory);
     app.setPath('userData', directory);
     class OwnedHiddenWindow extends BrowserWindow {
@@ -165,7 +171,14 @@ async function runFixture() {
       if (['showMessageBox', 'showMessageBoxSync', 'showErrorBox'].includes(key)) return () => { nativeMessages++; throw new Error('Unexpected native message box in shared confirmation acceptance.'); };
       const value = target[key]; return typeof value === 'function' ? value.bind(target) : value;
     } });
-    const fixtureElectron = { ...electron, BrowserWindow: OwnedHiddenWindow, dialog: guardedDialog, clipboard: Object.freeze({
+    // Evaluate main synchronously for privileged protocol registration. Delay
+    // only its ready callback until the OS-assigned port and profile are set.
+    const fixtureApp = new Proxy(app, { get(target, key) {
+      if (key === 'whenReady') return async () => { await Promise.all([target.whenReady(), profileReady]); };
+      const value = Reflect.get(target, key, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    } });
+    const fixtureElectron = { ...electron, app: fixtureApp, BrowserWindow: OwnedHiddenWindow, dialog: guardedDialog, clipboard: Object.freeze({
       readText() { clipboardReads++; return memoryClipboard; },
       writeText(value) { clipboardWrites++; memoryClipboard = String(value); }
     }) };

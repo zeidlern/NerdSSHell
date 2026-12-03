@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
-const { Archive, publishExport } = require('../src/storage.cjs');
+const { Archive, PlainText, publishExport } = require('../src/storage.cjs');
 const { Control } = require('../src/control.cjs');
 
 function fixture(t) {
@@ -14,6 +14,38 @@ function fixture(t) {
   t.after(async () => { try { await archive.close(); } catch {} fs.rmSync(root, { recursive: true, force: true }); });
   return archive;
 }
+
+test('history text keeps visible output around fragmented terminal controls', () => {
+  const controls = [
+    '\u009b31m',
+    '\u009d0;window title\u009c',
+    '\x1b]0;window title\u009c',
+    '\u009d0;window title\x07',
+    '\u0090qdevice data\x07more device data\x1b\\',
+    '\x1bPqdevice data\u009c',
+    '\u0098status text\u009c',
+    '\u009estatus text\u009c',
+    '\u009fstatus text\u009c',
+    '\x1b]0;cancelled title\x18'
+  ];
+  for (const control of controls) {
+    const filter = new PlainText();
+    const bytes = Buffer.from(`Visible ${control}🐚\r\n`);
+    let output = '';
+    for (const byte of bytes) output += filter.push(Buffer.from([byte]));
+    assert.equal(output, 'Visible 🐚\n', JSON.stringify(control));
+  }
+});
+
+test('history search and export keep only the visible part of terminal strings', async t => {
+  const archive = fixture(t);
+  const bytes = Buffer.from('before\u009d0;window title\u009c after\n');
+  for (const byte of bytes) archive.append('pane', Buffer.from([byte]));
+  assert.deepEqual(await archive.search('pane', 'window title'), []);
+  const destination = path.join(archive.dir, 'export.txt');
+  await archive.exportTo('pane', destination);
+  assert.equal(fs.readFileSync(destination, 'utf8'), 'before after\n');
+});
 
 test('archive rejects a single excessive output chunk before decoding or queueing it', t => {
   const archive = fixture(t); archive.chunkBudgetBytes = 128;

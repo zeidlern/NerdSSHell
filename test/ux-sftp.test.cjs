@@ -176,7 +176,8 @@ test('native and pane transfers share capacity until cancelled operations settle
     } }
   });
   await i.prepare();
-  const pending = [i.invoke('downloadFile', 'host/b', '/remote/report.txt'), i.invoke('downloadFile', 'host/b', '/remote/report.txt'),
+  await i.invoke('listFiles', 'host/b', 'b', '/remote');
+  const pending = [i.invoke('downloadFile', 'host/b', 'b', '/remote/report.txt'), i.invoke('downloadFile', 'host/b', 'b', '/remote/report.txt'),
     i.invoke('localFilesDownload', 'host/a', 'a', '/remote/report.txt'), i.invoke('localFilesDownload', 'host/a', 'a', '/remote/report.txt')];
   const settled = Promise.allSettled(pending);
   await full.promise;
@@ -232,7 +233,9 @@ test('copy arrows stream exact Unicode/binary bytes and keep exclusive publicati
   await fs.writeFile(path.join(h.home, 'marker.txt'), content);
   const bytes = new Map([['/remote/report.txt', content]]), operations = [];
   h.remote.sftp = async () => byteSftp(bytes, operations);
-  const i = install(h, { adapters: { upload, download } });
+  const i = install(h, { adapters: { upload, download, listDirectory: async () => {
+    const result = remoteListing(); result.entries[0].size = content.length; return result;
+  } } });
   await i.prepare();
   await i.invoke('localFilesUpload', 'host/a', 'a', path.join(h.home, 'marker.txt'), '/remote');
   assert.deepEqual(bytes.get('/remote/marker.txt'), content); assert.deepEqual(operations, ['exclusive']); assert.equal([...bytes.keys()].some(name => name.includes('.part')), false);

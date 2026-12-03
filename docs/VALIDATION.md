@@ -6,6 +6,8 @@ Local validation on Windows 11 Pro x64 used Node 22.23.5 and npm 10.9.9. `npm ci
 
 A fresh local NSIS build passed executable fuses, ASAR integrity, native provider checks, update recovery layout, containment, and notice verification. The local installer reported `NotSigned`. Local SHA-256 values are `66caf51d913dae71d2fa5039fb876e2c389e533515dc6938bc011a1d2f5ec59f` for the installer and `24a697b8b72902e76d9ef90746bfd47bc688cbe85b35f1c12948ba5cf00d9d82` for `app.asar`. GitHub builds the official artifact from the validated main commit. The protected pull request records real Linux OpenSSH/tmux and disposable Windows installation results, including established current-user and all-users scope checks.
 
+The local exact-ASAR confirmation fixture passed 49 checks with the Electron 45.6.0 SDK. Windows returned `EACCES` when the older fixture's listener tried system-excluded ports in its random range. The revised fixture lets Windows assign the loopback port and waits for it before reading the disposable profile.
+
 ---
 
 # Version 1.2.12 Windows update helper

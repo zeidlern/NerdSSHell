@@ -303,7 +303,11 @@ async function registrations() {
     $root=[Microsoft.Win32.RegistryKey]::OpenBaseKey($hive,[Microsoft.Win32.RegistryView]::Registry64);try{
       $key=$null;$uninstall=$null;try{
         $key=$root.OpenSubKey('Software\\${GUID}',$false);$uninstall=$root.OpenSubKey('Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${GUID}',$false)
-        if($key -or $uninstall){$entries+=@{scope=$hive.ToString();directory=$(if($key){$key.GetValue('InstallLocation')});uninstall=$(if($uninstall){$uninstall.GetValue('UninstallString')}}}
+        if($key -or $uninstall){
+          $directory=if($key){$key.GetValue('InstallLocation')}
+          $uninstallString=if($uninstall){$uninstall.GetValue('UninstallString')}
+          $entries+=@{scope=$hive.ToString();directory=$directory;uninstall=$uninstallString}
+        }
       }finally{if($uninstall){$uninstall.Dispose()};if($key){$key.Dispose()}}
     }finally{$root.Dispose()}};ConvertTo-Json -InputObject @($entries) -Compress`));
 }
@@ -531,6 +535,6 @@ async function main() {
     report.disposableRunnerOnly = true; persist();
   }
 }
-module.exports = { hostedEnvironment, FROM, PUBLIC_SAMPLE, updaterFromArchive, controllerProtocol, isCandidateControllerEntry, diagnosticBootstrap, postResultBootstrap, readPostResultObservation };
+module.exports = { hostedEnvironment, FROM, PUBLIC_SAMPLE, updaterFromArchive, controllerProtocol, isCandidateControllerEntry, diagnosticBootstrap, postResultBootstrap, readPostResultObservation, registrations };
 if (isCandidateControllerEntry(process.versions.electron, process.argv, __filename)) runCandidateController().catch(error => { console.error(error.message); require('electron').app.exit(1); });
 else if (!process.versions.electron && require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });

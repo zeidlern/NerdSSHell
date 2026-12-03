@@ -380,4 +380,4 @@ Windows x64 with Node 22.23.5 passed `npm run check` and `npm test` with 1,160 p
 
 The owner authorized a new release, protected merge and publication. The maintenance branch starts from 1.2.13 at `86806ee`. Version 1.2.14 updates Electron, ConPTY, ASAR, the CI pins and the locked build graph. It also scopes installer upgrades to separate directories, binds SFTP downloads to their selected listing, coalesces duplicate tmux display recovery and improves archive text filtering.
 
-Local Windows source checks, 1,170 regressions and fresh NSIS package verification passed. Both lockfile audits were clean. See [dependency maintenance](docs/DEPENDENCIES.md) and [validation](docs/VALIDATION.md). The pull request and release record exact hosted acceptance and publication evidence.
+Local Windows source checks, 1,171 regressions and fresh NSIS package verification passed. Both lockfile audits were clean. See [dependency maintenance](docs/DEPENDENCIES.md) and [validation](docs/VALIDATION.md). [PR #53](https://github.com/zeidlern/NerdSSHell/pull/53) records exact hosted acceptance.

@@ -1,0 +1,11 @@
+{
+  "name": "@nerdsshell/build-tar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stream compatibility for node-gyp header extraction with patched node-tar",
+  "license": "AGPL-3.0-only",
+  "main": "index.cjs",
+  "dependencies": {
+    "node-tar": "npm:tar@8.1.0"
+  }
+}

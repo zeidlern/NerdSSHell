@@ -9,6 +9,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { createRequire } = require('node:module');
 const { spawnSync } = require('node:child_process');
+const { Readable } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
 const { pathToFileURL } = require('node:url');
 
 const metadata = require('../package.json');
@@ -46,6 +48,47 @@ function writeFiles(directory, files) {
   }
 }
 
+test('the production NSIS hook preserves same-scope upgrades and refuses changed templates', async t => {
+  const { artifactBuildStarted, prepareTemplate } = require('../scripts/Prepare-Nsis.cjs');
+  const { resolveFunction } = builderRequire('./util/resolve');
+  assert.equal(await resolveFunction('commonjs', metadata.build.artifactBuildStarted, 'artifactBuildStarted', path.join(__dirname, '..')), artifactBuildStarted);
+  assert.equal(metadata.build.nsis.script, undefined, 'keep the stock uninstaller generation and signing path');
+
+  const builderDirectory = path.dirname(require.resolve('app-builder-lib/package.json'));
+  const template = fs.readFileSync(path.join(builderDirectory, 'templates', 'nsis', 'installSection.nsh'), 'utf8');
+  const preparedBlock = '; Upgrade only the selected installation scope.\n!define NERDSSHELL_SCOPE_UNINSTALL\n';
+  const scopeGuard = '!insertmacro NerdSSHellCheckInstallScope\n';
+  // Local packaging may already have prepared the dependency. Exercise a fresh
+  // install's bytes as well as an idempotent rebuild in either case.
+  const original = template.replace(scopeGuard, '').replace(preparedBlock, [
+    '${if} $installMode == "all"',
+    '  !insertmacro uninstallOldVersion HKEY_CURRENT_USER',
+    '  !insertmacro handleUninstallResult HKEY_CURRENT_USER',
+    '${endIf}',
+    ''
+  ].join('\n'));
+  const directory = temporary(t);
+  const filename = path.join(directory, 'installSection.nsh');
+  fs.writeFileSync(filename, original);
+  prepareTemplate(filename);
+  const prepared = fs.readFileSync(filename, 'utf8');
+  assert.deepEqual(prepared.match(/^\s*!insertmacro (?:uninstallOldVersion|handleUninstallResult) \w+/gm).map(line => line.trim()), [
+    '!insertmacro uninstallOldVersion SHELL_CONTEXT', '!insertmacro handleUninstallResult SHELL_CONTEXT'
+  ]);
+  assert.ok(prepared.includes(preparedBlock));
+  assert.ok(prepared.includes(scopeGuard + '!insertmacro uninstallOldVersion SHELL_CONTEXT'));
+  assert.ok(prepared.indexOf('!insertmacro uninstallOldVersion SHELL_CONTEXT') < prepared.indexOf('!insertmacro installApplicationFiles'));
+  prepareTemplate(filename);
+  assert.equal(fs.readFileSync(filename, 'utf8'), prepared);
+
+  for (const drift of [original + '\n; edited\n', prepared + '\n; edited\n']) {
+    fs.writeFileSync(filename, drift);
+    assert.throws(() => prepareTemplate(filename), /Review the changed NSIS install section/);
+    assert.equal(fs.readFileSync(filename, 'utf8'), drift);
+  }
+  assert.deepEqual(fs.readdirSync(directory), ['installSection.nsh']);
+});
+
 test('node-gyp resolves only its two Windows build-file searches through the reviewed matcher', async t => {
   const nodeGyp = createRequire(require.resolve('node-gyp'));
   assert.equal(nodeGyp('tinyglobby/package.json').name, '@nerdsshell/node-gyp-glob');
@@ -64,6 +107,69 @@ test('node-gyp resolves only its two Windows build-file searches through the rev
     assert.throws(() => matcher.glob('**/*', options), /Unsupported/);
     assert.throws(() => matcher.glob('build/*.sln', {}), /Unsupported/);
   } finally { process.chdir(original); }
+});
+
+test('the patched tar build dependency supports builder extraction and streamed node-gyp filtering', async t => {
+  const directory = temporary(t);
+  const source = path.join(directory, 'source');
+  const archive = path.join(directory, 'headers.tgz');
+  const rawArchive = path.join(directory, 'headers.tar');
+  const builderOutput = path.join(directory, 'builder-output');
+  const nodeGypOutput = path.join(directory, 'gyp-output');
+  const nodeGypRequire = createRequire(require.resolve('node-gyp'));
+  const builderTar = builderRequire('tar');
+  const nodeGypTar = nodeGypRequire('tar');
+  const { gte } = require('semver');
+  for (const consumer of [builderRequire, nodeGypRequire]) {
+    assert.equal(consumer('tar/package.json').name, '@nerdsshell/build-tar');
+    const archiveRequire = createRequire(consumer.resolve('tar'));
+    assert.ok(gte(archiveRequire('node-tar/package.json').version, '8.0.2'), 'Build tar must include the archive fixes');
+  }
+  writeFiles(source, {
+    'headers/include/fixture.h': 'header fixture',
+    'headers/include/ignore.txt': 'outside the header filter'
+  });
+  await builderTar.create({ cwd: source, file: archive, gzip: true, portable: true }, ['headers']);
+  await builderRequire('./util/electronGet').extractArchive(archive, builderOutput);
+  assert.equal(fs.readFileSync(path.join(builderOutput, 'include/fixture.h'), 'utf8'), 'header fixture');
+
+  await builderTar.create({ cwd: source, file: rawArchive, portable: true }, ['headers']);
+  let paddingConsumed = 0;
+  const padding = Buffer.alloc(64 * 1024);
+  const paddedArchive = Readable.from((async function* () {
+    yield fs.readFileSync(rawArchive);
+    for (let chunk = 0; chunk < 4; chunk++) {
+      yield padding;
+      paddingConsumed += padding.length;
+    }
+  })());
+  fs.mkdirSync(nodeGypOutput);
+  await pipeline(paddedArchive, nodeGypTar.extract({
+    cwd: nodeGypOutput,
+    strip: 1,
+    filter: name => name.endsWith('.h')
+  }));
+  assert.deepEqual(listedFiles(nodeGypOutput), ['include/fixture.h']);
+  assert.equal(fs.readFileSync(path.join(nodeGypOutput, 'include/fixture.h'), 'utf8'), 'header fixture');
+  assert.equal(paddingConsumed, 4 * padding.length, 'Node-gyp must receive the entire response for its checksum');
+});
+
+test('the patched runner finds Windows batch files through PATH and retains their resolved directory', {
+  skip: process.platform !== 'win32' ? 'Windows batch-file resolution.' : false
+}, async t => {
+  const directory = temporary(t);
+  const toolDir = path.join(directory, 'fixture tools');
+  const toolName = 'nerdsshell-build-dependency-fixture';
+  writeFiles(toolDir, {
+    [toolName + '.cmd']: '@echo off\r\necho %~dp0\r\necho %~1\r\n'
+  });
+  const { spawn } = builderRequire('builder-util');
+  const { gte } = require('semver');
+  const runnerRequire = createRequire(builderRequire.resolve('builder-util'));
+  assert.ok(gte(runnerRequire('cross-spawn/package.json').version, '7.1.0'), 'Windows spawning must include the quoting fix');
+  const env = { ...process.env, PATH: toolDir + path.delimiter + process.env.PATH };
+  const output = await spawn(toolName, ['ordinary argument'], { cwd: directory, env });
+  assert.deepEqual(output.trim().split(/\r?\n/), [toolDir + path.sep, 'ordinary argument']);
 });
 
 function listedFiles(directory, prefix = '') {

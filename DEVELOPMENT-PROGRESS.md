@@ -375,3 +375,9 @@ The disposable native handoff fixture stopped when the running-instance guard de
 The review follow-up after `deb8b68` names file-operation identities by scope, binds pending upload approval to the originating pane, and passes shell registration through named launch options. The upload regressions cover closing the original pane and replacing it with another view on the same connection.
 
 Windows x64 with Node 22.23.5 passed `npm run check` and `npm test` with 1,160 passes, zero failures and two skips. A fresh unpacked build passed package verification, 230 per-pane checks and 54 Quick Connect checks. The nine changed runtime files matched their ASAR bytes. The ASAR SHA-256 was `cfaf778f7a8896f18360fb841e2de30839e5747201028c66914a847533cbfe5e`.
+
+## December 2, 2026 — Dependency and Windows maintenance
+
+The owner authorized a new release, protected merge and publication. The maintenance branch starts from 1.2.13 at `86806ee`. Version 1.2.14 updates Electron, ConPTY, ASAR, the CI pins and the locked build graph. It also scopes installer upgrades to separate directories, binds SFTP downloads to their selected listing, coalesces duplicate tmux display recovery and improves archive text filtering.
+
+Local Windows source checks, 1,170 regressions and fresh NSIS package verification passed. Both lockfile audits were clean. See [dependency maintenance](docs/DEPENDENCIES.md) and [validation](docs/VALIDATION.md). The pull request and release record exact hosted acceptance and publication evidence.

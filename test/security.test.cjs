@@ -237,7 +237,7 @@ test('snapshot rejects excessive geometry before capture or renderer emission', 
 });
 
 test('plain-text archives do not preserve Unicode C1 terminal controls', () => {
-  const f = new PlainText(); assert.equal(f.push(Buffer.from('A\u009b31mB\u0085C')), 'A31mBC');
+  const f = new PlainText(); assert.equal(f.push(Buffer.from('A\u009b31mB\u0085C')), 'ABC');
 });
 
 const { pasteText } = require('../src/core.cjs');

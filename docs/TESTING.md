@@ -20,7 +20,7 @@ The suite covers verified authentication, two independent endpoints/session iden
 ## Windows build and packaged acceptance
 
 ```powershell
-npm exec --yes --package=npm@12.2.2 -- node scripts/Generate-SupplyChain.cjs
+npm exec --yes --package=npm@12.2.3 -- node scripts/Generate-SupplyChain.cjs
 npm.cmd run dist
 npm.cmd run verify:package
 node .\scripts\Verify-Notices.cjs
@@ -60,6 +60,8 @@ Run `node scripts/Update-Handoff-Smoke.cjs` for owned inert Windows parent/insta
 ## Real release updater acceptance
 
 `Published Windows update acceptance` runs in the official disposable GitHub-hosted Windows VM. It installs the digest-pinned 1.2.10 release, verifies its Electron 45 file layout and exercises its startup offer, decline and visible helper-preparation failure. A separate controller loads the exact candidate ASAR under its locked SDK and downloads the pinned public 1.2.11 installer over Chromium HTTPS. The controller stages the workflow-built candidate installer from disk and asks the candidate's unmodified helper to upgrade the running 1.2.10 installation. It checks normal parent exit, NSIS installation, restart, exact installed ASAR bytes and preservation of synthetic profiles, pins, preferences and archives. The controller supplies the source version and selects the installer. Diagnostic worker wrappers must be disabled for final acceptance. Workstation, self-hosted and fork guards apply.
+
+The same hosted run installs and reinstalls the candidate for all users in a separate fixture directory. It checks the exact installed ASAR, both installation and uninstaller registrations, removal of a machine-only fixture file during reinstall, and preservation of the current-user installation, uninstaller and synthetic data. The fixture uses the runner's existing administrator token. Interactive UAC prompts and alternate-account installation need separate evidence.
 
 The request adapter is covered by `test/release-transport.test.cjs`: reviewed redirects, refused authentication, cancellation, truncated/error responses, bounded backpressure and Electron's early Writable close. Public bytes and Windows helper behavior require separate real transport and native receipts.
 

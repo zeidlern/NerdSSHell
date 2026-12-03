@@ -31,7 +31,7 @@ function sbom(name, omitted) {
     throw new Error(`Invalid SPDX output for ${name}`);
   }
   if (doc.packages.some(entry => !entry.SPDXID) || new Set(doc.packages.map(entry => entry.SPDXID)).size !== doc.packages.length) {
-    throw new Error(`npm emitted missing or duplicate SPDX package IDs for ${name}; regenerate with npm 12.2.2.`);
+    throw new Error(`npm emitted missing or duplicate SPDX package IDs for ${name}; regenerate with npm 12.2.3.`);
   }
   addRuntime(doc, metadata);
   fs.writeFileSync(path.join(docs, name), `${JSON.stringify(doc, null, 2)}\n`);

@@ -13,7 +13,19 @@ npm audit --package-lock-only --ignore-scripts --audit-level=low
 
 `Verify-Publication.cjs` checks that optional lockfile placements are actually absent. The [full SPDX inventory](SBOM.spdx.json) includes the locked build graph. The [runtime SPDX inventory](SBOM-runtime.spdx.json) and [third-party notices](THIRD-PARTY-NOTICES.md) describe the packaged JavaScript subset; Electron/Chromium distribute their own notices beside the executable.
 
-Regenerate inventories with `npm exec --yes --package=npm@12.2.2 -- node scripts/Generate-SupplyChain.cjs`, as pinned in every Windows build workflow. The generator rejects missing/duplicate SPDX package IDs before writing an inventory. Node's bundled npm 10.9.9 has emitted duplicate package IDs for this project. The pinned npm plus explicit binary provenance emits 281 unique full entries and 12 runtime entries for 1.2.11, including the official Electron binary separately from its npm launcher.
+Regenerate inventories with `npm exec --yes --package=npm@12.2.3 -- node scripts/Generate-SupplyChain.cjs`, as pinned in every Windows build workflow. The generator rejects missing or duplicate SPDX package IDs before writing an inventory. Node's bundled npm 10.9.9 has emitted duplicate package IDs for this project. Version 1.2.14 has 278 unique full entries and 12 runtime entries, including the official Electron binary separately from its npm launcher.
+
+## December 2, 2026 maintenance for 1.2.14
+
+Both baseline npm audits reported a critical Windows batch-spawning advisory against `cross-spawn` 7.0.6 and high-severity archive advisories against `tar` 7.5.23. Builder tooling pulls in `cross-spawn` through `builder-util` and `@malept/cross-spawn-promise`. The updated graph resolves 7.1.2 in the same major line and checks Windows batch-file lookup through the real builder runner. [Cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [Cross-spawn 7.1.2](https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.2)
+
+`app-builder-lib` and `node-gyp` still request tar 7.x. The scoped overrides use a private adapter in `scripts/build-tar` backed by registry-installed tar 8.1.0. The adapter forwards archive creation and file extraction and preserves the streaming API used by node-gyp's header downloads. It drains the entire response for node-gyp's checksum even when tar finishes reading the archive first. The builder archive and node-gyp stream fixtures passed on Windows. Both lockfile audits and the installed supported-graph audit reported zero known vulnerabilities. These audits describe the project dependencies. The separately installed npm 10.9.9 and 12.2.3 executables each carry their own upstream tar 7.5.22, which remains an upstream npm follow-up. [Tar 8 security fixes](https://github.com/isaacs/node-tar/releases/tag/v8.0.0) · [Tar 8.1.0](https://github.com/isaacs/node-tar/releases/tag/v8.1.0)
+
+The shipped runtime and npm launcher advance to Electron 45.6.0 with Node 24.23.0 and Chromium 156.0.8078.114. The official Windows x64 archive digest matched both the release manifest and GitHub's asset digest. The extracted executable matched the pinned SHA-256 and reported the expected runtime versions. The runtime includes upstream Chromium and zstd fixes. Node 22.23.5 remains the latest supported 22.x build runtime at review. The 24.x build range also accepts current Node 24.23.0. [Electron 45.6.0](https://releases.electronjs.org/release/v45.6.0) · [Node 24.23.0](https://nodejs.org/en/blog/release/v24.23.0)
+
+Node-pty advances on the existing beta channel to 1.2.0-beta.19. Its integrity-verified Windows x64 package has an updated `conpty.node` hash. The ConPTY DLL and OpenConsole hashes match the prior release. Other updates include ASAR 4.3.4, global-agent 4.1.8, minimatch 11.0.10, glob 14.0.7, and compatible lockfile refreshes. Electron-builder 26.18.1 remains current on its stable maintenance channel. The xterm packages, ssh2, fuses, resedit, and Pillow are at their current stable versions. The optional proxy fixture passed with the complete dependency graph. The Pillow 13.0.0 branding tool had no matching OSV advisories. [Node-pty beta.19](https://github.com/microsoft/node-pty/releases/tag/v1.2.0-beta.19) · [ASAR 4.3.4](https://github.com/electron/asar/releases/tag/v4.3.4)
+
+The workflows pin setup-node 7.2.0 and CodeQL 4.39.5 by commit. The CodeQL init and analyze steps must use the same version, so Dependabot groups future updates to those actions. The build workflows regenerate inventories with npm 12.2.3. [Setup Node 7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0) · [CodeQL 4.39.5](https://github.com/github/codeql-action/releases/tag/v4.39.5)
 
 ## November 18, 2026 maintenance for 1.2.11
 
@@ -80,7 +92,7 @@ GitHub Actions use reviewed full-SHA pins for setup-node 7.1.0, upload-artifact 
 
 `electron-builder 26.18.1 -> app-builder-lib 26.18.1 -> @electron/get 3.1.0` introduces the optional HTTP(S) build-download proxy. Its original `global-agent 3.0.0 -> roarr 2.15.4 -> sprintf-js 1.1.3` chain contains [GHSA-hp3w-g68c-fv3c](https://github.com/advisories/GHSA-hp3w-g68c-fv3c). The affected formatter has no patched release. It is not included in the packaged application or supported installation.
 
-The scoped `package.json` override selects **global-agent 4.1.7** only beneath `app-builder-lib`'s `@electron/get`. [Upstream 4.1.0](https://github.com/gajus/global-agent/releases/tag/v4.1.0) removes `roarr`; its formatter and unused helper dependencies consequently leave the lockfile. Electron's separate downloader, runtime SSH/terminal libraries and packaging versions remain pinned independently. No advisory is suppressed or dismissed.
+The scoped `package.json` override selects **global-agent 4.1.8** only beneath `app-builder-lib`'s `@electron/get`. [Upstream 4.1.0](https://github.com/gajus/global-agent/releases/tag/v4.1.0) removes `roarr` and its dependency on the affected formatter. Electron's separate downloader, runtime SSH and terminal libraries, and packaging versions remain pinned independently.
 
 The required CommonJS `bootstrap()` export, `GLOBAL_AGENT_*` environment settings and mutable `NO_PROXY` controller remain compatible with [@electron/get 3.1.0's proxy integration](https://github.com/electron/get/blob/v3.1.0/src/proxy.ts). Version 4's TypeScript migration does not affect this JavaScript caller. Its default TLS certificate verification remains enabled; do not disable verification to accommodate a proxy.
 
@@ -90,6 +102,8 @@ Verify this optional path with a complete dependency install in a disposable dir
 $fixture = Join-Path $env:TEMP ('NerdSSHell-build-proxy-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $fixture | Out-Null
 Copy-Item package.json,package-lock.json -Destination $fixture
+New-Item -ItemType Directory -Path (Join-Path $fixture 'scripts') | Out-Null
+Copy-Item -Recurse scripts/build-tar,scripts/node-gyp-glob -Destination (Join-Path $fixture 'scripts')
 npm ci --ignore-scripts --prefix $fixture
 if ($LASTEXITCODE -ne 0) { throw 'Disposable dependency installation failed.' }
 node scripts/Verify-Build-Proxy.cjs $fixture

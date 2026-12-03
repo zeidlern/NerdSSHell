@@ -30,13 +30,14 @@ class LocalFiles {
   rememberRemote(key, id, result) {
     const r = this.record(key, id);
     remotePath(result.directory);
-    r.remote = { directory: result.directory, entries: result.entries.filter(item => item.kind === 'file').map(item => ({ path: item.path })) };
+    r.remote = { directory: result.directory, entries: result.entries.filter(item => item.kind === 'file').map(item => ({ path: item.path, size: item.size })) };
   }
   captureRemote(key, id, value, upload = false) {
     const r = this.record(key, id), listing = r.remote, version = r.remoteVersion;
-    if (!listing || (upload ? listing.directory !== value : !listing.entries.some(item => item.path === value))) throw new Error('Refresh this pane and select its listed Remote file or destination.');
+    const selected = upload ? null : listing?.entries.find(item => item.path === value);
+    if (!listing || (upload ? listing.directory !== value : !selected)) throw new Error('Refresh this pane and select its listed Remote file or destination.');
     const validate = () => { r.owner.validate(); if (r.remote !== listing || r.remoteVersion !== version) throw new Error('Remote folder changed. Review the transfer again.'); };
-    validate(); return { validate };
+    validate(); return { validate, size: selected?.size ?? null };
   }
   async list(key, id, directory, grantedRoot) {
     const r = this.record(key, id);

@@ -111,4 +111,6 @@ Packaged Windows x64 launches check the latest published stable release on the o
 
 Upgrade downloads the matching installer, verifies its size and published SHA-256, then uses normal quitting. Unsaved notes and Standard/local console consequences still require their existing confirmations; canceling them cancels the upgrade. Persistent remote work remains running. The helper waits for the app to exit, refuses reopened/other app instances, installs into the exact registered current directory and reopens the new version. Separate custom data directories are retained; ambiguous registrations or unsafe data/install overlaps require a manual upgrade.
 
+If both a current-user and an all-users installation are registered, upgrade each copy manually with the official installer. Choose the matching scope and keep the two installation folders separate. Exit NerdSSHell normally before running setup.
+
 Windows security or UAC prompts still apply, and unsigned packages have no verified publisher identity. A failed check/download leaves the app usable. Version1.0.4 has no startup checker: install the first release containing this feature once before it can offer future upgrades.

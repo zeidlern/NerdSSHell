@@ -132,11 +132,20 @@ test('SFTP sidecar cancellation aborts directory requests', async t => {
   const job = listDirectory({ sftp: async () => s }, '/', { signal: controller.signal }); await tick(); controller.abort();
   await assert.rejects(job); assert.equal(s.ended, true);
 });
-test('SFTP download publishes exact bytes to a new local file', async t => {
-  const s = new SFTP(), target = path.join(temp(t), 'output.txt');
-  await download({ sftp: async () => s }, '/remote/hello.txt', target);
-  assert.equal(fs.readFileSync(target, 'utf8'), 'hello'); assert.equal(s.ended, true);
-  assert.deepEqual(fs.readdirSync(path.dirname(target)), ['output.txt']);
+test('SFTP download publishes exact bytes with a matching or unknown listed size', async t => {
+  for (const expectedSize of [5, null]) {
+    const s = new SFTP(), target = path.join(temp(t), 'output.txt');
+    await download({ sftp: async () => s }, '/remote/hello.txt', target, { expectedSize });
+    assert.equal(fs.readFileSync(target, 'utf8'), 'hello'); assert.equal(s.ended, true);
+    assert.deepEqual(fs.readdirSync(path.dirname(target)), ['output.txt']);
+  }
+});
+test('a remote file with a different listed size is refused before opening or staging', async t => {
+  const s = new SFTP(), directory = temp(t);
+  s.open = () => assert.fail('A changed selection must not be opened');
+  await assert.rejects(download({ sftp: async () => s }, '/remote/hello.txt', path.join(directory, 'output.txt'), { expectedSize: 0 }), /size changed since the folder was listed/);
+  assert.deepEqual(fs.readdirSync(directory), []);
+  assert.equal(s.ended, true);
 });
 test('SFTP download cannot overwrite an existing local target', async t => {
   const s = new SFTP(), target = path.join(temp(t), 'output.txt'); fs.writeFileSync(target, 'original');
@@ -145,7 +154,7 @@ test('SFTP download cannot overwrite an existing local target', async t => {
 });
 test('SFTP download supports empty files', async t => {
   const s = new SFTP(), target = path.join(temp(t), 'empty'); s.data = Buffer.alloc(0);
-  await download({ sftp: async () => s }, '/empty', target); assert.equal(fs.statSync(target).size, 0);
+  await download({ sftp: async () => s }, '/empty', target, { expectedSize: 0 }); assert.equal(fs.statSync(target).size, 0);
 });
 test('SFTP download rejects symlink targets before reading data', async t => {
   const s = new SFTP(), target = path.join(temp(t), 'output'); s.lstat = (_p, cb) => cb(null, attrs(5, 0o120777));

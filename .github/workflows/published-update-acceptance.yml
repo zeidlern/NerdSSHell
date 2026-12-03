@@ -6,6 +6,7 @@ on:
       - package.json
       - package-lock.json
       - scripts/Published-Update-Smoke.cjs
+      - scripts/Prepare-Nsis.cjs
       - scripts/Verify-Packaged.cjs
       - test/published-update-acceptance.test.cjs
       - .github/workflows/published-update-acceptance.yml
@@ -13,6 +14,7 @@ on:
       - src/release-updater.cjs
       - src/update-handoff.cjs
       - src/update-runner.ps1
+      - src/installer-safety.nsh
 permissions:
   contents: read
 concurrency:
@@ -29,7 +31,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.23.5'
           package-manager-cache: false
@@ -39,10 +41,10 @@ jobs:
       - name: Check workstation, runner and fork refusal before installation
         run: node --test test/published-update-acceptance.test.cjs
       - run: npm run check
-      - run: npm exec --yes --package=npm@12.2.2 -- node scripts/Generate-SupplyChain.cjs
+      - run: npm exec --yes --package=npm@12.2.3 -- node scripts/Generate-SupplyChain.cjs
       - run: npm run dist
       - run: npm run verify:package
-      - name: Reproduce the Electron 45 refusal and upgrade its real installation with the candidate helper
+      - name: Exercise the published update and verify separate Windows install scopes
         run: node scripts/Published-Update-Smoke.cjs
       - name: Preserve bounded acceptance evidence
         if: ${{ always() }}

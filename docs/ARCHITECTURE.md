@@ -26,7 +26,7 @@ xterm.js holds the configured finite local scrollback. Initial/reattachment capt
 
 tmux `pause-after` bounds server-side display lag. Main-to-renderer output is batched and acknowledged, with a 4 MB per-view pending limit. If a limit is reached, the view resynchronizes from bounded server history with a visible notice rather than silently keeping unlimited data in memory. Disk recording also has an 8 MB queued-write limit; recording stops visibly on disk failure/lag while the live terminal remains usable.
 
-Text archives use incremental UTF-8 and VT escape filtering, JSONL segments, per-profile size retention, streaming search, and explicit export. They are searchable observations, not precise screen recordings. Input is not separately logged, but echoed commands/secrets can appear in output. No background remote recorder is installed.
+Text archives use incremental UTF-8 and VT escape filtering, JSONL segments, per-profile size retention, streaming search, and explicit export. The filter keeps terminal control strings out of the text, including UTF-8 encoded C1 controls and control sequences split across output chunks. Archives approximate the visible text, and echoed commands or secrets can appear in recorded output. No background remote recorder is installed.
 
 ## Source verification references
 

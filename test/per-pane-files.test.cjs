@@ -11,7 +11,7 @@ const { BrowserState, panelSize } = require('../ui/files.js');
 const { FileListings } = require('../src/file-listings.cjs');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function deferred() { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; }
-function listing(directory = '/home/test') { return { directory, parent: '/', entries: [{ name: 'report.txt', path: directory + '/report.txt', kind: 'file' }], skipped: 0, truncated: false }; }
+function listing(directory = '/home/test') { return { directory, parent: '/', entries: [{ name: 'report.txt', path: directory + '/report.txt', kind: 'file', size: 3 }], skipped: 0, truncated: false }; }
 function model(key, api = {}, browserId) {
   return new BrowserState({ cancelFileList: async () => {}, listFiles: async (_k, _id, p) => listing(p === '~' ? '/home/test' : p), ...api },
     { key, profileId: key.split('/')[0], browserId });
@@ -135,7 +135,7 @@ test('downloads capture the file path from the correct same-host pane', async t 
   const actions = [], wait = deferred(); const api = { downloadFile: (...args) => { actions.push(args); return wait.promise; } };
   const a = model('host/a', api), b = model('host/b', api); await show(a); await show(b); await a.load('/alpha'); await b.load('/beta');
   b.select('/beta/report.txt'); const done = b.download(); b.show(false); a.select('/alpha/report.txt'); wait.resolve('/local/new.txt'); await done;
-  assert.deepEqual(actions, [['host/b', '/beta/report.txt']]); a.destroy(); b.destroy();
+  assert.deepEqual(actions, [['host/b', b.browserId, '/beta/report.txt']]); a.destroy(); b.destroy();
 });
 test('hidden/disconnected/disposed browsers do not start transfers', async t => {
   let calls = 0; const m = model('host/a', { browserUpload: async () => calls++, downloadFile: async () => calls++ });
@@ -206,7 +206,7 @@ function harness(t) {
   const context = { require: name => name === 'electron' ? electron : name === './file-operations.cjs' ? {
     createFileOperations: options => req(name).createFileOperations(options, {
       listDirectory: (remote, dir, options) => { const wait = deferred(); requests.push({ remote, dir, ...options, wait }); return wait.promise; },
-      download: async (remote, source, target) => { transfers.push({ remote, source, target }); return target; },
+      download: async (remote, source, target, { expectedSize }) => { transfers.push({ remote, source, target, expectedSize }); return target; },
       upload: async (remote, sources, { directory }) => { transfers.push({ remote, sources, directory }); return ['/remote/uploaded.txt']; }
     })
   } : req(name), module: mod, __dirname: path.resolve(__dirname, '../src'), process, Buffer, console, setTimeout, clearTimeout, AbortController, Response, URL };
@@ -249,14 +249,29 @@ test('actual Persistent view close dismisses its terminal upload approval on a l
   assert.equal(h.views.get('host/b').active, true);
 });
 test('native download dialog cannot redirect a transfer after its owner closes', async t => {
-  const h = harness(t); const download = h.invoke('downloadFile', 'host/a', '/alpha/report.txt');
+  const h = harness(t); const list = h.invoke('listFiles', 'host/a', 'a', '/alpha');
+  h.requests[0].wait.resolve(listing('/alpha')); await list;
+  const download = h.invoke('downloadFile', 'host/a', 'a', '/alpha/report.txt');
   await tick(); h.views.delete('host/a'); h.dialogs[0].resolve({ canceled: false, filePath: '/synthetic/new.txt' });
   await assert.rejects(download, /changed/); assert.equal(h.transfers.length, 0);
 });
 test('native download keeps original server and source when another pane gains focus', async t => {
-  const h = harness(t); const download = h.invoke('downloadFile', 'host/b', '/beta/report.txt');
+  const h = harness(t); const list = h.invoke('listFiles', 'host/b', 'b', '/beta');
+  h.requests[0].wait.resolve(listing('/beta')); await list;
+  const download = h.invoke('downloadFile', 'host/b', 'b', '/beta/report.txt');
   await tick(); h.views.set('host/a', { active: true }); h.dialogs[0].resolve({ canceled: false, filePath: '/synthetic/new.txt' });
   assert.equal(await download, '/synthetic/new.txt'); assert.equal(h.transfers[0].remote, h.remote); assert.equal(h.transfers[0].source, '/beta/report.txt');
+  assert.equal(h.transfers[0].expectedSize, 3);
+});
+test('native download approval is discarded when the remote folder is refreshed', async t => {
+  const h = harness(t); const first = h.invoke('listFiles', 'host/a', 'a', '/alpha');
+  h.requests[0].wait.resolve(listing('/alpha')); await first;
+  const download = h.invoke('downloadFile', 'host/a', 'a', '/alpha/report.txt');
+  const rejected = assert.rejects(download, /folder changed/);
+  const refresh = h.invoke('listFiles', 'host/a', 'a', '/alpha');
+  h.requests[1].wait.resolve(listing('/alpha')); await refresh;
+  h.dialogs[0].resolve({ canceled: false, filePath: '/synthetic/new.txt' });
+  await rejected; assert.equal(h.transfers.length, 0);
 });
 
 test('real loopback SSH: two pane browsers share authentication but cancel independent SFTP channels', { timeout: 15000 }, async t => {

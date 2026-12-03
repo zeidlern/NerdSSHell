@@ -301,7 +301,10 @@ async function accessibleAction(pid, executable, action, requiredName = '', wait
 async function registrations() {
   return JSON.parse(await powershell(`$entries=@();foreach($hive in @([Microsoft.Win32.RegistryHive]::CurrentUser,[Microsoft.Win32.RegistryHive]::LocalMachine)){
     $root=[Microsoft.Win32.RegistryKey]::OpenBaseKey($hive,[Microsoft.Win32.RegistryView]::Registry64);try{
-      $key=$root.OpenSubKey('Software\\${GUID}',$false);if($key){try{$entries+=@{directory=$key.GetValue('InstallLocation');scope=$hive.ToString()}}finally{$key.Dispose()}}
+      $key=$null;$uninstall=$null;try{
+        $key=$root.OpenSubKey('Software\\${GUID}',$false);$uninstall=$root.OpenSubKey('Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${GUID}',$false)
+        if($key -or $uninstall){$entries+=@{scope=$hive.ToString();directory=$(if($key){$key.GetValue('InstallLocation')});uninstall=$(if($uninstall){$uninstall.GetValue('UninstallString')}}}
+      }finally{if($uninstall){$uninstall.Dispose()};if($key){$key.Dispose()}}
     }finally{$root.Dispose()}};ConvertTo-Json -InputObject @($entries) -Compress`));
 }
 async function applications({ rootWindowOnly = false, details = false } = {}) {
@@ -341,9 +344,62 @@ public static class NerdSSHellPublishedDialogs {
 async function executableVersion(executable) {
   return powershell(`$value=[Diagnostics.FileVersionInfo]::GetVersionInfo(${psquote(executable)});if($value.ProductName -cne 'NerdSSHell'){throw 'Wrong installed product'};$value.ProductVersion`);
 }
-async function installConsumer(installer, directory) {
-  await powershell(`$options=New-Object Diagnostics.ProcessStartInfo;$options.FileName=${psquote(installer)};$options.Arguments=${psquote('/S /currentuser /D=' + directory)};$options.UseShellExecute=$true;$options.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden;
-    $installer=[Diagnostics.Process]::Start($options);try{if(-not $installer.WaitForExit(120000)){throw 'Owned installer did not finish'};if($installer.ExitCode -ne 0){throw 'Owned installer failed'}}finally{$installer.Dispose()}`, { timeout: 150000 });
+async function installConsumer(installer, directory, scope = 'currentuser', expectedExitCode = 0) {
+  assert.ok(['currentuser', 'allusers'].includes(scope));
+  assert.ok([0, 1638].includes(expectedExitCode));
+  await powershell(`$options=New-Object Diagnostics.ProcessStartInfo;$options.FileName=${psquote(installer)};$options.Arguments=${psquote('/S /' + scope + ' /D=' + directory)};$options.UseShellExecute=$true;$options.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden;
+    $installer=[Diagnostics.Process]::Start($options);try{if(-not $installer.WaitForExit(120000)){throw 'Owned installer did not finish'};if($installer.ExitCode -ne ${expectedExitCode}){throw ('Owned installer returned '+$installer.ExitCode+'; expected ${expectedExitCode}')}}finally{$installer.Dispose()}`, { timeout: 150000 });
+}
+function ownsRegistration(entry, scope, directory) {
+  return entry?.scope === scope && typeof entry.directory === 'string' && path.resolve(entry.directory).toLowerCase() === directory.toLowerCase() &&
+    typeof entry.uninstall === 'string' && entry.uninstall.toLowerCase().startsWith('"' + path.join(directory, 'Uninstall NerdSSHell.exe').toLowerCase() + '"');
+}
+async function verifyMachineScope({ fixture, install, candidateInstaller, candidateHash, candidateArchiveHash, dataFiles, check }) {
+  assert.equal(await powershell(`$identity=[Security.Principal.WindowsIdentity]::GetCurrent();try{
+    $principal=New-Object Security.Principal.WindowsPrincipal($identity);$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+  }finally{$identity.Dispose()}`), 'True', 'Machine-scope acceptance requires the disposable runner’s existing elevated token.');
+  const machine = path.join(fixture, 'All-users installation with spaces');
+  const machineArchive = path.join(machine, 'resources', 'app.asar');
+  const marker = path.join(machine, 'machine-reinstall-fixture.txt');
+  const before = await registrations();
+  assert.ok(before.length === 1 && ownsRegistration(before[0], 'CurrentUser', install) && !fs.existsSync(machine), 'The per-user installation must be the only existing registration.');
+  const userFiles = [path.join(install, 'resources', 'app.asar'), path.join(install, 'Uninstall NerdSSHell.exe'), ...dataFiles];
+  const userHashes = userFiles.map(digest);
+
+  for (const [action, directory] of [['equal', install], ['nested', path.join(install, 'refused nested installation')]]) {
+    assert.equal((await applications()).length, 0);
+    assert.equal(digest(candidateInstaller), candidateHash);
+    await installConsumer(candidateInstaller, directory, 'allusers', 1638);
+    assert.deepEqual(await registrations(), before);
+    assert.deepEqual(userFiles.map(digest), userHashes);
+    check(`Real all-users NSIS refuses an ${action} current-user install directory before changing the installation`);
+  }
+
+  for (const action of ['install', 'reinstall']) {
+    assert.equal((await applications()).length, 0);
+    assert.equal(digest(candidateInstaller), candidateHash);
+    await installConsumer(candidateInstaller, machine, 'allusers');
+    const entries = await registrations();
+    const perUser = entries.find(entry => entry.scope === 'CurrentUser');
+    const perMachine = entries.find(entry => entry.scope === 'LocalMachine');
+    check('Real all-users NSIS ' + action + ' uses distinct owned install and uninstall registrations', entries.length === 2 && ownsRegistration(perUser, 'CurrentUser', install) && ownsRegistration(perMachine, 'LocalMachine', machine));
+    check('Real all-users NSIS ' + action + ' installs the exact candidate ASAR', digest(machineArchive) === candidateArchiveHash);
+    assert.deepEqual(perUser, before[0]);
+    assert.deepEqual(userFiles.map(digest), userHashes);
+    check('Real all-users NSIS ' + action + ' preserves current-user program, registration and data');
+    if (action === 'install') fs.writeFileSync(marker, 'Disposable machine-scope reinstall fixture.\n', { flag: 'wx' });
+    else check('Real all-users NSIS reinstall removes the previous owned machine installation', !fs.existsSync(marker));
+  }
+
+  const both = await registrations();
+  const allFiles = [...userFiles, machineArchive, path.join(machine, 'Uninstall NerdSSHell.exe')];
+  const bothHashes = allFiles.map(digest);
+  assert.equal((await applications()).length, 0);
+  assert.equal(digest(candidateInstaller), candidateHash);
+  await installConsumer(candidateInstaller, machine, 'currentuser', 1638);
+  assert.deepEqual(await registrations(), both);
+  assert.deepEqual(allFiles.map(digest), bothHashes);
+  check('Real current-user NSIS refuses the occupied all-users directory before changing either installation');
 }
 async function main() {
   hostedEnvironment();
@@ -457,6 +513,7 @@ async function main() {
     await until(async () => (await applications()).length === 0, 'Owned upgraded app did not close normally.');
     check('All actual installed application processes close normally', (await applications()).length === 0);
     await controller.complete();
+    await verifyMachineScope({ fixture, install, candidateInstaller, candidateHash: report.candidateInstallerSha256, candidateArchiveHash: handoff.candidateAsarSha256, dataFiles: [store.file, sentinel], check });
     report.status = 'passed'; persist();
   } catch (error) {
     report.status = 'failed'; report.failure = error.message; report.ownedAppStderr = app?.stderrText; report.ownedAppEnded = app?.ended === true; report.candidateControllerDiagnostics = controller?.diagnostics;

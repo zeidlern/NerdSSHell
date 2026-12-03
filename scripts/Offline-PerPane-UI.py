@@ -79,7 +79,8 @@ with sync_playwright() as p:
     assert field(0,'filter').input_value()=='report' and field(0,'list').locator('.file-entry.selected').count()==1
     # Download remains attached to the selected file in its own pane.
     field(0,'download').click();page.wait_for_timeout(30)
-    assert ['download',keys[0],'/srv/project-a/report.txt'] in page.evaluate('window.__actions')
+    browser_id=pane(0).locator('.file-drawer').get_attribute('id').removeprefix('files-')
+    assert ['download',keys[0],browser_id,'/srv/project-a/report.txt'] in page.evaluate('window.__actions')
     # Right/below docking and independent divider sizes.
     before=[pane(i).bounding_box() for i in range(4)]
     field(2,'dock').select_option('bottom');page.wait_for_timeout(100)

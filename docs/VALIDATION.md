@@ -1,3 +1,13 @@
+# Version 1.2.14 dependency and Windows maintenance
+
+Local validation on Windows 11 Pro x64 used Node 22.23.5 and npm 10.9.9. `npm ci --omit=optional` installed 285 packages and the publication check verified that all 19 optional lockfile placements were absent. The supported and complete lockfile audits and the installed dependency audit each returned zero known vulnerabilities. The complete optional proxy fixture passed separately. The regenerated SPDX inventories contain 278 full and 12 runtime entries.
+
+`npm run check` passed. The full suite passed 1,170 of 1,172 tests, with zero failures. The two skips concern the macOS ASAR merger and local Windows file-symlink privileges. Focused regressions cover redirected or overlapping installation paths, per-pane SFTP selection and file-size checks, a reopened Persistent view on a retained connection, and fragmented terminal controls in archive search and export.
+
+A fresh local NSIS build passed executable fuses, ASAR integrity, native provider checks, update recovery layout, containment, and notice verification. The local installer reported `NotSigned`. Local SHA-256 values are `66caf51d913dae71d2fa5039fb876e2c389e533515dc6938bc011a1d2f5ec59f` for the installer and `24a697b8b72902e76d9ef90746bfd47bc688cbe85b35f1c12948ba5cf00d9d82` for `app.asar`. GitHub builds the official artifact from the validated main commit. The protected pull request records real Linux OpenSSH/tmux and disposable Windows installation results, including established current-user and all-users scope checks.
+
+---
+
 # Version 1.2.12 Windows update helper
 
 The Windows PowerShell event log for the reported 1.2.10 → 1.2.11 attempt identified the first failure during preparation. The bundled helper requested `dxil.dll` from the installed application directory before it signaled readiness. The 1.2.10 installer and both official Electron 45 SDKs used by 1.2.10 and 1.2.11 omit that file. The older hosted test had run the candidate helper against an installation with a different Electron layout.

@@ -5,10 +5,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const asar = require('@electron/asar');
 const { lockedPackages } = require('./lib/lock-packages.cjs');
+const { PRODUCT_NAME } = require('../src/branding.cjs');
 
 const root = path.resolve(__dirname, '..');
-const unpacked = path.resolve(process.argv[2] || path.join(root, 'dist', 'win-unpacked'));
-const archive = path.join(unpacked, 'resources', 'app.asar');
+const defaultBuild = process.platform === 'darwin' ? path.join('mac-arm64', `${PRODUCT_NAME}.app`) : 'win-unpacked';
+const unpacked = path.resolve(process.argv[2] || path.join(root, 'dist', defaultBuild));
+const macBundle = path.extname(unpacked) === '.app';
+const resources = path.join(unpacked, macBundle ? 'Contents/Resources' : 'resources');
+const archive = path.join(resources, 'app.asar');
 const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
 // Git may check Markdown out as CRLF on Windows; preserve byte comparisons
 // for the packaged licenses while normalizing only the text inventory.
@@ -35,7 +39,7 @@ for (const [name, entry] of lockedPackages(lock, true)) {
 }
 
 for (const file of ['LICENSE.electron.txt', 'LICENSES.chromium.html']) {
-  const stat = fs.statSync(path.join(unpacked, file));
+  const stat = fs.statSync(path.join(macBundle ? resources : unpacked, file));
   assert.ok(stat.size > 100, `Missing or empty ${file}`);
 }
 console.log(`Verified project license, third-party notice inventory, ${verified} exact packaged JavaScript license files and Electron/Chromium notices.`);

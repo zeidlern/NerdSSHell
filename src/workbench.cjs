@@ -1,10 +1,19 @@
 'use strict';
-const path = require('node:path'), fs = require('node:fs');
+const path = require('node:path'), fs = require('node:fs'), os = require('node:os');
 const { randomUUID } = require('node:crypto');
 const { LocalRemote, installedShells, shellFamily } = require('./local-remote.cjs');
 const { boundedText, diagnosticSnapshot } = require('./diagnostics.cjs');
 const { actions, PROBE, parsePlatform, scriptText, commandWarnings, ReviewTickets } = require('./action-catalog.cjs');
 const { OS_TYPES, osType, validateSettings, configuredActions, compileConfigured, previewFacts, favoriteIds, newActionId } = require('./action-settings.cjs');
+const MAC_ACTION_TOOLS = { softwareupdate: '/usr/sbin/softwareupdate', sudo: '/usr/bin/sudo', shutdown: '/sbin/shutdown' };
+function localFamily(shell) { return shell.family || shellFamily(shell.baseId || shell.id); }
+function localComputer(shell) { return localFamily(shell) === 'posix' ? 'This Mac' : 'This PC'; }
+function localPlatform(shell) {
+  const family = localFamily(shell);
+  if (family !== 'posix') return { system: 'Windows', caps: [], shell: family };
+  const caps = Object.entries(MAC_ACTION_TOOLS).filter(([, file]) => fs.existsSync(file)).map(([tool]) => tool);
+  return { system: 'Darwin', caps, shell: family, local: true };
+}
 function preferences(value = {}) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Quick Actions preferences.');
   const favorites = value.favorites === undefined ? ['system.info', 'system.disk', 'updates.check'] : value.favorites;
@@ -25,7 +34,7 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
     if (typeof id !== 'string' || id.length > 100) throw new Error('Choose a destination.');
     if (id.startsWith('local:')) {
       const s = localShell(id);
-      const result = { id, local: true, shell: s, persistent: false, title: `LOCAL · This PC / ${s.name}`, confirmWord: '',
+      const result = { id, local: true, shell: s, persistent: false, title: `LOCAL · ${localComputer(s)} / ${s.name}`, confirmWord: localFamily(s) === 'posix' ? os.hostname() : '',
         validate() { if (localShell(id).executable !== s.executable) throw new Error('Local shell changed. Review again.'); } };
       return bindPane(result, key);
     }
@@ -53,9 +62,12 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
   }
   function configuration() { return validateSettings(getStore().data.actionConfiguration || {}); }
   function favorites(settings, os) { return favoriteIds(settings, os, preferences(getStore().data.workbench).favorites); }
-  function platform(o) { return generic(o) ? { system: 'network-device', caps: [] } : o.local ? { system: 'Windows', caps: [], shell: o.shell.family || shellFamily(o.shell.baseId || o.shell.id) } : facts.get(o.remote) || { system: 'unknown', caps: [] }; }
+  function platform(o) { return generic(o) ? { system: 'network-device', caps: [] } : o.local ? localPlatform(o.shell) : facts.get(o.remote) || { system: 'unknown', caps: [] }; }
   function context() {
-    const targets = shellProvider().map(s => ({ id: s.id, title: `LOCAL · This PC / ${s.name}`, local: true, administrator: false, system: 'Windows', shell: s.family || shellFamily(s.id), shellId: s.id }));
+    const targets = shellProvider().map(s => {
+      const { system, shell } = localPlatform(s);
+      return { id: s.id, title: `LOCAL · ${localComputer(s)} / ${s.name}`, local: true, administrator: false, system, shell, shellId: s.id };
+    });
     for (const [id, r] of connections) if (r.profile.local && r.remote.shell?.administrator && r.remote.connected && !r.remote.closing) targets.push({ id, title: `LOCAL · Administrator / ${r.remote.shell.name}`, local: true, administrator: true, system: 'Windows', shell: r.profile.shellFamily || shellFamily(r.remote.shell.baseId || r.remote.shell.id), shellId: r.profile.shellId || r.remote.shell.baseId });
     for (const [id, r] of connections) if (!r.profile.local && r.profile.terminalType !== 'generic' && r.remote?.profile?.terminalType !== 'generic' && r.remote?.connected && !r.remote.closing) targets.push({ id, title: `REMOTE · ${r.profile.name} · ${r.profile.username}@${r.profile.host}:${r.profile.port}`, local: false, system: facts.get(r.remote)?.system || 'unknown', mode: r.profile.sessionMode });
     return { targets, preferences: preferences(getStore().data.workbench) };
@@ -63,7 +75,8 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
   async function getLocal(s, cwd) {
     let r = connections.get(s.id);
     if (!r?.remote.connected || r.remote.closing) {
-      const nativeRoot = app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked', 'node_modules', 'node-pty', 'prebuilds', 'win32-x64') : undefined;
+      const nativeRoot = app.isPackaged && localFamily(s) !== 'posix'
+        ? path.join(process.resourcesPath, 'app.asar.unpacked', 'node_modules', 'node-pty', 'prebuilds', 'win32-x64') : undefined;
       const remote = localFactory(s, { nativeRoot });
       r = { profile: remote.profile, remote, wanted: true, attempts: 0, secrets: {}, state: 'connected' }; connections.set(s.id, r);
       const current = () => connections.get(s.id) === r && remote.connected && !remote.closing;
@@ -85,9 +98,10 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
       o.validate(); assertAutomation(o);
       const r = o.local ? await getLocal(o.shell, cwd) : connections.get(o.id);
       o.validate(); assertAutomation(o); validateReview(); // Last check before submitting creation; no await before create/createTask.
-      const family = o.local ? (o.shell.family || shellFamily(o.shell.baseId || o.shell.id)) : '';
+      const family = o.local ? localFamily(o.shell) : '';
       if (o.local && code === undefined) localConsoleSequence.set(family, (localConsoleSequence.get(family) || 0) + 1);
-      const name = o.local && code === undefined ? `${family === 'cmd' ? 'Command Prompt' : 'PowerShell'} ${localConsoleSequence.get(family)}` : (code === undefined ? 'Shell-' : 'Task-') + randomUUID().slice(0, 8);
+      const label = { cmd: 'Command Prompt', powershell: 'PowerShell', posix: 'Zsh' }[family];
+      const name = o.local && code === undefined ? `${label} ${localConsoleSequence.get(family)}` : (code === undefined ? 'Shell-' : 'Task-') + randomUUID().slice(0, 8);
       const launchOptions = { ...launchReservation, cwd, validate() { o.validate(); assertAutomation(o); validateReview(); } };
       let pending;
       if (code === undefined) pending = r.remote.create(name, undefined, launchOptions);
@@ -147,7 +161,7 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
     if (request.actionId) { plan = compileConfigured(request.actionId, platform(o), request.argument, configuration()); if (plan.code !== code) throw new Error('The template was edited. Review it as a custom command.'); }
     const token = reviews.issue(plan, o);
     return { ...plan, token, destination: o.title, confirmWord: plan.risk === 'disruptive' ? o.confirmWord : '',
-      warnings: commandWarnings(code, plan.shell), persistence: !o.persistent ? 'This new console is NOT persistent. Closing the app, sleep or connection loss can stop work.' : 'A new persistent task session will be created. It survives client disconnects, not a server reboot.' };
+      warnings: commandWarnings(code, plan.shell, { local: o.local }), persistence: !o.persistent ? 'This new console is NOT persistent. Closing the app, sleep or connection loss can stop work.' : 'A new persistent task session will be created. It survives client disconnects, not a server reboot.' };
   });
   handle('workbenchCancelReview', token => reviews.cancel(token));
   handle('workbenchRun', async (token, typedHost = '') => {
@@ -158,7 +172,7 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
     confirmations++;
     try {
       o.validate(); assertAutomation(o);
-      if (plan.risk === 'disruptive' && typedHost !== o.confirmWord) throw new Error('Type the exact remote hostname before running this disruptive action.');
+      if (plan.risk === 'disruptive' && typedHost !== o.confirmWord) throw new Error(`Type the exact ${o.local ? 'local' : 'remote'} hostname before running this disruptive action.`);
       const response = await dialog.showMessageBox(getWindow(), { type: 'warning', title: 'Run reviewed command', message: `${plan.title}\n${o.title}`,
         detail: `A NEW console will run the reviewed command. Existing panes will not receive keystrokes.\n\n${plan.description || ''}\n${plan.note || ''}\n\n${plan.code.slice(0, 8192)}${plan.code.length > 8192 ? '\n[Preview shortened here; full text was shown in command review.]' : ''}\n\nCommands have the selected account’s permissions. Credentials are entered in the task console, not stored by Quick Actions.`,
         buttons: ['Run in new console', 'Cancel'], defaultId: 1, cancelId: 1, noLink: true });

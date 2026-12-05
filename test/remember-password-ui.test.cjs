@@ -31,7 +31,7 @@ function fixture() {
   const element = (_tag, _class, text) => Object.assign(new Node(), { textContent: text });
   const button = (text, action) => Object.assign(new Node(), { textContent: text, action });
   const context = vm.createContext({ $, api, promptId: null, promptProfileId: null, promptKind: null, promptChoiceResponses: new Map(), profiles: new Map(), panes: new Map(), statuses: new Map(), views: new Map(),
-    sessionDefaults: {}, selectedProfile: '', FormData, element, button, label: p => p.name, newSession() {},
+    sessionDefaults: {}, selectedProfile: '', passwordStorageAvailable: true, FormData, element, button, label: p => p.name, newSession() {},
     message: text => calls.notices.push(text), run: promise => Promise.resolve(promise).catch(error => calls.notices.push(error.message)),
     connectProfile: async id => calls.connections.push(id), updateSessionMode() {}, renderConnections() {}, structuredClone });
   vm.runInContext(source.slice(source.indexOf('function editConnection('), source.indexOf('function appearanceFields(')), context);
@@ -101,6 +101,15 @@ test('connection edits never populate or expose saved plaintext passwords', () =
   assert.equal(f.$('promptValue').value, ''); assert.equal(f.form.elements.password, undefined);
   const connectionHtml = html.slice(html.indexOf('<dialog id="connectionDialog">'), html.indexOf('<dialog id="promptDialog"'));
   assert.doesNotMatch(connectionHtml, /<input[^>]+(?:name="password"|type="password")/);
+});
+
+test('an unavailable Keychain hides remembered-password consent for a new password connection', async () => {
+  const f = fixture(); f.context.passwordStorageAvailable = false;
+  f.context.editConnection({ auth: 'password' });
+  assert.equal(f.$('rememberPasswordField').hidden, true);
+  assert.equal(f.form.elements.rememberPassword.disabled, true);
+  f.form.events.submit[0]({ preventDefault() {}, target: f.form }); await tick();
+  assert.equal(f.calls.saves.at(-1).rememberPassword, false);
 });
 
 test('successful main profile updates refresh the preference without resurrecting removed profiles', () => {

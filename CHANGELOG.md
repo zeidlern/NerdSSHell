@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 — Apple Silicon macOS support
+
+- Add a native macOS arm64 build with local Zsh terminals, Mac keyboard shortcuts, and the shared SSH, tmux, split-pane and SFTP workspace.
+- Use macOS Keychain-backed encryption for opt-in remembered SSH passwords. SSH can also use the Mac's OpenSSH agent or a private key file.
+- Add a macOS disk-image build, package verification, and a packaged loopback acceptance test. macOS updates are installed manually.
+
 ## 1.2.14 — Dependency security and Windows maintenance
 
 - Update Electron to 45.6.0, including embedded Node 24.23.0 and Chromium 156.0.8078.114. Update the Windows console provider to node-pty 1.2.0-beta.19.

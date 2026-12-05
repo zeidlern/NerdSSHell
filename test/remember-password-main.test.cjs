@@ -28,7 +28,8 @@ function encryption(available = true) {
   };
 }
 async function fixture(t, options = {}) {
-  const directory = options.directory || fs.mkdtempSync(path.join(os.tmpdir(), 'nerdsshell-remember-main-'));
+  const directory = options.directory || fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'nerdsshell-remember-main-'));
+  const platform = options.platform || 'win32';
   const safeStorage = options.safeStorage || encryption(options.available !== false);
   const handlers = new Map(), events = [], remotes = [], native = [], startupErrors = [], app = new EventEmitter(); let window, consent = true;
   Object.assign(app, { isPackaged: true, setPath() {}, commandLine: { getSwitchValue: () => directory }, requestSingleInstanceLock: () => true,
@@ -88,7 +89,7 @@ async function fixture(t, options = {}) {
       showOpenDialog: async () => ({ canceled: true }), showSaveDialog: async () => ({ canceled: true }),
       showErrorBox: (_title, message) => startupErrors.push(message) } };
   const filename = path.resolve(__dirname, '../src/main.cjs'), req = createRequire(filename), module = { exports: {} };
-  const syntheticProcess = Object.create(process); Object.defineProperty(syntheticProcess, 'platform', { value: 'win32' });
+  const syntheticProcess = Object.create(process); Object.defineProperty(syntheticProcess, 'platform', { value: platform });
   vm.runInNewContext(fs.readFileSync(filename, 'utf8') + '\nmodule.exports={getStore:()=>store,getConnections:()=>connections,getPrompts:()=>prompts};', {
     require: name => name === 'electron' ? electron : name === './mixed-remote.cjs' ? { MixedRemote: FixtureRemote } : req(name),
     module, __dirname: path.dirname(filename), process: syntheticProcess, Buffer, console: { ...console, error: (...args) => startupErrors.push(args.map(String).join(' ')) },
@@ -105,7 +106,7 @@ async function fixture(t, options = {}) {
   const event = () => ({ sender: window.webContents, senderFrame: window.webContents.mainFrame });
   const invoke = (name, ...args) => { const fn = handlers.get('nerdsshell:' + name); assert.equal(typeof fn, 'function', name + ' IPC registered'); return fn(event(), ...args); };
   const h = { directory, safeStorage, store, connections, remotes, native, events, handlers, window, event, invoke,
-    passwords: new PasswordStore(directory, safeStorage, { platform: 'win32' }), consent: value => { consent = value; },
+    passwords: new PasswordStore(directory, safeStorage, { platform }), consent: value => { consent = value; },
     add(value = {}) { return store.putProfile({ ...config, ...value }); },
     connect(id = config.id) { const job = invoke('connect', id); job.catch(() => {}); return job; },
     async prompt(start = 0) {
@@ -131,6 +132,30 @@ function assertNoPlaintext(h, values = [PASSWORD]) {
     }
   }
 }
+
+test('actual main does not restore opt-in or write ciphertext after Forget during a Mac Keychain prompt', async t => {
+  const provider = encryption(), reachedKeychain = deferred(), releaseKeychain = deferred();
+  const safeStorage = {
+    isAsyncEncryptionAvailable: async () => true,
+    async encryptStringAsync(value) { reachedKeychain.resolve(); await releaseKeychain.promise; return provider.encryptString(value); },
+    decryptStringAsync: async value => ({ result: provider.decryptString(value), shouldReEncrypt: false })
+  };
+  const h = await fixture(t, { platform: 'darwin', safeStorage });
+  h.add();
+  const job = h.connect(), prompt = await h.prompt();
+  assert.equal(prompt.rememberPasswordAvailable, true);
+  await h.reply(prompt);
+  await reachedKeychain.promise;
+  await job;
+  assert.equal(h.connections.get(config.id).state, 'connected', 'waiting on Keychain must not delay a live connection');
+  await h.invoke('forgetPassword', config.id);
+  releaseKeychain.resolve();
+  await tick();
+  assert.equal(h.remotes.at(-1).connected, true);
+  assert.equal(h.store.data.profiles[0].rememberPassword, false);
+  assert.equal(fs.existsSync(path.join(h.directory, FILE_NAME)), false);
+  assertNoPlaintext(h);
+});
 
 test('actual main saves only after successful explicit consent and reloads after disconnect and application restart', async t => {
   const gate = deferred(), h = await fixture(t, { connect: remote => remote.authenticate({ gate }) }); h.add();

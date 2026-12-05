@@ -142,7 +142,7 @@ function rejectRememberedPassword(p, error, version, remote, continued = false) 
   try { if (passwords.delete(p.id)) emit('notice', { message: continued ? 'The remembered SSH password was rejected and removed. Your interactive sign-in stays connected.' : 'The remembered password was rejected and removed. Connect again to enter an updated password.' }); }
   catch { emit('notice', { message: 'The remembered password was rejected, but could not be removed. Use Forget password before signing in again.' }); }
 }
-function rememberSuccessfulPassword(p, r, remote, choice, version) {
+async function rememberSuccessfulPassword(p, r, remote, choice, version, active) {
   if (choice === undefined || credentialVersion(p.id) !== version || !samePasswordTarget(saved(p.id), p)) return;
   const prior = saved(p.id);
   if (choice === false && !prior.rememberPassword) return;
@@ -151,9 +151,21 @@ function rememberSuccessfulPassword(p, r, remote, choice, version) {
   }
   try {
     if (!choice) { passwords.delete(p.id); passwordPreference(prior, false); return; }
-    const updated = passwordPreference(prior, true);
-    try { passwords.set(updated, r.secrets.password); }
-    catch (error) { if (updated !== prior) passwordPreference(updated, prior.rememberPassword); throw error; }
+    let beforeUpdate, updated;
+    try {
+      await passwords.set(prior, r.secrets.password, () => {
+        if (quitting || !active() || credentialVersion(p.id) !== version) return false;
+        beforeUpdate = saved(p.id);
+        if (!samePasswordTarget(beforeUpdate, p)) return false;
+        updated = passwordPreference(beforeUpdate, true);
+        return true;
+      });
+    } catch (error) {
+      if (updated && updated !== beforeUpdate && credentialVersion(p.id) === version && saved(p.id) === updated) {
+        passwordPreference(updated, beforeUpdate.rememberPassword);
+      }
+      throw error;
+    }
   } catch (error) { emit('notice', { message: error.publishedOwnedCopyPossible === true ? 'Signed in, but remembering could not finish. An encrypted copy may remain. Check file access and use Forget password.' : 'Signed in, but the password preference could not be saved. Review Remember password or use Forget password.' }); }
 }
 function runtime(id) { const r = connections.get(id); if (!r?.remote?.connected) throw new Error('This server is disconnected.'); return r; }
@@ -365,7 +377,7 @@ function saveQuickConnect(id, name) {
 function persistedWorkspace(value) {
   const persistentIds = new Set(store.data.profiles.map(p => p.id));
   for (const [id, r] of connections) if (r.profile.local) persistentIds.add(id);
-  const valid = key => typeof key === 'string' && (persistentIds.has(key.split('/')[0]) || /^local:(?:cmd|powershell|pwsh)(?:-admin)?$/.test(key.split('/')[0]));
+  const valid = key => typeof key === 'string' && (persistentIds.has(key.split('/')[0]) || /^local:(?:(?:cmd|powershell|pwsh)(?:-admin)?|zsh)$/.test(key.split('/')[0]));
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid workspace.');
   return { ...value, order: Array.isArray(value.order) ? value.order.filter(valid) : [],
     slots: Array.isArray(value.slots) ? value.slots.map(key => valid(key) ? key : null) : [], active: valid(value.active) ? value.active : '' };
@@ -385,7 +397,7 @@ async function connect(id, secrets, quickLaunchOptions) {
   const active = () => connections.get(id) === r && r.remote === remote && r.wanted && r.promptToken === token && r.state !== 'disconnected' && (!temporary || temporary.promoted || quickEntries.get(id) === temporary && !temporary.cancelled);
   const RemoteClass = MixedRemote;
   const remote = r.remote = new RemoteClass(p, { ask: options => {
-    const eligible = !temporary && p.auth === 'password' && options.credentialKind === 'ssh-password' && options.secret === true;
+    const eligible = !temporary && p.auth === 'password' && options.credentialKind === 'ssh-password' && options.secret === true && credentialVersion(id) === passwordVersion;
     if (temporary) r.authPrompts = (r.authPrompts || 0) + 1;
     const task = ask({ ...options, profileId: id, valid: active, signal: temporary?.controller?.signal,
       rememberPasswordAvailable: eligible && passwords?.isAvailable() === true, rememberPassword: p.rememberPassword,
@@ -424,7 +436,13 @@ async function connect(id, secrets, quickLaunchOptions) {
   });
   try {
     if (!temporary && p.auth === 'password' && p.rememberPassword && r.secrets.password === undefined) {
-      const remembered = passwords.get(p); if (remembered !== null) r.secrets.password = remembered;
+      let remembered;
+      try { remembered = await passwords.get(p); }
+      catch (error) {
+        if (process.platform !== 'darwin' || error.code !== 'PASSWORD_STORAGE_UNAVAILABLE') throw error;
+      }
+      if (!active()) { remote.disconnect(); return []; }
+      if (remembered != null && credentialVersion(id) === passwordVersion) r.secrets.password = remembered;
     }
     let panes = await remote.connect();
     if (!r.wanted || r.remote !== remote) { remote.disconnect(); return []; }
@@ -435,7 +453,13 @@ async function connect(id, secrets, quickLaunchOptions) {
       panes = remote.panes;
     }
     if (!active()) { remote.disconnect(); return []; }
-    if (!temporary) rememberSuccessfulPassword(p, r, remote, rememberChoice, passwordVersion);
+    if (!temporary) {
+      const saving = rememberSuccessfulPassword(p, r, remote, rememberChoice, passwordVersion, active);
+      // A macOS permission dialog can stay open independently of the SSH session.
+      if (process.platform === 'darwin') saving.catch(() => {});
+      else await saving;
+    }
+    if (!active()) { remote.disconnect(); return []; }
     r.attempts = 0; publishStatus(r, 'connected', `${p.username}@${p.host}`); emit('connected', { profileId: id, panes }); return panes;
   } catch (e) {
     if (!active()) { remote.disconnect(); return []; }
@@ -445,12 +469,12 @@ async function connect(id, secrets, quickLaunchOptions) {
     if (p.sessionMode === 'standard' || e.level === 'client-authentication' || String(e.code).startsWith('PASSWORD_STORAGE_') || ['NERDSSHELL_HOST_VERIFICATION', 'NERDSSHELL_RESOURCE_LIMIT'].includes(e.code) || /auth|identity|key|cancel|support|passphrase|agent|permission|known_hosts/i.test(e.message)) { r.wanted = false; r.secrets = {}; }
     else if (r.wanted && !quitting) retryConnection(id, r);
     throw e;
-  } finally { r.busy = false; }
+  } finally { if (r.promptToken === token) r.busy = false; }
 }
 function disconnect(id) {
   const quick = quickEntries.get(id);
   if (quick) { quick.cancelled = true; const r = connections.get(id); if (!r && !quick.pending) { removeQuick(quick); return; } if (r) publishStatus(r, 'disconnected', 'Temporary SSH connection closed. Enter the address again to start a new connection.'); for (const key of quick.panes.keys()) quick.panes.set(key, { ...quick.panes.get(key), dead: true }); releaseQuickTransport(quick, true); if (quick.pending || !quick.panes.size) removeQuick(quick); return; }
-  workbench?.disconnect(id); sessionCommands?.disconnect(id); sessionNotifications?.clearProfile(id); fileOperations.cancelProfile(id); const r = connections.get(id); if (!r) return; r.promptToken = randomUUID(); cancelProfilePrompts(id); r.wanted = false; clearTimeout(r.timer); r.timer = undefined; for (const key of output.keys()) if (key.startsWith(`${id}/`)) discardOutput(key); r.remote?.disconnect(); r.secrets = {}; publishStatus(r, 'disconnected', r.profile.sessionMode === 'standard' ? 'Disconnected. Standard shells are not restorable; connect to start a new shell.' : 'Disconnected. Persistent work was left running; Standard shells are not restorable.'); }
+  workbench?.disconnect(id); sessionCommands?.disconnect(id); sessionNotifications?.clearProfile(id); fileOperations.cancelProfile(id); const r = connections.get(id); if (!r) return; r.promptToken = randomUUID(); r.busy = false; cancelProfilePrompts(id); r.wanted = false; clearTimeout(r.timer); r.timer = undefined; for (const key of output.keys()) if (key.startsWith(`${id}/`)) discardOutput(key); r.remote?.disconnect(); r.secrets = {}; publishStatus(r, 'disconnected', r.profile.sessionMode === 'standard' ? 'Disconnected. Standard shells are not restorable; connect to start a new shell.' : 'Disconnected. Persistent work was left running; Standard shells are not restorable.'); }
 function handle(name, fn) {
   ipcMain.handle(`nerdsshell:${name}`, async (event, ...args) => {
     if (event.sender !== window?.webContents || event.senderFrame !== window.webContents.mainFrame || event.senderFrame.url !== uiURL) throw new Error('Untrusted request.');
@@ -462,7 +486,7 @@ function registerIPC() {
   passwords ||= new PasswordStore(app.getPath('userData'), safeStorage, { platform: process.platform });
   installDesktopTools({ handle, app, dialog, getWindow: () => window, confirm, adminLaunch: id => workbench.openAdministrator(id) });
   fileOperations.register(handle);
-  handle('state', () => ({ profiles: [...store.data.profiles.map(rendererProfile), ...[...quickEntries.values()].map(quickPublic)], quickConnect: store.data.quickConnect, workspace: store.data.workspace, appearance: store.data.appearance, notifications: store.data.notifications, sessionDefaults: store.data.sessionDefaults, sessionLimits: { maxOpenViews: MAX_OPEN_VIEWS }, version: app.getVersion(), dataDirectory: app.getPath('userData') }));
+  handle('state', () => ({ profiles: [...store.data.profiles.map(rendererProfile), ...[...quickEntries.values()].map(quickPublic)], quickConnect: store.data.quickConnect, workspace: store.data.workspace, appearance: store.data.appearance, notifications: store.data.notifications, sessionDefaults: store.data.sessionDefaults, sessionLimits: { maxOpenViews: MAX_OPEN_VIEWS }, version: app.getVersion(), dataDirectory: app.getPath('userData'), platform: process.platform, rememberPasswordAvailable: passwords.isAvailable() }));
   handle('saveAppearance', value => store.setAppearance(value));
   handle('savePreferences', value => { const saved = store.setPreferences(value); sessionNotifications?.refreshPreferences(); return saved; });
   handle('sessionAttention', (key, state) => sessionNotifications?.update(key, state));
@@ -522,7 +546,13 @@ fs.mkdirSync(storageChoice.directory, { recursive: true, mode: 0o700 });
 app.setPath('userData', storageChoice.directory);
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (window?.isMinimized()) window.restore(); window?.focus(); });
+  const focusWindow = () => {
+    if (!window || window.isDestroyed() || quitting) return;
+    if (window.isMinimized()) window.restore();
+    window.focus();
+  };
+  app.on('second-instance', focusWindow);
+  if (process.platform === 'darwin') app.on('activate', focusWindow);
   app.whenReady().then(() => {
     // Current AUMID matches the new shortcuts; the pinned installer GUID and
     // explicit storage selection retain upgrades and existing user data.
@@ -536,7 +566,8 @@ else {
     });
     store = new StateStore(app.getPath('userData')); passwords = new PasswordStore(app.getPath('userData'), safeStorage, { platform: process.platform }); registerIPC();
     if (session) configureScratchpadSpelling(session.defaultSession);
-    window = new BrowserWindow({ width: 1440, height: 920, minWidth: 850, minHeight: 540, backgroundColor: '#11151d', title: PRODUCT_NAME, icon: path.join(__dirname, '..', WINDOW_ICON),
+    window = new BrowserWindow({ width: 1440, height: 920, minWidth: 850, minHeight: 540, backgroundColor: '#11151d', title: PRODUCT_NAME,
+      ...(process.platform !== 'darwin' ? { icon: path.join(__dirname, '..', WINDOW_ICON) } : {}),
       webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, spellcheck: true, backgroundThrottling: false } });
     installScratchpadSpelling({ getWindow: () => window, Menu });
     sessionNotifications = createSessionNotifications({ getWindow: () => window, Notification, getPreferences: () => store.data.notifications,
@@ -546,7 +577,12 @@ else {
         return { identity: view, label: `${r.profile.name} · ${pane.sessionName}` };
       }, onActivate: key => emit('attention-activate', { key }), onAudio: data => emit('attention-audio', data) });
     window.on('close', event => { if (!quitting && (standardCount() || app.nerdsshellScratchpadDirty)) { event.preventDefault(); app.quit(); } });
-    Menu.setApplicationMenu(null);
+    const macMenu = process.platform === 'darwin' && Menu.buildFromTemplate?.([
+      { role: 'appMenu' },
+      { role: 'editMenu' },
+      { role: 'window', submenu: [{ role: 'minimize' }, { role: 'zoom' }, { type: 'separator' }, { role: 'front' }] }
+    ]);
+    Menu.setApplicationMenu(macMenu || null);
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     window.webContents.on('will-navigate', e => e.preventDefault());
     window.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));

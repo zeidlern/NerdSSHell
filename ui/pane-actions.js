@@ -71,7 +71,7 @@
         const option = element('option', '', action.title + (action.enabled ? '' : ' — unavailable'));
         option.value = action.id; option.disabled = !action.enabled; option.title = action.reason || action.description; own.all.append(option);
       }
-      if (data.os !== 'Windows') { const detect = element('option', '', 'Detect system again'); detect.value = '__detect'; own.all.append(detect); }
+      if (!v.pane.local && data.os !== 'Windows') { const detect = element('option', '', 'Detect system again'); detect.value = '__detect'; own.all.append(detect); }
       favoriteButtons(v, data); own.all.title = `${data.title}\nRuns the selected command in this session.`;
       own.loading = false; menuState(v);
     } catch (error) {

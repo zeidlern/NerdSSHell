@@ -47,7 +47,7 @@ function fixture() {
     chooseKey: async () => '',
   };
   const context = vm.createContext({ window: { nerdsshell: api }, $, document, profiles, panes, views, selectedProfile: '', statuses: new Map(),
-    maxOpenViews: 64, pendingViewSlots: 0, newSessionTarget: null, promptId: null, promptProfileId: null,
+    maxOpenViews: 64, pendingViewSlots: 0, newSessionTarget: null, promptId: null, promptProfileId: null, isMac: false,
     openPane: async key => { calls.opens.push(key); views.set(key, { pane: panes.get(key) }); },
     renderConnections: () => { calls.renders++; }, renderTabs() {}, syncFiles() {}, render() {},
     entry: async () => { calls.entries++; return 'Core router'; },
@@ -58,6 +58,7 @@ function fixture() {
     run: value => value, api, structuredClone,
   });
   vm.runInContext(app.slice(app.indexOf('function requireViewCapacity('), app.indexOf('\nconst activeTransfers')), context);
+  vm.runInContext(app.slice(app.indexOf('function primaryModifier('), app.indexOf('api.onEvent(event => {')), context);
   vm.runInContext(source, context);
   vm.runInContext(app.slice(app.indexOf('api.onEvent(event => {'), app.indexOf("$('connectionForm').addEventListener")), context);
   const quick = context.window.NerdSSHellQuick;
@@ -121,7 +122,6 @@ test('Ctrl+Alt+Q expands and focuses/selects the address but respects active mod
   assert.equal(prevented, 1); assert.equal(stopped, 1);
   f.$('quickAddress').focused = false; f.$('quickSettingsDialog').showModal();
   for (const fn of f.document.events.keydown) fn(event); assert.equal(f.$('quickAddress').focused, false);
-  vm.runInContext(app.slice(app.indexOf('function isAppShortcut('), app.indexOf('api.onEvent(event => {')), f.context);
   assert.equal(f.context.isAppShortcut(event), true, 'xterm reserves this accelerator for the app');
 });
 

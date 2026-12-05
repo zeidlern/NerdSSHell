@@ -1,6 +1,6 @@
 {
   "name": "nerdsshell",
-  "version": "1.2.14",
+  "version": "1.3.0",
   "private": true,
   "description": "NerdSSHell — Built for Windows nerds with Linux problems",
   "author": "Nicholas Zeidler",
@@ -23,7 +23,10 @@
     "pack": "electron-builder --dir --publish never",
     "verify:package": "node scripts/Verify-Packaged.cjs",
     "dist": "electron-builder --win nsis --x64 --publish never",
-    "dist:signed": "node scripts/Build-Signed.cjs"
+    "dist:signed": "node scripts/Build-Signed.cjs",
+    "dist:mac": "node scripts/Build-Mac.cjs",
+    "dist:mac:signed": "node scripts/Build-Mac.cjs --signed",
+    "verify:package:mac": "node scripts/Verify-Mac.cjs"
   },
   "dependencies": {
     "@xterm/xterm": "6.0.0",
@@ -123,7 +126,8 @@
     "electronVersion": "45.6.0",
     "electronDownload": {
       "checksums": {
-        "electron-v45.6.0-win32-x64.zip": "db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9"
+        "electron-v45.6.0-win32-x64.zip": "db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9",
+        "electron-v45.6.0-darwin-arm64.zip": "991f1fd0f39a7583f5699db441b706972b9dc8a7bfebf729f0ce1de8e4f49a41"
       }
     }
   },
@@ -140,6 +144,10 @@
     "version": "45.6.0",
     "node": "24.23.0",
     "chrome": "156.0.8078.114",
-    "executableSha256": "e44a7759dfcba569c1545b6ff252b3a3529ad16be8028169df6b0eb83fe9cd61"
+    "executableSha256": "e44a7759dfcba569c1545b6ff252b3a3529ad16be8028169df6b0eb83fe9cd61",
+    "darwinArm64": {
+      "executableSha256": "74368afea3cfb611acf18518ac8513bdfebc475884cac974bb5444bc4e83bf92",
+      "frameworkSha256": "96be82a45e41d9b7e4f7cbde91ba99e37e49f59e0542fb895bd4dd3764487516"
+    }
   }
 }

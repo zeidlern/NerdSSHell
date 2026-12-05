@@ -1,3 +1,15 @@
+# Version 1.3.0 Apple Silicon candidate
+
+Local tests on Apple Silicon macOS 27.2.1 used Node 24.22.3 and the committed lockfile. `npm run check` passed. The full regression suite had 1,159 passes, zero failures and five Windows-only skips. The disposable appliance integration also passed both tests, including 300 loopback SSH cycles.
+
+The packaged 1.3.0 app opened through LaunchServices with an isolated profile. The packaged smoke passed local Zsh, terminal resizing, Control-C, Command-F, Standard SSH with a verified host key, isolated OpenSSH agent authentication, tmux 3.5a discovery and reattachment, and byte-for-byte SFTP upload and download. Package verification checked the arm64 bundle, embedded ASAR integrity, Electron fuses, native signatures, notice files and the mounted disk image. Altering a native addon in a disposable copy caused verification to reject it.
+
+The local build is ad hoc signed. The disk image SHA-256 is `1a46b6bb800f24ed46b035594cdf53f1c6c17acfcc5f732214ed8a8d89b1f687`. The app ASAR SHA-256 is `13af2079325e0ff34cd3fcadb014307fb4ad3690997a79e181180a9207165165`.
+
+The runtime npm audit reported zero advisories. The installed graph, including build tooling, reported ten moderate findings. The Keychain regressions use a synthetic provider. Live Keychain access across signed upgrades, Developer ID notarization, hosted macOS acceptance, and native Windows acceptance for this candidate remain pending.
+
+---
+
 # Version 1.2.14 dependency and Windows maintenance
 
 Local validation on Windows 11 Pro x64 used Node 22.23.5 and npm 10.9.9. `npm ci --omit=optional` installed 285 packages and the publication check verified that all 19 optional lockfile placements were absent. The supported and complete lockfile audits and the installed dependency audit each returned zero known vulnerabilities. The complete optional proxy fixture passed separately. The regenerated SPDX inventories contain 278 full and 12 runtime entries.

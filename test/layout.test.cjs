@@ -72,11 +72,14 @@ test('the empty stacked slot sits below its terminal and only explicit Layout ch
 
 test('the stacked shortcut is reserved from terminal input', () => {
   const source = fs.readFileSync(path.join(__dirname, '../ui/app.js'), 'utf8');
-  const context = vm.createContext({});
-  vm.runInContext(source.match(/^function isAppShortcut\(e\).*$/m)[0], context);
+  const context = vm.createContext({ isMac: false });
+  vm.runInContext(source.slice(source.indexOf('function primaryModifier('), source.indexOf('api.onEvent(event => {')), context);
   assert.equal(context.isAppShortcut({ key: '3', ctrlKey: true, altKey: true }), true);
   assert.equal(context.isAppShortcut({ key: '3', ctrlKey: false, altKey: false }), false);
   assert.equal(context.isAppShortcut({ key: 'Enter', ctrlKey: true, shiftKey: true }), false);
+  context.isMac = true;
+  assert.equal(context.isAppShortcut({ key: '£', code: 'Digit3', ctrlKey: false, metaKey: true, altKey: true }), true);
+  assert.equal(context.isAppShortcut({ key: '3', ctrlKey: true, metaKey: false, altKey: true }), false);
   assert.doesNotMatch(source, /focused\s*=|head\.addEventListener\('dblclick'/);
 });
 

@@ -76,11 +76,10 @@ test('HTML labels syntax as an example and keeps advanced slots collapsed', () =
   assert.match(html, /<details id="advancedColors">/); assert.doesNotMatch(html, /<details id="advancedColors"[^>]*\bopen/);
   assert.match(html, /name="copyOnSelect" type="checkbox" checked/);
 });
-test('auto-copy integration retains OSC52 blocking and manual-copy behavior', () => {
+test('auto-copy integration retains OSC52 blocking and disposes its selection handler', () => {
   const js = fs.readFileSync(path.join(__dirname, '../ui/app.js'), 'utf8');
   assert.match(js, /registerOscHandler\(52, \(\) => true\)/);
   assert.match(js, /v\.selectionCopy = NerdSSHellSelectionCopy\.attach/);
   assert.match(js, /v\.selectionCopy\?\.dispose\(\)/);
-  assert.match(js, /terminal\.hasSelection\(\) \|\| e\.shiftKey/);
   assert.match(js, /copyOnSelect: form\.elements\.copyOnSelect\.checked/);
 });

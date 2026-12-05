@@ -25,7 +25,7 @@ function encryption(key = randomBytes(32)) {
   };
 }
 function fixture(t, options = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nerdsshell-password-test-'));
+  const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'nerdsshell-password-test-'));
   const directory = path.join(root, 'user-data'); fs.mkdirSync(directory);
   const safeStorage = options.safeStorage ?? encryption();
   const store = new PasswordStore(directory, safeStorage, { platform: 'win32', ...options });
@@ -93,6 +93,51 @@ test('unsupported platforms reject remembering even when a provider claims encry
     assert.throws(() => f.store.get(f.p), errorCode('UNAVAILABLE'));
     assert.equal(fs.existsSync(f.file), false);
   }
+});
+
+test('macOS uses asynchronous Keychain encryption after opt-in and checks the encrypted profile binding', async t => {
+  const provider = encryption(); let keychainChecks = 0;
+  const safeStorage = {
+    async isAsyncEncryptionAvailable() { keychainChecks++; return provider.available; },
+    async encryptStringAsync(value) { return provider.encryptString(value); },
+    async decryptStringAsync(value) { return { result: provider.decryptString(value), shouldReEncrypt: false }; }
+  };
+  const f = fixture(t, { platform: 'darwin', safeStorage });
+  assert.equal(f.store.isAvailable(), true);
+  assert.equal(f.store.get(f.p), null);
+  assert.equal(keychainChecks, 0, 'displaying the opt-in and reading an empty vault do not access Keychain');
+  await f.store.set(f.p, 'synthetic-mac-password');
+  const contents = fs.readFileSync(f.file);
+  assert.equal(contents.includes('synthetic-mac-password'), false);
+  const reopened = new PasswordStore(f.directory, safeStorage, { platform: 'darwin' });
+  assert.equal(await reopened.get(f.p), 'synthetic-mac-password');
+  await assert.rejects(reopened.get({ ...f.p, host: 'wrong.invalid' }), errorCode('INVALID_RECORD'));
+  provider.available = false;
+  await assert.rejects(reopened.get(f.p), errorCode('UNAVAILABLE'));
+  await assert.rejects(reopened.set(f.p, 'replacement'), errorCode('UNAVAILABLE'));
+  assert.deepEqual(fs.readFileSync(f.file), contents);
+  assert.equal(reopened.delete(f.p.id), true, 'Forget still works with a locked Keychain');
+});
+
+test('forgetting an entry during Keychain decryption discards the in-flight password', async t => {
+  const provider = encryption(); let release, started;
+  const keychainPrompt = new Promise(resolve => { release = resolve; });
+  const reading = new Promise(resolve => { started = resolve; });
+  const safeStorage = {
+    isAsyncEncryptionAvailable: async () => true,
+    encryptStringAsync: async value => provider.encryptString(value),
+    async decryptStringAsync(value) {
+      started(); await keychainPrompt;
+      return { result: provider.decryptString(value), shouldReEncrypt: false };
+    }
+  };
+  const f = fixture(t, { platform: 'darwin', safeStorage });
+  await f.store.set(f.p, 'synthetic-mac-password');
+  const lookup = f.store.get(f.p);
+  await reading;
+  f.store.delete(f.p.id);
+  release();
+  assert.equal(await lookup, null);
 });
 
 test('unavailable or throwing account encryption reports a generic error and preserves existing data', t => {

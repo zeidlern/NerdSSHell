@@ -77,9 +77,10 @@ function updateManager(facts) {
 function compileAction(id, facts, argument = '') {
   const action = actions.find(a => a.id === id); if (!action) throw new Error('Unknown action.');
   const local = facts.system === 'Windows', cmd = local && facts.shell === 'cmd', linux = facts.system === 'Linux', mac = facts.system === 'Darwin';
+  const localMac = mac && facts.local === true;
   if (local && facts.shell !== undefined && !['cmd', 'powershell'].includes(facts.shell)) throw new Error('This Windows shell is not supported by Actions.');
   const has = tool => (facts.caps || []).includes(tool);
-  let code, note = '';
+  let code, note = '', description = action.description;
   if (local) {
     const localCommands = cmd ? {
       'system.info': 'ver & systeminfo',
@@ -142,20 +143,25 @@ function compileAction(id, facts, argument = '') {
     if (code?.startsWith('sudo ') && !has('sudo')) throw new Error('sudo was not found. Administrator actions are unavailable; the app will not substitute another elevation method.');
     if (['system.reboot', 'system.shutdown'].includes(id) && !has('shutdown')) throw new Error('The shutdown tool was not found. No power command is guessed.');
     if (id === 'updates.install') note += (note ? ' ' : '') + 'Package prompts remain interactive. Updates can restart services or interrupt SSH. NerdSSHell does not request a reboot, but package scripts and system policy still apply.';
-    if (['system.reboot', 'system.shutdown'].includes(id)) note = 'This affects the whole remote computer, including other users and all persistent jobs. Persistence does not survive a server reboot. Ensure another way to recover access.';
+    if (['system.reboot', 'system.shutdown'].includes(id)) {
+      if (localMac) {
+        description = id === 'system.reboot' ? 'Reboot this Mac. Local sessions and jobs may stop.' : 'Power off this Mac. Local sessions and jobs may stop.';
+        note = 'This affects all users and processes on this Mac. Save your work before continuing.';
+      } else note = 'This affects the whole remote computer, including other users and all persistent jobs. Persistence does not survive a server reboot. Ensure another way to recover access.';
+    }
     if (id === 'admin.authenticate') note = 'Authentication is scoped to the executing console under common sudo policies. Other consoles may ask again; expiry depends on server policy. Continue administrative commands in this console. No password is stored and no expiry timer is guessed.';
   }
   if (!code) throw new Error(facts.system === 'unknown' ? 'Detect a supported operating system first, or review your own command.' : 'This action is unavailable on this platform or a required tool is missing.');
-  return { ...action, code: scriptText(code), shell: local ? (cmd ? 'cmd' : 'powershell') : 'posix', note };
+  return { ...action, code: scriptText(code), shell: local ? (cmd ? 'cmd' : 'powershell') : 'posix', description, note };
 }
 function availableActions(facts) {
-  return actions.map(a => { try { compileAction(a.id, facts, a.argument ? 'example' : ''); return { ...a, enabled: true }; }
+  return actions.map(a => { try { const plan = compileAction(a.id, facts, a.argument ? 'example' : ''); return { ...a, description: plan.description, enabled: true }; }
     catch (e) { return { ...a, enabled: false, reason: e.message }; } });
 }
-function commandWarnings(code, shell) {
+function commandWarnings(code, shell, { local = false } = {}) {
   scriptText(code); const warnings = [];
   if (shell === 'powershell' && /(^|\n)\s*(sudo\s|apt\s|systemctl\s|journalctl\s|export\s)/m.test(code)) warnings.push('Looks like a Unix command, but the selected destination is local PowerShell. Check the target.');
-  if (shell === 'posix' && /\b(Get-Process|Get-Service|Get-CimInstance|Set-ExecutionPolicy|Write-Host)\b/i.test(code)) warnings.push('Looks like PowerShell, but this remote task uses /bin/sh. Check the target and syntax.');
+  if (shell === 'posix' && /\b(Get-Process|Get-Service|Get-CimInstance|Set-ExecutionPolicy|Write-Host)\b/i.test(code)) warnings.push(`Looks like PowerShell, but this ${local ? 'local task uses Zsh' : 'remote task uses /bin/sh'}. Check the target and syntax.`);
   if (shell === 'cmd' && /(?:\b(?:Get-Process|Get-Service|Get-CimInstance|Set-ExecutionPolicy|Write-Host)\b|\$PSVersionTable\b)/i.test(code)) warnings.push('Looks like PowerShell, but the selected destination is Command Prompt. Check the shell and syntax.');
   if (/(?:curl|wget|Invoke-WebRequest|irm|iwr)\b[\s\S]*\|\s*(?:sudo\s+)?(?:sh|bash|iex|Invoke-Expression)\b/i.test(code)) warnings.push('Downloads code and executes it. Review the source first.');
   if (/\b(?:sudo|Remove-Item|rm\s|shutdown|reboot|mkfs|dd\s|chmod|chown|Set-ExecutionPolicy)\b/i.test(code)) warnings.push('May change permissions, delete data, elevate privileges or interrupt this computer.');

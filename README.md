@@ -8,7 +8,7 @@
 
 **Built for Windows nerds with Linux problems.**
 
-NerdSSHell is a Windows workspace for SSH, persistent remote sessions, local PowerShell and Command Prompt. Keep your servers, split terminals, file transfers and notes together. It is designed for developers and homelab users who work on Linux from a Windows desktop.
+NerdSSHell is an SSH workspace for Windows and Apple Silicon Macs. Keep your servers, split terminals, file transfers and notes together. Open local PowerShell or Command Prompt on Windows, or Zsh on macOS.
 
 [User manual](https://github.com/zeidlern/NerdSSHell/wiki) · [Downloads](https://github.com/zeidlern/NerdSSHell/releases) · [Report a bug](https://github.com/zeidlern/NerdSSHell/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/zeidlern/NerdSSHell/issues/new?template=feature_request.yml)
 
@@ -29,10 +29,10 @@ NerdSSHell 1.0.2 in dark mode, using disposable demo connections and sample term
 | Feature | What it helps you do |
 | --- | --- |
 | Quick Connect | Enter an IP or DNS name and open a temporary SSH terminal for a router, switch or host, using reusable login defaults |
-| Saved SSH connections | Keep server settings and approved host fingerprints together; optionally remember passwords with Windows account protection |
+| Saved SSH connections | Keep server settings and approved host fingerprints together. Optionally remember passwords with Windows account protection or macOS Keychain encryption |
 | Persistent sessions with tmux | Close the client and reconnect to remote work later |
 | Standard SSH | Open an ordinary remote shell without requiring tmux |
-| Windows consoles | Use PowerShell and Command Prompt beside SSH; optionally launch a new Administrator console |
+| Local terminals | Run PowerShell and Command Prompt on Windows, including Administrator consoles, or Zsh on macOS |
 | Tabs and split panes | Arrange one, two or four terminals with resizable dividers |
 | File SFTP | Browse Local/Remote folders per terminal and copy files with upload/download confirmation |
 | Actions and Favorites | Submit configured commands into their originating terminal |
@@ -42,7 +42,7 @@ NerdSSHell 1.0.2 in dark mode, using disposable demo connections and sample term
 
 ## Install
 
-The supported desktop platform is **Windows 11 x64**. Official installers bundle the runtime; Node.js, Git and Codex are not required to run them.
+Desktop builds target **Windows 11 x64** and **Apple Silicon macOS**. Packaged builds include their runtime and run without Node.js, Git or Codex.
 
 Starting with 1.1.0, packaged Windows launches offer a verified upgrade when a newer stable GitHub release is published. Upgrade is optional; quitting still confirms unsaved notes and nonpersistent work.
 
@@ -54,11 +54,13 @@ Versions 1.2.10 and 1.2.11 can finish downloading an update, then report “Wind
 
 Download Windows installers from [GitHub Releases](https://github.com/zeidlern/NerdSSHell/releases). Each release identifies available assets, checksums, signing status and known limitations. If a release contains only source archives, use the source-build instructions below. Check the exact asset's checksum and publisher status before installing; an unsigned build has no verified publisher identity. See [installation, upgrades and removal](docs/wiki/Installation.md).
 
+macOS builds use a disk image and manual updates. See [macOS installation and source builds](docs/wiki/Installation.md#macos-apple-silicon).
+
 Remote connections require a reachable SSH server. Persistent sessions need **tmux 3.2 or newer**; file transfer needs the server's SFTP subsystem. Local consoles work without a server.
 
 ## Quick Connect
 
-Use **Quick Connect** above the saved connections. Enter an IP address or DNS name and press Enter or Connect. Set a default username, port and password/key/agent authentication through its settings button. **Ctrl+Alt+Q** focuses the address box. Examples include `core-r1`, `netops@router.example:2222` and `[2001:db8::10]:2222`.
+Use **Quick Connect** above the saved connections. Enter an IP address or DNS name and press Enter or Connect. Set a default username, port and password/key/agent authentication through its settings button. **Ctrl+Alt+Q** on Windows or **Command+Option+Q** on macOS focuses the address box. Examples include `core-r1`, `netops@router.example:2222` and `[2001:db8::10]:2222`.
 
 Quick connections use plain SSH network-device mode without automatic Linux/tmux commands. They are temporary until **Save connection** is chosen. Host verification and Standard SSH close confirmations still apply. Recent destinations can be cleared or disabled; temporary passwords are not saved. See [Quick Connect and trust](docs/wiki/Connections-and-Trust.md).
 
@@ -97,7 +99,7 @@ The [Wiki](https://github.com/zeidlern/NerdSSHell/wiki) covers connections, trus
 
 For help, see [SUPPORT.md](SUPPORT.md). Bugs and feature requests are welcome through [Issues](https://github.com/zeidlern/NerdSSHell/issues); focused pull requests are welcome through [CONTRIBUTING.md](CONTRIBUTING.md). Report security vulnerabilities [privately](SECURITY.md).
 
-Windows ARM64, macOS/Linux desktop builds, mobile clients, ProxyJump, a tunneling UI, recursive/resumable folder transfer, cloud sync and unattended updates are not implemented. Prompt detection can miss unfamiliar programs. See [known limits](docs/wiki/Troubleshooting.md).
+Windows ARM64, Intel Mac and Linux desktop builds, mobile clients, ProxyJump, a tunneling UI, recursive/resumable folder transfer, cloud sync and unattended updates are not implemented. Prompt detection can miss unfamiliar programs. See [known limits](docs/wiki/Troubleshooting.md).
 
 ## License
 

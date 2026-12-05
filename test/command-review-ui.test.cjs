@@ -29,7 +29,7 @@ function harness() {
     copy: async text => { copies.push(text); }, workbenchDiagnostics: async () => ({ note: 'synthetic diagnostics' }),
     onEvent: fn => { listener = fn; }
   };
-  const context = vm.createContext({ $, api, profiles: new Map(), panes: new Map(), views: new Map(), statuses: new Map(), active: '',
+  const context = vm.createContext({ $, api, profiles: new Map(), panes: new Map(), views: new Map(), statuses: new Map(), active: '', isMac: false,
     openPane: async () => {}, render() {}, element: (tag, cls, text) => { const e = new Element(tag); e.textContent = text; return e; },
     button: (text, action) => { const e = new Element('button'); e.textContent = text; e.onclick = action; return e; },
     message() {}, run: promise => Promise.resolve(promise), TextEncoder, NerdSSHellCommandReview: reviewHelpers,
@@ -37,7 +37,7 @@ function harness() {
   context.maxOpenViews = require('../src/session-limits.cjs').MAX_OPEN_VIEWS;
   context.pendingViewSlots = 0;
   const appSource = fs.readFileSync(require.resolve('../ui/app.js'), 'utf8'), guardStart = appSource.indexOf('function requireViewCapacity(');
-  vm.runInContext(appSource.slice(guardStart, appSource.indexOf('\nconst activeTransfers', guardStart)), context);
+  vm.runInContext(appSource.slice(appSource.indexOf('function localComputerName('), appSource.indexOf('\nconst activeTransfers', guardStart)), context);
   vm.runInContext(fs.readFileSync(require.resolve('../ui/workbench.js'), 'utf8'), context);
   return { $, api, cancelled, reviewed, runs, copies, context, ui: context.window.NerdSSHellWorkbench,
     event: e => listener(e), setReview(fn) { reviewResponse = fn; }, setRun(fn) { runResponse = fn; } };
@@ -290,6 +290,33 @@ test('global workbench opening without an explicit destination retains normal lo
   await h.ui.open();
   assert.equal(h.$('workbenchDialog').open, true); assert.equal(h.$('wbTarget').value, 'local:cmd'); assert.deepEqual(actions, ['local:cmd']);
   assert.deepEqual(h.reviewed, []); assert.deepEqual(h.runs, []);
+});
+
+test('the Mac workbench labels and opens Zsh using the selected local target', async () => {
+  const h = harness(), launches = [];
+  h.context.isMac = true;
+  h.api.workbenchContext = async () => ({ targets: [{ id: 'local:zsh', title: 'LOCAL · This Mac / Zsh', system: 'Darwin', local: true, shell: 'posix' }], preferences: { favorites: [] } });
+  h.api.workbenchActions = async () => ({ actions: [], platform: { system: 'Darwin' } });
+  h.api.localOpen = async (...args) => { launches.push(args); return null; };
+  await h.ui.open({ target: 'local:zsh' });
+  assert.equal(h.$('wbOpenLocal').textContent, 'Open Zsh');
+  assert.match(h.$('wbScope').textContent, /Zsh console on this Mac/);
+  assert.equal(h.$('wbDetect').hidden, true);
+  await h.$('wbOpenLocal').onclick(); await h.$('wbOpenFolder').onclick();
+  assert.deepEqual(launches, [['local:zsh', false], ['local:zsh', true]]);
+});
+
+test('the sidebar Zsh launcher preserves the local target and view reservation', async () => {
+  const h = harness(), launches = [], opened = [];
+  const result = { profile: { id: 'local:zsh', local: true }, pane: { key: 'local:zsh/terminal', local: true, shellFamily: 'posix' } };
+  h.api.workbenchContext = async () => ({ targets: [{ id: 'a', local: false }, { id: 'local:zsh', local: true }] });
+  h.api.localOpen = async id => { launches.push(id); assert.equal(h.context.pendingViewSlots, 1); return result; };
+  h.api.localAdminOpen = async () => assert.fail('The Zsh launcher does not request Windows elevation');
+  h.context.openPane = async key => { opened.push(key); assert.equal(h.context.pendingViewSlots, 0); };
+  vm.runInContext(fs.readFileSync(require.resolve('../ui/desktop-ux.js'), 'utf8'), h.context);
+  await h.$('localZsh').onclick();
+  assert.deepEqual(launches, ['local:zsh']); assert.deepEqual(opened, [result.pane.key]);
+  assert.equal(h.$('localZsh').disabled, false);
 });
 
 test('generic pane footer keeps deliberate input locking and omits the unavailable command workbench', async () => {

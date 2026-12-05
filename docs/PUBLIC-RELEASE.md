@@ -52,3 +52,15 @@ Creating the owner tag is the release authorization step; **tag creation is not 
 Attach only intended consumer assets: installer when approved, SHA-256 manifest, dependency inventories and third-party notices. GitHub's source archives are source downloads, rather than installers. Do not upload complete diagnostics bundles containing user paths, private configuration or terminal data.
 
 Verify the published asset names/checksums/signatures and links from README and Help. Test downloads as a visitor, publish matching [Wiki pages](wiki/Publishing-the-Wiki.md), and retain private recovery/diagnostic records outside the tracked repository. Review alerts and security reports throughout the supported release line; upgrades require explicit user approval.
+
+## macOS candidate
+
+Build and verify the Apple Silicon candidate from the same reviewed source as the Windows installer. Run the packaged smoke on macOS. Release builds require an unlocked Developer ID Application certificate and a configured Apple `notarytool` keychain profile. Set `NERDSSHELL_MAC_SIGNING_IDENTITY` to the full certificate name and `NERDSSHELL_MAC_NOTARY_PROFILE` to the profile name, then run:
+
+```sh
+npm run dist:mac:signed
+npm run verify:package:mac -- --signed
+shasum -a 256 dist/NerdSSHell-*-arm64.dmg
+```
+
+The Mac candidate build signs the bundle and disk image and submits the disk image for notarization. The current automatic publisher accepts Windows installer assets. Before publishing a dual-platform release, extend its asset verification to include the signed Mac image, exact-source macOS acceptance, and macOS binary-runtime provenance. Keep test disk images with ad hoc signatures outside the public release.

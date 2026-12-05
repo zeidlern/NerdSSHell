@@ -61,3 +61,37 @@ test('a cached SDK with the expected filename and version must report the pinned
   fs.writeFileSync(path.join(directory, 'version'), spec.version);
   assert.throws(() => verifySdk(directory, spec, () => ({ status: 0, stdout: JSON.stringify({ electron: spec.version, node: '24.22.2', chrome: spec.chrome }) })), /node runtime differs/);
 });
+
+test('Apple Silicon selects the Darwin bundle and refuses a changed or redirected framework before launch', t => {
+  const directory = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'nerdsshell-sdk-mac-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const target = { platform: 'darwin', arch: 'arm64' };
+  const spec = runtimeSpec(metadata, target);
+  assert.equal(spec.filename, `electron-v${metadata.electronRuntime.version}-darwin-arm64.zip`);
+  assert.equal(spec.executable, 'Electron.app/Contents/MacOS/Electron');
+  assert.throws(() => runtimeSpec(metadata, { ...target, arch: 'x64' }), /supported Electron SDK targets/);
+  const executable = path.join(directory, spec.executable);
+  const framework = path.join(directory, 'Electron.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework');
+  const write = (file, bytes) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+    return createHash('sha256').update(bytes).digest('hex');
+  };
+  spec.executableSha256 = write(executable, 'inert Electron executable');
+  spec.frameworkSha256 = write(framework, 'inert Electron framework');
+  fs.writeFileSync(path.join(directory, 'version'), spec.version);
+  let calls = 0;
+  const execute = () => {
+    calls++;
+    return { status: 0, stdout: JSON.stringify({ electron: spec.version, node: spec.node, chrome: spec.chrome }) };
+  };
+  assert.equal(sdkExecutable(directory, spec, execute), executable);
+  fs.appendFileSync(framework, 'tampered');
+  assert.throws(() => verifySdk(directory, spec, execute), /SDK framework differs/);
+  const replacement = path.join(directory, 'outside-framework');
+  fs.rmSync(framework);
+  write(replacement, 'inert Electron framework');
+  fs.linkSync(replacement, framework);
+  assert.throws(() => verifySdk(directory, spec, execute), /SDK framework must be an ordinary unlinked file/);
+  assert.equal(calls, 1);
+});

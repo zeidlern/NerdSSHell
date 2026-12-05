@@ -20,12 +20,13 @@ const { installWorkbench } = require('./workbench.cjs');
 const { installDesktopTools } = require('./desktop-tools.cjs');
 const { installPublicLinks } = require('./public-links.cjs');
 const { StartupUpdater, eligibleStartup } = require('./release-updater.cjs');
+const { MacPreviewUpdater } = require('./mac-preview-updater.cjs');
 const { createReleaseFetch } = require('./release-transport.cjs');
 const { armUpdate } = require('./update-handoff.cjs');
 const { installSessionCommands } = require('./session-commands.cjs');
 const { createSessionNotifications } = require('./session-notifications.cjs');
 const { configureScratchpadSpelling, installScratchpadSpelling } = require('./scratchpad-spelling.cjs');
-let workbench, sessionCommands, sessionNotifications, startupUpdater;
+let workbench, sessionCommands, sessionNotifications, startupUpdater, macPreviewUpdater;
 const { profile, integer, pasteText } = require('./core.cjs');
 const { parseAddress } = require('./quick-connect.cjs');
 const { MAX_OPEN_VIEWS, ViewBudget, resourceLimitError } = require('./session-limits.cjs');
@@ -577,8 +578,30 @@ else {
         return { identity: view, label: `${r.profile.name} · ${pane.sessionName}` };
       }, onActivate: key => emit('attention-activate', { key }), onAudio: data => emit('attention-audio', data) });
     window.on('close', event => { if (!quitting && (standardCount() || app.nerdsshellScratchpadDirty)) { event.preventDefault(); app.quit(); } });
+    const currentVersion = app.getVersion(), debugging = !!app.commandLine?.getSwitchValue?.('remote-debugging-port');
+    const macUpdateReady = () => rendererHasLoaded && !rendererReloading && !quitting && !quitPending && !window.isDestroyed() && !window.webContents.isDestroyed?.();
+    if (app.isPackaged && process.platform === 'darwin' && process.arch === 'arm64' && path.basename(process.execPath) === PRODUCT_NAME && !debugging) {
+      macPreviewUpdater = new MacPreviewUpdater({ currentVersion, fetch: createReleaseFetch(net),
+        offer: async (release, signal) => {
+          const valid = () => !signal.aborted && macUpdateReady();
+          if (!valid()) return false;
+          const choice = await queuePrompt({ kind: 'confirmation', title: 'NerdSSHell update ready', message: `NerdSSHell ${release.version} is ready to open.`,
+            detail: 'The Apple Silicon preview passed its published checksum and macOS disk image checks. Save your notes and finish any local or Standard SSH work, then quit NerdSSHell before replacing it in Applications.',
+            buttons: ['Open Disk Image', 'Not Now'], cancelId: 1, defaultId: 1, signal, valid });
+          return choice === 'choice:0' && valid();
+        }, notice: message => { if (macUpdateReady()) emit('notice', { message }); },
+        openImage: (imagePath, signal) => {
+          if (signal.aborted || !macUpdateReady()) throw new Error('The update window is no longer available.');
+          return shell.openPath(imagePath);
+        } });
+    }
     const macMenu = process.platform === 'darwin' && Menu.buildFromTemplate?.([
-      { role: 'appMenu' },
+      macPreviewUpdater ? { role: 'appMenu', submenu: [
+        { role: 'about' },
+        { label: 'Check for Updates…', click: () => { if (macUpdateReady()) macPreviewUpdater.check({ manual: true }).catch(() => {}); } },
+        { type: 'separator' }, { role: 'services' }, { type: 'separator' },
+        { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' }
+      ] } : { role: 'appMenu' },
       { role: 'editMenu' },
       { role: 'window', submenu: [{ role: 'minimize' }, { role: 'zoom' }, { type: 'separator' }, { role: 'front' }] }
     ]);
@@ -587,12 +610,16 @@ else {
     window.webContents.on('will-navigate', e => e.preventDefault());
     window.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     window.webContents.session.setPermissionCheckHandler(() => false);
-    window.webContents.on('did-start-loading', () => { rendererLoadGeneration++; finishGenericOpenWaits(new Error('The app view started a new navigation. Try opening this shell again.')); rendererReloading = rendererHasLoaded; if (rendererHasLoaded && !quitting) { prepareGenericRendererReload(); startupUpdater?.cancel().catch(() => {}); } cancelPendingQuick(); cancelAllPrompts(); });
+    const cancelUpdates = () => {
+      startupUpdater?.cancel().catch(() => {});
+      macPreviewUpdater?.cancel().catch(() => {});
+    };
+    window.webContents.on('did-start-loading', () => { rendererLoadGeneration++; finishGenericOpenWaits(new Error('The app view started a new navigation. Try opening this shell again.')); rendererReloading = rendererHasLoaded; if (rendererHasLoaded && !quitting) { prepareGenericRendererReload(); cancelUpdates(); } cancelPendingQuick(); cancelAllPrompts(); });
     window.webContents.on('did-finish-load', () => { rendererHasLoaded = true; rendererReloading = false; finishGenericOpenWaits(); });
-    window.webContents.on('destroyed', () => { finishGenericOpenWaits(new Error('The app view was destroyed.')); if (!quitting) startupUpdater?.cancel().catch(() => {}); cancelPendingQuick(); cancelAllPrompts(); });
-    window.webContents.on('render-process-gone', () => { finishGenericOpenWaits(new Error('The app view process exited.')); rendererReloading = true; if (!quitting) { prepareGenericRendererReload(); startupUpdater?.cancel().catch(() => {}); } cancelPendingQuick(); cancelAllPrompts(); });
+    window.webContents.on('destroyed', () => { finishGenericOpenWaits(new Error('The app view was destroyed.')); if (!quitting) cancelUpdates(); cancelPendingQuick(); cancelAllPrompts(); });
+    window.webContents.on('render-process-gone', () => { finishGenericOpenWaits(new Error('The app view process exited.')); rendererReloading = true; if (!quitting) { prepareGenericRendererReload(); cancelUpdates(); } cancelPendingQuick(); cancelAllPrompts(); });
     return window.loadURL(uiURL).then(() => {
-      const currentVersion = app.getVersion(), debugging = !!app.commandLine?.getSwitchValue?.('remote-debugging-port');
+      if (macPreviewUpdater && macUpdateReady()) macPreviewUpdater.check().catch(() => {});
       if (!eligibleStartup({ packaged: app.isPackaged, platform: process.platform, arch: process.arch, executablePath: process.execPath, debugging, currentVersion })) return;
       startupUpdater = new StartupUpdater({ currentVersion, fetch: createReleaseFetch(net),
         offer: async (release, signal) => {
@@ -616,7 +643,7 @@ else {
       await startupUpdater?.prepareQuit();
       approved();
       if (app.nerdsshellScratchpadDirty && (app.nerdsshellScratchpadRevision || 0) !== scratchRevision) throw new Error('Scratchpad changed during confirmation. Save it or review quitting again.');
-      quitting = true; finishGenericOpenWaits(new Error('NerdSSHell is closing.')); sessionNotifications?.dispose();
+      quitting = true; macPreviewUpdater?.cancel().catch(() => {}); finishGenericOpenWaits(new Error('NerdSSHell is closing.')); sessionNotifications?.dispose();
       cancelPendingQuick();
       for (const id of connections.keys()) disconnect(id);
       for (const done of prompts.values()) done(null);

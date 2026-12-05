@@ -14,7 +14,9 @@ Check [Releases](https://github.com/zeidlern/NerdSSHell/releases) for available 
 
 ## macOS (Apple Silicon)
 
-Open the arm64 disk image and drag NerdSSHell to Applications. To upgrade, save notes, finish local or Standard SSH work, quit the app, then replace it with the app from the new disk image. Check the download against the release's published SHA-256. The 1.3.0 Mac preview is ad hoc signed and has no Apple notarization. macOS Gatekeeper may block it.
+Open the arm64 disk image and drag NerdSSHell to Applications. For a browser download, check the image against the release's published SHA-256. The Mac preview is ad hoc signed and has no Apple notarization. macOS Gatekeeper may block it.
+
+Starting with 1.4.0, NerdSSHell checks at launch and downloads a newer Apple Silicon preview in the background. You can also choose **NerdSSHell → Check for Updates…**. After the disk image passes verification, choose **Open Disk Image**. Save notes and finish local or Standard SSH work before quitting NerdSSHell and replacing it in Applications. If you're using 1.3.0, download and install 1.4.0 manually once to enable these checks.
 
 The Mac stores its profile under `~/Library/Application Support/nerdsshell`. To use the same servers on both computers, add the connections on the Mac, verify the host fingerprints and select the private keys at their Mac paths. Re-enter remembered Windows passwords. Connect to the same SSH account and tmux socket to discover existing Persistent sessions.
 

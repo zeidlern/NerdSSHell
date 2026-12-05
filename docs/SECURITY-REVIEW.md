@@ -62,7 +62,7 @@ Primary implementation references: [Electron security](https://www.electronjs.or
 
 ## Consented release upgrades
 
-The main-process updater uses a fixed official release endpoint and exact stable-version Windows asset URL, bounded credentialless HTTPS streams and a captured SHA-256/size. It ignores release-body markup and accepts only allowlisted GitHub release-asset redirects. It uses the existing serialized renderer confirmation and normal quit/revalidation path; no renderer feed, file path or command is accepted.
+The main-process updaters use a fixed official release endpoint, exact stable-version URLs for the platform's installer or preview disk image, bounded credentialless HTTPS streams and a captured SHA-256 and size. They ignore release-body markup and accept only allowlisted GitHub release-asset redirects. They use the existing serialized renderer confirmation without accepting feeds, file paths or commands from the renderer.
 
 The Chromium request adapter exposes each manual redirect for that allowlist before starting the next request. It omits cookies and credentials, refuses login challenges, bounds buffered bytes and aborts on cancellation or incomplete responses. Response events own completion because Electron can close the request's Writable before HTTP headers arrive.
 
@@ -72,7 +72,9 @@ Before READY the runner pins original child handles, start times, canonical exec
 
 After acknowledged GO, a closed control pipe allows at most five seconds for the already-pinned original parent to exit. Cancellation and worker stop remain observable during that wait; an app that stays alive is cancelled and cannot install on a later quit. Pipe closure before acknowledged release still refuses immediately. The worker must still observe the original parent's actual exit and pass the existing shutdown, instance, installation and payload checks before starting an installer.
 
-Coverage: test/release-updater.test.cjs, test/update-main.test.cjs, test/update-handoff.test.cjs and isolated Windows SDK/native startup/handoff acceptance. The controlled-transport/inert-installer fixtures do not certify live future releases, real UAC or every user-install scenario.
+The Apple Silicon preview stages the official DMG in a private temporary directory, marks it as quarantined and verifies it with the system disk image utility. After approval, the updater checks the digest and file identity again before handing the staged path to macOS. Renderer reload or quit cancels outstanding checks and approvals. The user installs the app from the disk image.
+
+Automated coverage includes `test/release-updater.test.cjs`, `test/update-main.test.cjs`, `test/update-handoff.test.cjs`, `test/mac-preview-updater.test.cjs` and `test/mac-update-main.test.cjs`, plus isolated Windows SDK/native startup and handoff acceptance.
 
 ## Quick Connect boundaries
 

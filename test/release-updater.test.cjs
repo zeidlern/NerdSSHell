@@ -2,12 +2,19 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const { createHash } = require('node:crypto');
-const { API_URL, MAX_METADATA, MAX_INSTALLER, newer, version, publishedRelease, readMetadata, downloadInstaller, eligibleStartup, StartupUpdater } = require('../src/release-updater.cjs');
+const { API_URL, MAX_METADATA, MAX_INSTALLER, newer, version, publishedRelease, readMetadata, downloadInstaller, downloadMacImage, eligibleStartup, StartupUpdater } = require('../src/release-updater.cjs');
 const bytes = Buffer.from('MZsynthetic-inert-update-only');
+const imageBytes = Buffer.alloc(640 * 1024, 0x41);
 const digest = value => createHash('sha256').update(value).digest('hex');
 function metadata(target = '1.1.0') {
   const name = 'NerdSSHell-' + target + '-x64-Setup.exe';
   return { id: 101, tag_name: 'v' + target, html_url: 'https://github.com/zeidlern/NerdSSHell/releases/tag/v' + target, draft: false, prerelease: false, published_at: '2026-10-08T12:00:00Z', assets: [{ id: 102, name, state: 'uploaded', size: bytes.length, digest: 'sha256:' + digest(bytes), browser_download_url: 'https://github.com/zeidlern/NerdSSHell/releases/download/v' + target + '/' + name }] };
+}
+function macMetadata(target = '1.1.0') {
+  const data = metadata(target), name = `NerdSSHell-${target}-arm64-Preview.dmg`;
+  data.assets.push({ id: 103, name, state: 'uploaded', size: imageBytes.length, digest: 'sha256:' + digest(imageBytes),
+    browser_download_url: `https://github.com/zeidlern/NerdSSHell/releases/download/v${target}/${name}` });
+  return data;
 }
 const response = (value, headers = {}) => new Response(value, { status: 200, headers });
 function transport(data = metadata(), installer = bytes) {
@@ -34,6 +41,123 @@ test('metadata request uses fixed public endpoint without credentials and remain
   await assert.rejects(readMetadata(async () => response('x'.repeat(MAX_METADATA + 1)), '1.0.4'));
   await assert.rejects(readMetadata(async () => response('invalid JSON'), '1.0.4'));
   await assert.rejects(readMetadata(async () => new Response('', { status: 302, headers: { location: 'https://api.github.com/other' } }), '1.0.4'));
+});
+test('Mac feed selects the exact stable Apple Silicon preview and skips a Windows-only release', async () => {
+  const io = transport(macMetadata());
+  const release = await readMetadata(io.fetch, '1.0.4', undefined, 'darwin');
+  assert.equal(release.name, 'NerdSSHell-1.1.0-arm64-Preview.dmg');
+  assert.equal(release.assetId, 103);
+  assert.equal(release.sha256, digest(imageBytes));
+  assert.equal(release.size, imageBytes.length);
+  assert.equal(io.calls[0].url, API_URL);
+  assert.equal(io.calls[0].options.credentials, 'omit');
+  assert.equal(await readMetadata(transport().fetch, '1.0.4', undefined, 'darwin'), null);
+  assert.equal(await readMetadata(io.fetch, '1.1.0', undefined, 'darwin'), null);
+  assert.equal((await readMetadata(io.fetch, '1.0.4')).name, 'NerdSSHell-1.1.0-x64-Setup.exe');
+
+  for (const change of [data => { data.prerelease = true; }, data => { data.assets.push(data.assets[1]); },
+    (_, asset) => { asset.browser_download_url += '?other=1'; }, (_, asset) => { asset.size = MAX_INSTALLER + 1; },
+    (_, asset) => { asset.state = 'new'; }, (_, asset) => { delete asset.digest; }]) {
+    const data = macMetadata(); change(data, data.assets[1]);
+    await assert.rejects(readMetadata(transport(data).fetch, '1.0.4', undefined, 'darwin'));
+  }
+});
+
+test('Mac disk image checks HTTPS downloads, exact size and digest and keeps only the owned file', async t => {
+  const release = publishedRelease(macMetadata(), '1.0.4', 'darwin'), requests = [];
+  const plan = await downloadMacImage(async (url, options) => {
+    requests.push({ url, options });
+    if (requests.length === 1) return new Response(null, { status: 302, headers: { location: 'https://release-assets.githubusercontent.com/owned' } });
+    return response(imageBytes, { 'content-length': String(imageBytes.length) });
+  }, release, '1.0.4');
+  const stage = path.dirname(plan.imagePath);
+  t.after(() => fs.rmSync(stage, { recursive: true, force: true }));
+  assert.ok(Object.isFrozen(plan));
+  assert.equal(path.basename(plan.imagePath), release.name);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].url, release.url);
+  assert.ok(requests.every(({ options }) => options.credentials === 'omit' && options.redirect === 'manual'));
+  assert.deepEqual(fs.readFileSync(plan.imagePath), imageBytes);
+  await plan.verify();
+  assert.doesNotThrow(plan.assertCurrent);
+  await assert.rejects(plan.verify(AbortSignal.abort()), /cancelled/);
+  const sibling = path.join(stage, 'unowned.txt');
+  fs.writeFileSync(sibling, 'unowned fixture');
+  plan.cleanup();
+  assert.equal(fs.existsSync(plan.imagePath), false);
+  assert.equal(fs.readFileSync(sibling, 'utf8'), 'unowned fixture');
+
+  const temp = fs.realpathSync.native(os.tmpdir()), prefix = `nerdsshell-update-${process.pid}-`;
+  const before = fs.readdirSync(temp).filter(name => name.startsWith(prefix));
+  await assert.rejects(downloadMacImage(async () => response(imageBytes.subarray(1)), release, '1.0.4'), /checksum/);
+  await assert.rejects(downloadMacImage(async () => response(Buffer.alloc(imageBytes.length)), release, '1.0.4'), /checksum/);
+  await assert.rejects(downloadMacImage(async () => response(Buffer.concat([imageBytes, Buffer.from('x')])), release, '1.0.4'), /declared size/);
+  await assert.rejects(downloadMacImage(async () => response(imageBytes), { ...release, url: publishedRelease(metadata(), '1.0.4').url }, '1.0.4'), /Invalid update download/);
+  assert.deepEqual(fs.readdirSync(temp).filter(name => name.startsWith(prefix)), before);
+});
+
+test('Mac image verification refuses content or directory changes before the app opens it', async t => {
+  const release = publishedRelease(macMetadata(), '1.0.4', 'darwin');
+  const plan = await downloadMacImage(async () => response(imageBytes), release, '1.0.4');
+  const stage = path.dirname(plan.imagePath), original = stage + '-original';
+  t.after(() => { for (const directory of [stage, original]) fs.rmSync(directory, { recursive: true, force: true }); });
+  await plan.verify();
+  fs.writeFileSync(plan.imagePath, Buffer.alloc(imageBytes.length, 0x42));
+  // An unchanged size must not preserve approval after an in-place edit.
+  assert.throws(plan.assertCurrent, /changed/);
+  await assert.rejects(plan.verify(), /changed/);
+  fs.renameSync(stage, original);
+  fs.mkdirSync(stage);
+  fs.writeFileSync(plan.imagePath, imageBytes);
+  assert.throws(plan.assertCurrent, /directory identity/);
+  assert.throws(plan.cleanup, /directory identity/);
+  assert.deepEqual(fs.readFileSync(plan.imagePath), imageBytes);
+});
+
+test('Mac staging seals metadata after the platform preparation hook and still checks all bytes', async t => {
+  const release = publishedRelease(macMetadata(), '1.0.4', 'darwin');
+  let observedPath;
+  const plan = await downloadMacImage(async () => response(imageBytes), release, '1.0.4', undefined, {
+    prepareImage(filename, signal) {
+      assert.equal(signal.aborted, false);
+      assert.deepEqual(fs.readFileSync(filename), imageBytes);
+      observedPath = filename;
+      // Simulate a platform metadata update on the file before its identity is sealed.
+      fs.utimesSync(filename, new Date('2026-12-01T00:00:00Z'), new Date('2026-12-01T00:00:00Z'));
+    }
+  });
+  t.after(plan.cleanup);
+  assert.equal(plan.imagePath, observedPath);
+  await plan.verify();
+  assert.doesNotThrow(plan.assertCurrent);
+
+  await assert.rejects(downloadMacImage(async () => response(imageBytes), release, '1.0.4', undefined, {
+    prepareImage(filename) { observedPath = filename; fs.writeFileSync(filename, Buffer.alloc(imageBytes.length)); }
+  }), /published checksum/);
+  assert.equal(fs.existsSync(observedPath), false);
+});
+
+test('Mac verification revalidates the filename immediately after opening the file', async t => {
+  const release = publishedRelease(macMetadata(), '1.0.4', 'darwin');
+  const plan = await downloadMacImage(async () => response(imageBytes), release, '1.0.4');
+  const original = plan.imagePath + '.original';
+  t.after(() => fs.rmSync(path.dirname(plan.imagePath), { recursive: true, force: true }));
+  const open = fs.promises.open;
+  let reads = 0;
+  t.mock.method(fs.promises, 'open', async (...args) => {
+    const file = await open(...args);
+    if (args[0] === plan.imagePath) {
+      const read = file.read.bind(file);
+      file.read = (...values) => { reads++; return read(...values); };
+      fs.renameSync(plan.imagePath, original);
+      fs.copyFileSync(original, plan.imagePath);
+    }
+    return file;
+  });
+  await assert.rejects(plan.verify(), /identity changed|changed after download/);
+  assert.equal(reads, 0);
+  assert.throws(plan.cleanup, /file identity changed/);
+  assert.deepEqual(fs.readFileSync(plan.imagePath), imageBytes);
 });
 test('verified download streams exact bytes into a unique owned file and removes only it', async t => {
   const io = transport(), release = publishedRelease(metadata(), '1.0.4');

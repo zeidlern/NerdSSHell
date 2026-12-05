@@ -33,6 +33,8 @@ node scripts/Packaged-Mac-Smoke.cjs
 
 Using the canonical temporary path keeps the existing fixture symlink checks in effect on macOS. The packaged smoke exercises the local Zsh launcher, PTY interaction, Standard SSH, SSH agent authentication, discovery and reattachment of an existing tmux session, and SFTP transfers against an isolated loopback fixture. The unit suite uses a synthetic asynchronous Keychain provider to cover consent, credential binding and failure handling. The packaged smoke signs in with a synthetic password and leaves Remember password cleared.
 
+`node --test test/release-updater.test.cjs test/mac-preview-updater.test.cjs test/mac-update-main.test.cjs` covers preview selection, download integrity, disk image verification and quarantine invocation, the application menu, consent and cancellation. These tests use controlled release responses and stub the system opener. Record real `hdiutil verify`, Gatekeeper behavior and manual installation separately for the exact disk image.
+
 Run live Keychain acceptance from an interactive Apple Silicon Mac with a disposable macOS account, a test app profile and a disposable SSH server with a synthetic password. Open the Developer ID–signed build from the verified DMG, opt in to remembering that password, quit and relaunch, and reconnect. Repeat after upgrading between two builds signed by the same Developer ID. Use Forget password and confirm the next sign-in prompts again. Record the source and DMG digests and whether those operations passed.
 
 ## Windows build and packaged acceptance

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — Mac preview updates
+
+- Apple Silicon previews check for updates at launch and download the matching disk image in the background. Choose **NerdSSHell → Check for Updates…** to check again.
+- NerdSSHell verifies the disk image's published size and SHA-256 and checks it with macOS before offering to open it. You finish the upgrade by replacing NerdSSHell in Applications.
+- Apple Silicon source checks passed with 1,190 tests passing and 5 skipped.
+
 ## 1.3.0 — Apple Silicon macOS support
 
 - Add a native macOS arm64 build with local Zsh terminals, Mac keyboard shortcuts, and the shared SSH, tmux, split-pane and SFTP workspace.

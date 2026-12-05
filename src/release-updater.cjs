@@ -8,6 +8,7 @@ const API_URL = 'https://api.github.com/repos/zeidlern/NerdSSHell/releases/lates
 const REPOSITORY = 'https://github.com/zeidlern/NerdSSHell';
 const MAX_METADATA = 1024 * 1024;
 const MAX_INSTALLER = 512 * 1024 * 1024;
+const MAX_MAC_IMAGE = 512 * 1024 * 1024;
 const CHECK_TIMEOUT_MS = 15000;
 const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 function version(value) {
@@ -21,18 +22,26 @@ function newer(candidate, current) {
   for (let index = 0; index < 3; index++) if (a[index] !== b[index]) return a[index] > b[index];
   return false;
 }
-function publishedRelease(data, current) {
+function assetFor(target, platform) {
+  const windows = platform === 'win32';
+  if (!windows && platform !== 'darwin') throw new Error('Unsupported update platform.');
+  const name = `NerdSSHell-${target}-${windows ? 'x64-Setup.exe' : 'arm64-Preview.dmg'}`;
+  return { name, url: `${REPOSITORY}/releases/download/v${target}/${name}`, sizeLimit: windows ? MAX_INSTALLER : MAX_MAC_IMAGE };
+}
+function validSize(size, limit) { return Number.isSafeInteger(size) && size >= 2 && size <= limit; }
+function publishedRelease(data, current, platform = 'win32') {
   version(current);
   if (!data || typeof data !== 'object' || data.draft !== false || data.prerelease !== false || !Number.isSafeInteger(data.id) || data.id < 1 || typeof data.tag_name !== 'string' || !data.tag_name.startsWith('v') || typeof data.published_at !== 'string' || !Number.isFinite(Date.parse(data.published_at))) throw new Error('Invalid published release.');
   const target = data.tag_name.slice(1); version(target);
   if (data.html_url !== REPOSITORY + '/releases/tag/v' + target) throw new Error('Release is outside the official repository.');
   if (!newer(target, current)) return null;
-  const name = 'NerdSSHell-' + target + '-x64-Setup.exe';
+  const { name, url, sizeLimit } = assetFor(target, platform);
   if (!Array.isArray(data.assets) || data.assets.length > 256) throw new Error('Invalid release assets.');
   const assets = data.assets.filter(asset => asset?.name === name);
-  if (assets.length !== 1) throw new Error('Published Windows installer is unavailable.');
-  const asset = assets[0], url = REPOSITORY + '/releases/download/v' + target + '/' + name;
-  if (!Number.isSafeInteger(asset.id) || asset.id < 1 || asset.state !== 'uploaded' || asset.browser_download_url !== url || !Number.isSafeInteger(asset.size) || asset.size < 2 || asset.size > MAX_INSTALLER || typeof asset.digest !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(asset.digest)) throw new Error('Invalid published installer identity.');
+  if (platform === 'darwin' && assets.length === 0) return null;
+  if (assets.length !== 1) throw new Error(platform === 'darwin' ? 'Published Mac disk image is ambiguous.' : 'Published Windows installer is unavailable.');
+  const asset = assets[0];
+  if (!Number.isSafeInteger(asset.id) || asset.id < 1 || asset.state !== 'uploaded' || asset.browser_download_url !== url || !validSize(asset.size, sizeLimit) || typeof asset.digest !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(asset.digest)) throw new Error(platform === 'darwin' ? 'Invalid published disk image identity.' : 'Invalid published installer identity.');
   return Object.freeze({ version: target, releaseId: data.id, assetId: asset.id, name, url, size: asset.size, sha256: asset.digest.slice(7), releaseUrl: data.html_url });
 }
 function deadline(signal, timeout) {
@@ -69,7 +78,7 @@ async function publicResponse(fetch, initial, { signal, download = false, curren
   }
   throw new Error('Too many update redirects.');
 }
-async function readMetadata(fetch, currentVersion, signal) {
+async function readMetadata(fetch, currentVersion, signal, platform = 'win32') {
   version(currentVersion);
   const guard = deadline(signal, CHECK_TIMEOUT_MS);
   let reader;
@@ -80,59 +89,116 @@ async function readMetadata(fetch, currentVersion, signal) {
     reader = response.body.getReader(); let bytes = 0; const chunks = [];
     while (true) { assertActive(guard.signal); const next = await reader.read(); if (next.done) break; bytes += next.value.byteLength; if (bytes > MAX_METADATA) throw new Error('Update metadata exceeds its limit.'); chunks.push(Buffer.from(next.value)); }
     assertActive(guard.signal);
-    return publishedRelease(JSON.parse(Buffer.concat(chunks, bytes).toString('utf8')), currentVersion);
+    return publishedRelease(JSON.parse(Buffer.concat(chunks, bytes).toString('utf8')), currentVersion, platform);
   } finally { try { await reader?.cancel(); } catch {} guard.dispose(); }
 }
 function ownedStage(directory) {
-  const temp = fs.realpathSync.native(os.tmpdir()), actual = fs.realpathSync.native(directory), stat = fs.lstatSync(directory);
+  const temp = fs.realpathSync.native(os.tmpdir()), actual = fs.realpathSync.native(directory), stat = fs.lstatSync(directory, { bigint: true });
   const same = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
   if (!stat.isDirectory() || stat.isSymbolicLink() || !same(path.dirname(actual), temp) || !/^nerdsshell-update-[A-Za-z0-9_-]+$/.test(path.basename(actual))) throw new Error('Invalid owned update directory.');
   return { actual, dev: stat.dev, ino: stat.ino };
 }
+function assertOwnedStage(owner) {
+  const current = ownedStage(owner.actual);
+  if (current.dev !== owner.dev || current.ino !== owner.ino || current.actual !== owner.actual) throw new Error('Update directory identity changed.');
+}
+function assertOwnedFile(stat, owner) {
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1n || stat.dev !== owner.file.dev || stat.ino !== owner.file.ino) throw new Error('Update file identity changed.');
+}
+function currentFile(owner, size) {
+  assertOwnedStage(owner);
+  const stat = fs.lstatSync(owner.file.path, { bigint: true });
+  assertOwnedFile(stat, owner);
+  if (stat.size !== BigInt(size)) throw new Error('Update file size changed.');
+  return stat;
+}
+function assertSameFile(before, after, owner) {
+  assertOwnedFile(after, owner);
+  if (after.size !== before.size || after.mtimeNs !== before.mtimeNs || after.ctimeNs !== before.ctimeNs) throw new Error('Update file changed after download.');
+}
 function cleanStage(owner) {
   try {
-    const current = ownedStage(owner.actual);
-    if (current.dev !== owner.dev || current.ino !== owner.ino || current.actual !== owner.actual) throw new Error('Update directory identity changed.');
+    assertOwnedStage(owner);
     if (owner.file) {
       try {
-        const file = fs.lstatSync(owner.file.path);
-        if (!file.isFile() || file.isSymbolicLink() || file.nlink !== 1 || file.dev !== owner.file.dev || file.ino !== owner.file.ino) throw new Error('Update file identity changed.');
+        assertOwnedFile(fs.lstatSync(owner.file.path, { bigint: true }), owner);
         fs.unlinkSync(owner.file.path);
       } catch (error) { if (error.code !== 'ENOENT') throw error; }
     }
     try { fs.rmdirSync(owner.actual); } catch (error) { if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) throw error; }
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
-async function downloadInstaller(fetch, release, currentVersion, signal) {
-  version(currentVersion); version(release.version);
-  const expected = REPOSITORY + '/releases/download/v' + release.version + '/NerdSSHell-' + release.version + '-x64-Setup.exe';
-  if (release.url !== expected || !/^[a-f0-9]{64}$/.test(release.sha256) || !Number.isSafeInteger(release.size) || release.size < 2 || release.size > MAX_INSTALLER || !newer(release.version, currentVersion)) throw new Error('Invalid update download.');
+function macImage(owner, recorded, size, sha256) {
+  const imagePath = owner.file.path;
+  const assertCurrent = () => assertSameFile(recorded, currentFile(owner, size), owner);
+  async function verify(signal) {
+    assertActive(signal);
+    assertCurrent();
+    const { O_RDONLY, O_NOFOLLOW = 0, O_NONBLOCK = 0 } = fs.constants;
+    const file = await fs.promises.open(imagePath, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    try {
+      // Recheck both the open descriptor and its pathname before reading. A
+      // new file or a relocated stage must never inherit verified status.
+      assertSameFile(recorded, await file.stat({ bigint: true }), owner);
+      assertCurrent();
+      const hash = createHash('sha256'), buffer = Buffer.alloc(256 * 1024);
+      for (let offset = 0; offset < size;) {
+        assertActive(signal);
+        const { bytesRead } = await file.read(buffer, 0, Math.min(buffer.length, size - offset), offset);
+        if (bytesRead === 0) throw new Error('Downloaded update disk image was truncated.');
+        hash.update(buffer.subarray(0, bytesRead)); offset += bytesRead;
+      }
+      assertSameFile(recorded, await file.stat({ bigint: true }), owner);
+      if (hash.digest('hex') !== sha256) throw new Error('Downloaded update did not match its published checksum.');
+    } finally { await file.close(); }
+    assertActive(signal);
+    assertCurrent();
+  }
+  return Object.freeze({ imagePath, verify, assertCurrent, cleanup: () => cleanStage(owner) });
+}
+async function downloadUpdate(fetch, release, currentVersion, signal, platform, prepareImage) {
+  const { version: targetVersion, url, size, sha256 } = release;
+  version(currentVersion); version(targetVersion);
+  const expected = assetFor(targetVersion, platform), windows = platform === 'win32';
+  if (url !== expected.url || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || !validSize(size, expected.sizeLimit) || !newer(targetVersion, currentVersion)) throw new Error('Invalid update download.');
   const directory = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'nerdsshell-update-' + process.pid + '-'));
-  const owner = ownedStage(directory), installerPath = path.join(owner.actual, path.basename(expected));
+  const owner = ownedStage(directory), filename = path.join(owner.actual, expected.name);
   const guard = deadline(signal, DOWNLOAD_TIMEOUT_MS); let file, reader, success = false;
   try {
-    file = await fs.promises.open(installerPath, 'wx', 0o600);
-    const initialFile = await file.stat(); owner.file = { path: installerPath, dev: initialFile.dev, ino: initialFile.ino };
-    const response = await publicResponse(fetch, release.url, { signal: guard.signal, download: true, currentVersion });
+    file = await fs.promises.open(filename, 'wx', 0o600);
+    const initialFile = await file.stat({ bigint: true }); owner.file = { path: filename, dev: initialFile.dev, ino: initialFile.ino };
+    const response = await publicResponse(fetch, url, { signal: guard.signal, download: true, currentVersion });
     const length = response.headers.get('content-length');
-    if (length !== null && (!/^\d+$/.test(length) || Number(length) !== release.size)) { await response.body.cancel(); throw new Error('Update download size differs.'); }
+    if (length !== null && (!/^\d+$/.test(length) || Number(length) !== size)) { await response.body.cancel(); throw new Error('Update download size differs.'); }
     reader = response.body.getReader(); let total = 0; const hash = createHash('sha256'); let first = Buffer.alloc(0);
     while (true) {
       assertActive(guard.signal); const next = await reader.read(); if (next.done) break;
       const chunk = Buffer.from(next.value); total += chunk.length;
-      if (total > release.size) throw new Error('Update download exceeds its declared size.');
-      if (first.length < 2) first = Buffer.concat([first, chunk.subarray(0, 2 - first.length)]);
+      if (total > size) throw new Error('Update download exceeds its declared size.');
+      if (windows && first.length < 2) first = Buffer.concat([first, chunk.subarray(0, 2 - first.length)]);
       hash.update(chunk);
       for (let offset = 0; offset < chunk.length;) { const written = await file.write(chunk, offset, chunk.length - offset); if (!written.bytesWritten) throw new Error('Update file could not be written.'); offset += written.bytesWritten; }
     }
     assertActive(guard.signal);
-    if (total !== release.size || hash.digest('hex') !== release.sha256 || first.toString('ascii') !== 'MZ') throw new Error('Downloaded update did not match its published checksum.');
+    if (total !== size || hash.digest('hex') !== sha256 || (windows && first.toString('ascii') !== 'MZ')) throw new Error('Downloaded update did not match its published checksum.');
     await file.sync(); await file.close(); file = null;
-    const stat = fs.lstatSync(installerPath);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size !== release.size) throw new Error('Update file identity changed.');
+    let stat = currentFile(owner, size);
+    if (prepareImage) {
+      assertActive(guard.signal);
+      await prepareImage(filename, guard.signal);
+      stat = currentFile(owner, size);
+    }
+    const ready = windows
+      ? Object.freeze({ stageDirectory: owner.actual, installerPath: filename, sha256, size, targetVersion, cleanup: () => cleanStage(owner) })
+      : macImage(owner, stat, size, sha256);
+    if (!windows) await ready.verify(guard.signal);
     success = true;
-    return Object.freeze({ stageDirectory: owner.actual, installerPath, sha256: release.sha256, size: release.size, targetVersion: release.version, cleanup: () => cleanStage(owner) });
+    return ready;
   } finally { try { await reader?.cancel(); } catch {} try { await file?.close(); } catch {} guard.dispose(); if (!success) cleanStage(owner); }
+}
+async function downloadInstaller(fetch, release, currentVersion, signal) { return downloadUpdate(fetch, release, currentVersion, signal, 'win32'); }
+async function downloadMacImage(fetch, release, currentVersion, signal, { prepareImage } = {}) {
+  return downloadUpdate(fetch, release, currentVersion, signal, 'darwin', prepareImage);
 }
 function eligibleStartup({ packaged, platform, arch, executablePath, debugging, currentVersion }) {
   try { version(currentVersion); } catch { return false; }
@@ -180,4 +246,4 @@ class StartupUpdater {
     if (this.task) await this.task;
   }
 }
-module.exports = { API_URL, MAX_METADATA, MAX_INSTALLER, version, newer, publishedRelease, readMetadata, downloadInstaller, eligibleStartup, StartupUpdater, downloadRedirect };
+module.exports = { API_URL, MAX_METADATA, MAX_INSTALLER, version, newer, publishedRelease, readMetadata, downloadInstaller, downloadMacImage, eligibleStartup, StartupUpdater, downloadRedirect };

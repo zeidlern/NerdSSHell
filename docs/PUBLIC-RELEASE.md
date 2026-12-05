@@ -55,7 +55,7 @@ Verify the published asset names/checksums/signatures and links from README and 
 
 ## macOS preview and signing
 
-For 1.3.0, protected main CI publishes an Apple Silicon preview as `NerdSSHell-1.3.0-arm64-Preview.dmg`. The app is ad hoc signed. The disk image has no publisher signature or notarization, and Gatekeeper may block it. The preview uses the verified CI artifact after packaged SSH, tmux and SFTP checks pass.
+Protected main CI publishes the Apple Silicon preview as `NerdSSHell-<version>-arm64-Preview.dmg`. The app is ad hoc signed. The disk image has no publisher signature or notarization, and Gatekeeper may block it. The preview uses the verified CI artifact after packaged SSH, tmux and SFTP checks pass. Starting with 1.4.0, the Mac preview updater discovers this exact asset on the latest stable release and uses GitHub's asset SHA-256 and size before offering the validated disk image for manual installation.
 
 To build a Developer ID–signed candidate separately, use an unlocked Developer ID Application certificate and a configured Apple `notarytool` keychain profile. Set `NERDSSHELL_MAC_SIGNING_IDENTITY` to the full certificate name and `NERDSSHELL_MAC_NOTARY_PROFILE` to the profile name, then run:
 

@@ -1,0 +1,8 @@
+{
+  "name": "@nerdsshell/build-rimraf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Literal path cleanup for the pinned installer build tools",
+  "license": "AGPL-3.0-only",
+  "main": "index.cjs"
+}

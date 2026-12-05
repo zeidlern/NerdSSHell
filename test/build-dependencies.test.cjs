@@ -17,6 +17,7 @@ const metadata = require('../package.json');
 const asarRequire = createRequire(require.resolve('@electron/asar'));
 const builderRequire = createRequire(require.resolve('app-builder-lib'));
 const universalRequire = createRequire(require.resolve('@electron/universal'));
+const installerRequire = createRequire(require.resolve('electron-winstaller'));
 const { FileMatcher, getNodeModuleFileMatcher, copyFiles } = builderRequire('./fileMatcher');
 const glob = asarRequire('glob');
 
@@ -312,7 +313,7 @@ test('ASAR 4 creates and extracts packed and brace-selected unpacked bytes with 
   writeFiles(source, { ...files, 'ignored/secret.txt': 'must not be packed' });
   const asar = await import(pathToFileURL(require.resolve('@electron/asar')).href);
   await asar.createPackageWithOptions(source, archive, {
-    unpack: '*.{node,dll,exe}', globOptions: { ignore: ['**/ignored/**'] }
+    unpack: '*.{node,dll,exe}', globOptions: { cwd: source, ignore: ['**/ignored/**'] }
   });
   assert.ok(asar.listPackage(archive).every(name => !name.includes('ignored')));
   for (const [relative, bytes] of Object.entries(files)) {
@@ -339,10 +340,41 @@ test('ASAR crawl cannot package files through an outside-directory link', async 
   await assert.rejects(asar.createPackage(source, path.join(directory, 'blocked.asar')), /outside|out of|escapes/i);
 });
 
-// This macOS merger strips only POSIX leading slashes from ASAR entries;
-// its ASAR 3 dependency produces backslash-prefixed entries on Windows.
-// Builder invokes it only from macPackager. Keep the synthetic POSIX coverage
-// here while the actual Windows builder, ASAR and advisory tests run separately.
+test('builder, universal merger and installer use the same patched ASAR implementation', () => {
+  const entry = require.resolve('@electron/asar');
+  for (const consumer of [builderRequire, universalRequire, installerRequire]) {
+    assert.equal(consumer.resolve('@electron/asar'), entry);
+    const asar = consumer('@electron/asar');
+    for (const method of ['createPackage', 'createPackageFromStreams', 'extractFile', 'getRawHeader', 'listPackage', 'statFile']) {
+      assert.equal(typeof asar[method], 'function', method);
+    }
+  }
+});
+
+test('installer scratch cleanup retains the sync and callback behavior for literal paths', async t => {
+  const directory = temporary(t);
+  const temp = installerRequire('temp');
+  const tempRequire = createRequire(installerRequire.resolve('temp'));
+  assert.equal(tempRequire('rimraf'), require('../scripts/build-rimraf'));
+  temp.track();
+  t.after(() => temp.track(false));
+  const keep = path.join(directory, 'keep.txt');
+  fs.writeFileSync(keep, 'fixture');
+
+  const syncDirectory = temp.mkdirSync({ dir: directory, prefix: 'sync[mac]-' });
+  fs.writeFileSync(path.join(syncDirectory, 'tracked.txt'), 'fixture');
+  assert.deepEqual(temp.cleanupSync(), { files: 0, dirs: 1 });
+  assert.equal(fs.existsSync(syncDirectory), false);
+
+  const asyncDirectory = await temp.mkdir({ dir: directory, prefix: 'async[mac]-' });
+  fs.writeFileSync(path.join(asyncDirectory, 'tracked.txt'), 'fixture');
+  assert.deepEqual(await temp.cleanup(), { files: 0, dirs: 1 });
+  assert.equal(fs.existsSync(asyncDirectory), false);
+  assert.equal(fs.readFileSync(keep, 'utf8'), 'fixture');
+});
+
+// Builder invokes the universal merger only for macOS bundles. Keep its
+// synthetic POSIX coverage alongside the platform-neutral consumer checks.
 test('universal ASAR merger still enforces its unique-file glob allowlist', {
   skip: process.platform === 'win32' ? '@electron/universal merges macOS bundles and requires POSIX ASAR paths.' : false
 }, async t => {

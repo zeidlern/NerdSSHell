@@ -7,8 +7,10 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { REPO, WORKFLOWS, versionFromTag, compareVersions, validateSource, validateRun, selectRuns,
   validateJobs, validateArtifact, validateAssets, validateInventory, createClient, findRelease, createPublisher } = require('../scripts/Publish-Release.cjs');
-const { runtimePackage, addRuntime } = require('../scripts/lib/electron-inventory.cjs');
+const { runtimePackage, addRuntime, macRuntimeInventory } = require('../scripts/lib/electron-inventory.cjs');
 const base = `/repos/${REPO}`, sha = '1'.repeat(40), mainSha = '2'.repeat(40), version = '2.3.4', tag = 'v' + version;
+const macName = 'NerdSSHell-macOS-arm64-preview';
+const macImage = `NerdSSHell-${version}-arm64-Preview.dmg`, macSpdx = 'SBOM-runtime-macos-arm64.spdx.json';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = { name: 'nerdsshell', version, packages: {
   '': { name: 'nerdsshell', version }, 'node_modules/runtime': { version: '1.0.0' },
@@ -18,6 +20,13 @@ const pkg = { name: 'nerdsshell', version };
 const runtimeSource = () => ({ ...pkg, devDependencies: { electron: '45.3.2' },
   electronRuntime: { version: '45.3.3', node: '24.22.3', chrome: '156.0.8078.100', executableSha256: 'b'.repeat(64) },
   build: { electronVersion: '45.3.3', electronDownload: { checksums: { 'electron-v45.3.3-win32-x64.zip': 'a'.repeat(64) } } } });
+function macSource() {
+  const metadata = runtimeSource();
+  metadata.publishMacArm64 = 'preview';
+  metadata.electronRuntime.darwinArm64 = { executableSha256: 'd'.repeat(64), frameworkSha256: 'e'.repeat(64) };
+  metadata.build.electronDownload.checksums['electron-v45.3.3-darwin-arm64.zip'] = 'c'.repeat(64);
+  return metadata;
+}
 function inventory(runtime, metadata = null) {
   const doc = { spdxVersion: 'SPDX-2.3', name: `nerdsshell@${version}`, packages: [
     { name: 'nerdsshell', versionInfo: version }, { name: 'runtime', versionInfo: '1.0.0' },
@@ -54,21 +63,22 @@ function run(workflow = 'build.yml', id = 1) {
     path: `.github/workflows/${workflow}`, status: 'completed', conclusion: 'success', run_attempt: 1,
     run_started_at: '2026-10-14T00:00:00Z' };
 }
-function jobs(workflow, selected) {
-  return WORKFLOWS[workflow].map(name => ({ name, run_id: selected.id, run_attempt: selected.run_attempt,
+function jobs(workflow, selected, mac = false) {
+  const names = WORKFLOWS[workflow];
+  return (workflow === 'build.yml' && mac ? [...names, 'macos'] : names).map(name => ({ name, run_id: selected.id, run_attempt: selected.run_attempt,
     status: 'completed', conclusion: 'success' }));
 }
 function artifact(selected = run()) {
   return { id: 10, name: 'NerdSSHell-Windows-x64', expired: false, size_in_bytes: 42,
     created_at: '2026-10-14T00:01:00Z', workflow_run: { id: selected.id, head_sha: selected.head_sha, head_branch: 'main' } };
 }
-function fixture(t, { published = false, draft = false, newer = false, binaryRuntime = false } = {}) {
+function fixture(t, { published = false, draft = false, newer = false, binaryRuntime = false, mac = false } = {}) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nerdsshell-publication-'));
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   const eventPath = path.join(temp, 'event.json'); fs.writeFileSync(eventPath, JSON.stringify({ inputs: { tag } }));
   const env = { RUNNER_TEMP: temp, GITHUB_REPOSITORY: REPO, GITHUB_EVENT_NAME: 'workflow_dispatch',
     GITHUB_REF: 'refs/heads/main', GITHUB_EVENT_PATH: eventPath };
-  const sourcePkg = binaryRuntime ? runtimeSource() : pkg;
+  const sourcePkg = mac ? macSource() : binaryRuntime ? runtimeSource() : pkg;
   const files = { 'package.json': JSON.stringify(sourcePkg), 'package-lock.json': JSON.stringify(lock),
     'CHANGELOG.md': `# Changelog\n\n## ${version} — New fix\n\n- A meaningful fix.\n\n## 2.3.3\n\n- Prior fix.\n`,
     LICENSE: 'The exact source license\n', 'docs/THIRD-PARTY-NOTICES.md': 'The exact source notices\n' };
@@ -79,6 +89,10 @@ function fixture(t, { published = false, draft = false, newer = false, binaryRun
     'SBOM-runtime.spdx.json': Buffer.from(JSON.stringify(inventory(true, sourcePkg))),
     'THIRD-PARTY-NOTICES.md': Buffer.from(files['docs/THIRD-PARTY-NOTICES.md'])
   };
+  if (mac) {
+    payloads[macImage] = Buffer.from('Accepted ad hoc Mac disk image');
+    payloads[macSpdx] = Buffer.from(JSON.stringify(macRuntimeInventory(inventory(true, sourcePkg), sourcePkg)));
+  }
   payloads['SHA256SUMS.txt'] = Buffer.from(Object.keys(payloads).sort().map(name => `${hash(payloads[name])}  ${name}\n`).join(''));
   const expected = Object.keys(payloads).sort().map((name, i) => ({ id: 100 + i, name,
     size: payloads[name].length, digest: `sha256:${hash(payloads[name])}`, state: 'uploaded',
@@ -89,7 +103,8 @@ function fixture(t, { published = false, draft = false, newer = false, binaryRun
     release: published || draft ? { id: 44, tag_name: tag, target_commitish: sha, draft: !published, prerelease: false,
       html_url: `https://github.com/${REPO}/releases/tag/${tag}`, assets: published ? structuredClone(expected) : [] } : null,
     latest: { id: newer ? 99 : published ? 44 : 33, tag_name: newer ? 'v9.0.0' : published ? tag : 'v2.3.3', draft: false, prerelease: false },
-    calls: [], uploads: [], downloads: 0, extraReleases: [], payloads, files, expected, downloadedChange: () => {}, afterRequest: () => {} };
+    calls: [], uploads: [], downloads: 0, extraReleases: [], payloads, files, expected, downloadedChange: () => {}, macReceiptChange: () => {}, afterRequest: () => {} };
+  if (mac) state.macArtifact = { ...artifact(state.runs[0]), id: 11, name: macName };
   async function request(endpoint, options = {}) {
     state.calls.push({ endpoint, ...options }); let result;
     if (endpoint === `${base}/git/ref/tags/${tag}`) result = state.tagRef;
@@ -127,9 +142,9 @@ function fixture(t, { published = false, draft = false, newer = false, binaryRun
     if (key === 'workflow_runs') return structuredClone(state.runs.filter(item => endpoint.includes(item.path.split('/').at(-1))));
     if (key === 'jobs') {
       const selected = state.runs.find(item => endpoint.includes(`/runs/${item.id}/`));
-      const workflow = selected.path.split('/').at(-1), result = jobs(workflow, selected); state.jobChange(result, workflow); return result;
+      const workflow = selected.path.split('/').at(-1), result = jobs(workflow, selected, mac); state.jobChange(result, workflow); return result;
     }
-    if (key === 'artifacts') return [structuredClone(state.artifact)];
+    if (key === 'artifacts') return structuredClone([state.artifact, state.macArtifact].filter(Boolean));
     if (/\/releases\/44\/assets$/.test(endpoint)) return structuredClone(state.release.assets);
     throw new Error('Unexpected test API list: ' + endpoint);
   }
@@ -138,10 +153,22 @@ function fixture(t, { published = false, draft = false, newer = false, binaryRun
     assert.equal(args[0], 'archive'); assert.equal(args[3], sha); assert.equal(args[4], 'docs/wiki');
     fs.writeFileSync(args[2].slice('--output='.length), payloads[`NerdSSHell-user-manual-${version}.zip`]);
   };
-  const download = (runId, build) => {
-    state.downloads++; assert.equal(runId, 1); fs.mkdirSync(path.join(build, 'dist')); fs.mkdirSync(path.join(build, 'docs'));
-    const name = `NerdSSHell-${version}-x64-Setup.exe`; fs.writeFileSync(path.join(build, 'dist', name), payloads[name]);
-    fs.writeFileSync(path.join(build, 'dist', 'SHA256.txt'), `Algorithm: SHA256\nHash: ${hash(payloads[name]).toUpperCase()}\n`);
+  const download = (runId, build, name = 'NerdSSHell-Windows-x64') => {
+    state.downloads++;
+    if (name === macName) {
+      assert.equal(runId, 1);
+      const evidence = name => ({ name, size: payloads[name].length, sha256: hash(payloads[name]) });
+      const receipt = { sourceSha: sha, version, platform: 'darwin', arch: 'arm64',
+        artifact: evidence(macImage), runtimeSbom: evidence(macSpdx), signing: { kind: 'ad-hoc', notarized: false } };
+      state.macReceiptChange(receipt);
+      fs.writeFileSync(path.join(build, macImage), payloads[macImage]);
+      fs.writeFileSync(path.join(build, macSpdx), payloads[macSpdx]);
+      fs.writeFileSync(path.join(build, 'mac-release.json'), JSON.stringify(receipt));
+      return;
+    }
+    assert.equal(runId, 1); fs.mkdirSync(path.join(build, 'dist')); fs.mkdirSync(path.join(build, 'docs'));
+    const installer = `NerdSSHell-${version}-x64-Setup.exe`; fs.writeFileSync(path.join(build, 'dist', installer), payloads[installer]);
+    fs.writeFileSync(path.join(build, 'dist', 'SHA256.txt'), `Algorithm: SHA256\nHash: ${hash(payloads[installer]).toUpperCase()}\n`);
     fs.writeFileSync(path.join(build, 'package-lock.json'), JSON.stringify(lock, null, 2).replaceAll('\n', '\r\n'));
     for (const name of ['SBOM.spdx.json', 'SBOM-runtime.spdx.json', 'THIRD-PARTY-NOTICES.md']) fs.writeFileSync(path.join(build, 'docs', name), payloads[name]);
     state.downloadedChange(build);
@@ -261,6 +288,45 @@ test('runtime publication accepts canonical inventories and refuses substituted 
     assert.equal(state.release, null, 'Runtime substitution cannot create a release draft');
     assert.ok(state.calls.every(call => !call.method), 'Runtime substitution performs no release write');
   }
+});
+test('dual-platform publication includes the exact-source Mac preview and architecture-specific inventory', async t => {
+  const { publisher, state } = fixture(t, { mac: true });
+  await publisher.prepare();
+  await publisher.publish();
+  assert.equal(state.release.draft, false);
+  assert.equal(state.release.assets.length, 9);
+  assert.equal(state.uploads.filter(name => name === macImage).length, 1);
+  assert.ok(state.uploads.includes(macSpdx));
+  assert.match(state.release.body, /Apple Silicon Mac preview/);
+  assert.match(state.release.body, /ad hoc signed and has no Apple notarization/);
+  assert.match(state.release.body, /Windows installer is \*\*unsigned\*\*/);
+});
+test('a missing, foreign, mislabeled or modified Mac preview cannot create a release draft', async t => {
+  const cases = [
+    state => { delete state.macArtifact; },
+    state => { state.jobChange = list => { if (list.at(-1).name === 'macos') list.pop(); }; },
+    state => { state.jobChange = list => { if (list.at(-1).name === 'macos') list.at(-1).conclusion = 'failure'; }; },
+    state => { state.macArtifact.workflow_run.head_sha = mainSha; },
+    state => { state.macArtifact.expired = true; },
+    state => { state.macReceiptChange = receipt => { receipt.sourceSha = mainSha; }; },
+    state => { state.macReceiptChange = receipt => { receipt.signing.notarized = true; }; },
+    state => { state.macReceiptChange = receipt => { receipt.artifact.sha256 = 'f'.repeat(64); }; },
+    state => { state.payloads[macSpdx] = state.payloads['SBOM-runtime.spdx.json']; }
+  ];
+  for (const change of cases) {
+    const { publisher, state } = fixture(t, { mac: true });
+    change(state);
+    await assert.rejects(publisher.prepare());
+    assert.equal(state.release, null);
+    assert.ok(state.calls.every(call => !call.method), 'Rejected candidate performs no release writes');
+  }
+});
+test('Mac preview evidence is revalidated at publication', async t => {
+  const { publisher, state } = fixture(t, { mac: true });
+  await publisher.prepare();
+  state.macArtifact.id++;
+  await assert.rejects(publisher.publish(), /changed after preparation/);
+  assert.equal(state.release, null);
 });
 test('release assets reject replacements, duplicates and unexpected draft files', () => {
   const expected = [{ name: 'installer.exe', size: 42, sha256: 'a'.repeat(64) }];

@@ -1,5 +1,9 @@
 # Dependency maintenance
 
+## 1.3.0 installer build dependencies
+
+The npm audit found four glob 7.2.3 copies in legacy ASAR and installer cleanup dependencies. The locked build now uses ASAR 4.3.4 and glob 14.0.7. The Windows installer's `temp` dependency removes scratch paths through the local `build-rimraf` adapter, which uses literal paths. Electron and electron-builder retain their existing pins. Clean supported and complete installs passed build compatibility tests, and both npm audits reported zero vulnerabilities. [Glob advisory](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
+
 Use the committed lockfile and a patched Node.js build: **22.23.5 or newer in 22.x**, or **24.22.3 or newer in 24.x**. CI pins Node **22.23.5**. The package's `engines` and npm `devEngines.runtime` declare these supported ranges; `devEngines` fails npm install, ci and run commands on an unsupported runtime. The Windows build helper also checks the version before installing dependencies. These are build-tool requirements, not the Node version bundled inside Electron.
 
 Supported Windows builds and CI install with `npm ci --omit=optional`. Runtime libraries and development/build tools are both covered by the supported-build audit. Optional packages remain in the lockfile and receive a separate complete-lockfile audit; omission alone does not resolve an advisory.
@@ -103,7 +107,7 @@ $fixture = Join-Path $env:TEMP ('NerdSSHell-build-proxy-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $fixture | Out-Null
 Copy-Item package.json,package-lock.json -Destination $fixture
 New-Item -ItemType Directory -Path (Join-Path $fixture 'scripts') | Out-Null
-Copy-Item -Recurse scripts/build-tar,scripts/node-gyp-glob -Destination (Join-Path $fixture 'scripts')
+Copy-Item -Recurse scripts/build-tar,scripts/node-gyp-glob,scripts/build-rimraf -Destination (Join-Path $fixture 'scripts')
 npm ci --ignore-scripts --prefix $fixture
 if ($LASTEXITCODE -ne 0) { throw 'Disposable dependency installation failed.' }
 node scripts/Verify-Build-Proxy.cjs $fixture

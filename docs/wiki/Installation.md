@@ -14,7 +14,7 @@ Check [Releases](https://github.com/zeidlern/NerdSSHell/releases) for available 
 
 ## macOS (Apple Silicon)
 
-Open the arm64 disk image and drag NerdSSHell to Applications. To upgrade, save notes, finish local or Standard SSH work, quit the app, then replace it with the app from the new disk image. For a public release, use the Developer ID–signed and notarized download and check the published SHA-256.
+Open the arm64 disk image and drag NerdSSHell to Applications. To upgrade, save notes, finish local or Standard SSH work, quit the app, then replace it with the app from the new disk image. Check the download against the release's published SHA-256. The 1.3.0 Mac preview is ad hoc signed and has no Apple notarization. macOS Gatekeeper may block it.
 
 The Mac stores its profile under `~/Library/Application Support/nerdsshell`. To use the same servers on both computers, add the connections on the Mac, verify the host fingerprints and select the private keys at their Mac paths. Re-enter remembered Windows passwords. Connect to the same SSH account and tmux socket to discover existing Persistent sessions.
 
@@ -28,7 +28,7 @@ npm run dist:mac
 npm run verify:package:mac
 ```
 
-The local build produces `dist/mac-arm64/NerdSSHell.app` and `dist/NerdSSHell-<version>-arm64.dmg` with an ad hoc signature. Open the local `.app` from the build directory or use the disk image. `npm start` runs the source build with the verified Electron SDK. See [macOS acceptance](../TESTING.md#macos-build-and-packaged-acceptance) for disposable testing and [distribution](../PUBLIC-RELEASE.md#macos-candidate) for signing.
+The local build produces `dist/mac-arm64/NerdSSHell.app` and `dist/NerdSSHell-<version>-arm64.dmg` with an ad hoc signature. Open the local `.app` from the build directory or use the disk image. `npm start` runs the source build with the verified Electron SDK. See [macOS acceptance](../TESTING.md#macos-build-and-packaged-acceptance) for disposable testing and [distribution](../PUBLIC-RELEASE.md#macos-preview-and-signing) for signing.
 
 ## Requirements
 

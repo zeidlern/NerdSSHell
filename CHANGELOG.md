@@ -4,7 +4,8 @@
 
 - Add a native macOS arm64 build with local Zsh terminals, Mac keyboard shortcuts, and the shared SSH, tmux, split-pane and SFTP workspace.
 - Use macOS Keychain-backed encryption for opt-in remembered SSH passwords. SSH can also use the Mac's OpenSSH agent or a private key file.
-- Add a macOS disk-image build, package verification, and a packaged loopback acceptance test. macOS updates are installed manually.
+- Add a macOS disk-image build, package verification, and a packaged loopback acceptance test. The Apple Silicon download is an ad hoc signed preview. macOS updates are installed manually.
+- Remove vulnerable legacy glob copies from the installer build dependencies. Use ASAR 4.3.4 for packaging and Node's literal-path removal API for the Windows installer's temporary files.
 
 ## 1.2.14 — Dependency security and Windows maintenance
 

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
 const { once } = require('node:events');
-const { generateKeyPairSync, randomBytes } = require('node:crypto');
+const { generateKeyPairSync, randomBytes, randomUUID } = require('node:crypto');
 const { setTimeout: delay } = require('node:timers/promises');
 const { Server, utils } = require('ssh2');
 const { fingerprint, shellQuote } = require('../src/core.cjs');
@@ -142,7 +142,7 @@ async function smoke() {
     const tmux = (...args) => execFileSync('tmux', ['-L', socket, '-f', '/dev/null', ...args], { env, cwd: remote, encoding: 'utf8' }).trim();
     tmux('new-session', '-d', '-s', session, '/bin/zsh -f');
     const originalPid = tmux('display-message', '-p', '-t', session, '#{pane_pid}');
-    const token = '67acc9a8-7515-4715-b432-4f5838a0e031';
+    const token = randomUUID();
     tmux('set-option', '-t', session, '@betterssh-id', token);
     application = spawn(exe, ['--user-data-dir=' + data, '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'], {
       cwd: fixture, env, stdio: ['ignore', 'ignore', 'pipe']

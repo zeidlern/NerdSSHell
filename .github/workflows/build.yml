@@ -177,3 +177,12 @@ jobs:
           export TMPDIR="$(node -p "require('node:fs').realpathSync(require('node:os').tmpdir())")"
           command -v tmux >/dev/null || brew install tmux
           node scripts/Packaged-Mac-Smoke.cjs
+      - name: Prepare the verified macOS preview for release
+        if: github.event_name == 'push' && github.repository == 'zeidlern/NerdSSHell' && github.ref == 'refs/heads/main' && github.ref_protected
+        run: node scripts/Prepare-Mac-Release.cjs "$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.repository == 'zeidlern/NerdSSHell' && github.ref == 'refs/heads/main' && github.ref_protected
+        with:
+          name: NerdSSHell-macOS-arm64-preview
+          path: dist/mac-release/*
+          if-no-files-found: error

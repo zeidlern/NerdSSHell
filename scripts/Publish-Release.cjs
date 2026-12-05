@@ -18,6 +18,11 @@ const WORKFLOWS = {
   'security.yml': ['dependencies', 'secrets'],
   'codeql.yml': ['analyze (javascript-typescript)', 'analyze (actions)']
 };
+const WINDOWS_ARTIFACT = 'NerdSSHell-Windows-x64';
+const MAC_JOB = 'macos';
+const MAC_ARTIFACT = 'NerdSSHell-macOS-arm64-preview';
+const MAC_RECEIPT = 'mac-release.json';
+const MAC_INVENTORY = 'SBOM-runtime-macos-arm64.spdx.json';
 const MAX_BYTES = 512 * 1024 * 1024;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const hash = file => digest(fs.readFileSync(file));
@@ -33,10 +38,13 @@ function compareVersions(a, b) {
   for (let i = 0; i < 3; i++) if (left[i] !== right[i]) return left[i] > right[i] ? 1 : -1;
   return 0;
 }
-function expectedNames(version) {
+function macImageName(version) { return `NerdSSHell-${version}-arm64-Preview.dmg`; }
+function expectedNames(version, publishMacArm64 = false) {
   assert.match(version, STABLE);
-  return [`NerdSSHell-${version}-x64-Setup.exe`, `NerdSSHell-user-manual-${version}.zip`,
-    'LICENSE.txt', 'SBOM.spdx.json', 'SBOM-runtime.spdx.json', 'THIRD-PARTY-NOTICES.md', 'SHA256SUMS.txt'].sort();
+  const names = [`NerdSSHell-${version}-x64-Setup.exe`, `NerdSSHell-user-manual-${version}.zip`,
+    'LICENSE.txt', 'SBOM.spdx.json', 'SBOM-runtime.spdx.json', 'THIRD-PARTY-NOTICES.md', 'SHA256SUMS.txt'];
+  if (publishMacArm64) names.push(macImageName(version), MAC_INVENTORY);
+  return names.sort();
 }
 function validateSource(pkg, lock, changelog, tag) {
   const version = versionFromTag(tag);
@@ -44,6 +52,8 @@ function validateSource(pkg, lock, changelog, tag) {
   assert.equal(lock.name, pkg.name); assert.equal(lock.version, version);
   assert.equal(lock.packages?.['']?.name, pkg.name); assert.equal(lock.packages[''].version, version);
   runtimePackage(pkg);
+  if (Object.hasOwn(pkg, 'publishMacArm64')) assert.equal(pkg.publishMacArm64, 'preview', 'Invalid Mac release configuration');
+  if (pkg.publishMacArm64) assert.ok(runtimePackage(pkg, 'darwin-arm64'), 'Mac release needs pinned runtime provenance');
   const section = changelog.match(new RegExp(`^## ${version.replaceAll('.', '\\.')}((?=[ \\t\\r\\n]|$)[^\\n]*)\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
   assert.ok(section && section[2].trim(), `CHANGELOG.md needs a nonempty ${version} section`);
   return { version, changes: section[2].trim() };
@@ -68,9 +78,10 @@ function selectRuns(runs, sha) {
   }
   return result;
 }
-function validateJobs(jobs, workflow, run) {
+function validateJobs(jobs, workflow, run, publishMacArm64 = false) {
   assert.ok(Array.isArray(jobs));
-  for (const name of WORKFLOWS[workflow]) {
+  const required = WORKFLOWS[workflow];
+  for (const name of workflow === 'build.yml' && publishMacArm64 ? [...required, MAC_JOB] : required) {
     const matches = jobs.filter(job => job.name === name);
     assert.equal(matches.length, 1, `${workflow} must have exactly one ${name} job`);
     const job = matches[0];
@@ -81,15 +92,15 @@ function validateJobs(jobs, workflow, run) {
   assert.ok(jobs.every(job => job.status === 'completed' && job.conclusion === 'success'),
     `${workflow} contains an incomplete, failed or skipped job`);
 }
-function validateArtifact(artifact, run) {
-  assert.equal(artifact.name, 'NerdSSHell-Windows-x64'); assert.equal(artifact.expired, false, 'Validated Windows artifact expired');
+function validateArtifact(artifact, run, name = WINDOWS_ARTIFACT) {
+  assert.equal(artifact.name, name); assert.equal(artifact.expired, false, 'Validated artifact expired');
   assert.ok(Number.isSafeInteger(artifact.id) && artifact.id > 0);
   assert.ok(Number.isSafeInteger(artifact.size_in_bytes) && artifact.size_in_bytes > 0);
   assert.equal(artifact.workflow_run?.id, run.id); assert.equal(artifact.workflow_run.head_sha, run.head_sha);
   assert.equal(artifact.workflow_run.head_branch, 'main');
   const created = Date.parse(artifact.created_at), started = Date.parse(run.run_started_at);
   assert.ok(Number.isFinite(created) && Number.isFinite(started) && created >= started,
-    'Windows artifact predates the accepted run attempt; do not reuse stale build bytes');
+    'Artifact predates the accepted run attempt; do not reuse stale build bytes');
 }
 function validateAssets(assets, expected, partial = false) {
   assert.ok(Array.isArray(assets));
@@ -104,13 +115,13 @@ function validateAssets(assets, expected, partial = false) {
     assert.ok(Number.isSafeInteger(asset.id) && asset.id > 0);
   }
 }
-function validateInventory(bytes, version, lock, runtime, metadata = null) {
+function validateInventory(bytes, version, lock, runtime, metadata = null, platform) {
   const doc = JSON.parse(bytes);
   assert.equal(doc.spdxVersion, 'SPDX-2.3'); assert.equal(doc.name, `nerdsshell@${version}`);
   assert.ok(Array.isArray(doc.packages));
   const actual = new Set(doc.packages.map(item => `${item.name}@${item.versionInfo}`));
   const wanted = new Set([`nerdsshell@${version}`]);
-  const binary = metadata ? validateRuntime(doc, metadata) : null;
+  const binary = metadata ? validateRuntime(doc, metadata, platform) : null;
   if (binary) wanted.add(`${binary.name}@${binary.versionInfo}`);
   for (const [location, item] of lockedPackages(lock, runtime)) {
     const name = item.name || location.slice(location.lastIndexOf('node_modules/') + 'node_modules/'.length);
@@ -119,8 +130,8 @@ function validateInventory(bytes, version, lock, runtime, metadata = null) {
   assert.deepEqual([...actual].sort(), [...wanted].sort(), `${runtime ? 'Runtime' : 'Full'} inventory differs from exact-source lockfile`);
 }
 function validateFiles(dir, source) {
-  const names = expectedNames(source.version);
-  assert.deepEqual(fs.readdirSync(dir).sort(), names, 'Consumer directory must contain exactly the seven approved assets');
+  const names = expectedNames(source.version, source.pkg?.publishMacArm64);
+  assert.deepEqual(fs.readdirSync(dir).sort(), names, 'Consumer directory must contain exactly the approved assets');
   const expected = names.map(name => {
     const stat = fs.lstatSync(path.join(dir, name));
     assert.ok(stat.isFile() && stat.size > 0 && stat.size <= MAX_BYTES, `Invalid consumer file ${name}`);
@@ -128,7 +139,7 @@ function validateFiles(dir, source) {
   });
   const checksums = fs.readFileSync(path.join(dir, 'SHA256SUMS.txt'), 'utf8').trimEnd().split(/\r?\n/);
   const wanted = expected.filter(item => item.name !== 'SHA256SUMS.txt');
-  assert.equal(checksums.length, wanted.length, 'Checksum manifest must cover all six payload assets exactly once');
+  assert.equal(checksums.length, wanted.length, 'Checksum manifest must cover all payload assets exactly once');
   const parsed = checksums.map(line => {
     const match = /^([0-9a-f]{64}) {2}([^\/\\]+)$/.exec(line);
     assert.ok(match, 'Invalid SHA256SUMS.txt entry'); return { name: match[2], sha256: match[1] };
@@ -138,9 +149,31 @@ function validateFiles(dir, source) {
     'Checksum manifest does not match actual consumer bytes');
   validateInventory(fs.readFileSync(path.join(dir, 'SBOM.spdx.json'), 'utf8'), source.version, source.lock, false, source.pkg);
   validateInventory(fs.readFileSync(path.join(dir, 'SBOM-runtime.spdx.json'), 'utf8'), source.version, source.lock, true, source.pkg);
+  if (source.pkg?.publishMacArm64) {
+    validateInventory(fs.readFileSync(path.join(dir, MAC_INVENTORY), 'utf8'), source.version, source.lock, true, source.pkg, 'darwin-arm64');
+  }
   assert.equal(digest(source.license), hash(path.join(dir, 'LICENSE.txt')), 'License differs from tagged source');
   assert.equal(digest(source.notices), hash(path.join(dir, 'THIRD-PARTY-NOTICES.md')), 'Notices differ from tagged source');
   return expected;
+}
+
+function validateMacCandidate(dir, source) {
+  const installer = macImageName(source.version);
+  assert.deepEqual(fs.readdirSync(dir).sort(), [installer, MAC_INVENTORY, MAC_RECEIPT].sort(), 'Unexpected Mac preview artifact contents');
+  function checkedFile(name, limit) {
+    const file = path.join(dir, name), stat = fs.lstatSync(file);
+    assert.ok(stat.isFile() && stat.size > 0 && stat.size <= limit, `Invalid Mac preview file ${name}`);
+    return { name, sha256: hash(file), size: stat.size };
+  }
+  checkedFile(MAC_RECEIPT, 8192);
+  const receipt = JSON.parse(fs.readFileSync(path.join(dir, MAC_RECEIPT), 'utf8'));
+  assert.equal(receipt.sourceSha, source.sha, 'Mac preview evidence is for a different source commit');
+  assert.equal(receipt.version, source.version);
+  assert.equal(receipt.platform, 'darwin'); assert.equal(receipt.arch, 'arm64');
+  assert.deepEqual(receipt.signing, { kind: 'ad-hoc', notarized: false }, 'Mac disk image needs exact preview signing metadata');
+  assert.deepEqual(receipt.artifact, checkedFile(installer, MAX_BYTES), 'Mac disk image differs from verified preview');
+  assert.deepEqual(receipt.runtimeSbom, checkedFile(MAC_INVENTORY, 2 * 1024 * 1024), 'Mac runtime inventory differs from verified preview');
+  return receipt;
 }
 function redact(value, token) {
   let text = typeof value === 'string' ? value : JSON.stringify(value);
@@ -215,8 +248,8 @@ async function findRelease(client, tag, publicAccess = false) {
 }
 
 function createPublisher({ client, env = process.env, git = args => execFileSync('git', args, { encoding: 'utf8' }),
-  download = (runId, dir) => execFileSync('gh', ['run', 'download', String(runId), '--repo', REPO,
-    '--name', 'NerdSSHell-Windows-x64', '--dir', dir], { stdio: 'inherit' }), log = console.log } = {}) {
+  download = (runId, dir, name = WINDOWS_ARTIFACT) => execFileSync('gh', ['run', 'download', String(runId), '--repo', REPO,
+    '--name', name, '--dir', dir], { stdio: 'inherit' }), log = console.log } = {}) {
   const dir = path.join(env.RUNNER_TEMP || '.', 'consumer-release');
   const manifestFile = path.join(env.RUNNER_TEMP || '.', 'release-manifest.json');
   const notesFile = path.join(env.RUNNER_TEMP || '.', 'release-notes.md');
@@ -268,17 +301,17 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
       assert.equal(run.run_attempt, chosen.run_attempt, 'Validation run attempt changed during publication');
       if (prior) { assert.equal(run.id, prior[workflow].id, 'Validation run changed after asset preparation');
         assert.equal(run.run_attempt, prior[workflow].run_attempt, 'Validation rerun requires fresh asset preparation'); }
-      validateJobs(await client.list(`${BASE}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs`, 'jobs'), workflow, run);
+      validateJobs(await client.list(`${BASE}/actions/runs/${run.id}/attempts/${run.run_attempt}/jobs`, 'jobs'), workflow, run, source.pkg.publishMacArm64);
       selected[workflow] = run;
     }
     return selected;
   }
-  async function artifact(run, prior) {
+  async function artifact(run, prior, name = WINDOWS_ARTIFACT) {
     const matches = (await client.list(`${BASE}/actions/runs/${run.id}/artifacts`, 'artifacts'))
-      .filter(item => item.name === 'NerdSSHell-Windows-x64');
-    assert.equal(matches.length, 1, 'Require exactly one validated Windows artifact');
-    validateArtifact(matches[0], run);
-    if (prior) assert.equal(matches[0].id, prior.id, 'Accepted Windows artifact changed after preparation');
+      .filter(item => item.name === name);
+    assert.equal(matches.length, 1, `Require exactly one validated artifact named ${name}`);
+    validateArtifact(matches[0], run, name);
+    if (prior) assert.equal(matches[0].id, prior.id, `Accepted artifact ${name} changed after preparation`);
     return matches[0];
   }
   async function releaseFor(source, publicAccess = false) {
@@ -298,7 +331,7 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
   }
   async function remoteFiles(release, source) {
     verifyTarget(release, source);
-    const names = expectedNames(source.version);
+    const names = expectedNames(source.version, source.pkg.publishMacArm64);
     assert.deepEqual(release.assets.map(item => item.name).sort(), names, 'Published asset set is immutable and must be complete');
     for (const item of release.assets) {
       assert.equal(item.state, 'uploaded'); assert.ok(Number.isSafeInteger(item.id) && item.id > 0);
@@ -315,13 +348,14 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
     const source = await context();
     fs.mkdirSync(dir); // A reused or contaminated staging directory fails closed.
     const existing = await releaseFor(source);
-    let selected, accepted, expected;
+    let selected, accepted, mac, expected;
     if (existing && !existing.draft) {
       expected = await remoteFiles(existing, source);
       log(`Published release verified without changes: ${existing.html_url}`);
     } else {
       if (existing) verifyTarget(existing, source);
       selected = await gates(source); accepted = await artifact(selected['build.yml']);
+      if (source.pkg.publishMacArm64) mac = await artifact(selected['build.yml'], undefined, MAC_ARTIFACT);
       const build = path.join(env.RUNNER_TEMP, 'validated-build'); fs.mkdirSync(build);
       await download(selected['build.yml'].id, build);
       assert.deepEqual(JSON.parse(fs.readFileSync(path.join(build, 'package-lock.json'), 'utf8')), source.lock,
@@ -335,6 +369,16 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
       fs.copyFileSync(path.join(build, 'dist', installerName), path.join(dir, installerName));
       for (const name of ['SBOM.spdx.json', 'SBOM-runtime.spdx.json', 'THIRD-PARTY-NOTICES.md'])
         fs.copyFileSync(path.join(build, 'docs', name), path.join(dir, name));
+      let macNotes = '';
+      if (mac) {
+        const macBuild = path.join(env.RUNNER_TEMP, 'validated-mac-build');
+        fs.mkdirSync(macBuild);
+        await download(selected['build.yml'].id, macBuild, MAC_ARTIFACT);
+        validateMacCandidate(macBuild, source);
+        for (const name of [macImageName(source.version), MAC_INVENTORY]) fs.copyFileSync(path.join(macBuild, name), path.join(dir, name));
+        macNotes = `**Apple Silicon Mac preview.** ${macImageName(source.version)} is ad hoc signed and has no Apple notarization. ` +
+          `Gatekeeper may block the preview. SHA-256 verifies the download bytes. The disk image came from macOS acceptance artifact ${mac.id}.\n\n`;
+      }
       fs.writeFileSync(path.join(dir, 'LICENSE.txt'), source.license);
       git(['archive', '--format=zip', `--output=${path.join(dir, `NerdSSHell-user-manual-${source.version}.zip`)}`, source.sha, 'docs/wiki']);
       fs.writeFileSync(path.join(dir, 'SHA256SUMS.txt'), fs.readdirSync(dir).sort()
@@ -346,13 +390,14 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
         Object.entries(selected).map(([name, run]) => `- ${name}: https://github.com/${REPO}/actions/runs/${run.id} (attempt ${run.run_attempt})\n`).join('') +
         `\nThe Windows x64 installer is copied byte-for-byte from accepted Windows artifact ${accepted.id}; no installer is rebuilt during publication. ` +
         `Download NerdSSHell-${source.version}-x64-Setup.exe and follow the version-specific upgrade instructions above.\n\n` +
-        `This release is **unsigned**. SHA-256 verifies byte identity, not Authenticode publisher identity. Do not disable Windows or organizational security controls. ` +
+        macNotes +
+        `The Windows installer is **unsigned**. SHA-256 verifies byte identity, not Authenticode publisher identity. Do not disable Windows or organizational security controls. ` +
         `Automated fixtures do not establish physical Windows input, real UAC, alternate-account installation or reporter-host acceptance. ` +
         `Persistent close/disconnect leaves remote work running. See the changelog and user manual for version-specific limitations.\n`);
     }
     const again = await context(); assert.equal(again.sha, source.sha); assert.equal(again.tagObject, source.tagObject);
     fs.writeFileSync(manifestFile, JSON.stringify({ tag: source.tag, sha: source.sha, tagObject: source.tagObject,
-      runs: selected, artifact: accepted, expected, notesSha256: selected ? hash(notesFile) : null,
+      runs: selected, artifact: accepted, mac, expected, notesSha256: selected ? hash(notesFile) : null,
       publishedId: existing && !existing.draft ? existing.id : null }, null, 2));
     log(JSON.stringify({ tag: source.tag, source: source.sha, buildRun: selected?.['build.yml'].id, assets: expected }, null, 2));
   }
@@ -398,6 +443,8 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
     assert.equal(hash(notesFile), manifest.notesSha256, 'Prepared release notes changed');
     const notes = fs.readFileSync(notesFile, 'utf8');
     const selected = await gates(source, manifest.runs); await artifact(selected['build.yml'], manifest.artifact);
+    assert.equal(Boolean(manifest.mac), Boolean(source.pkg.publishMacArm64), 'Prepared Mac release evidence is missing or unexpected');
+    if (manifest.mac) await artifact(selected['build.yml'], manifest.mac, MAC_ARTIFACT);
     if (release) { verifyTarget(release, source); validateAssets(release.assets, expected, true); }
     else {
       // Check the protected tag immediately before creation. Never create a
@@ -424,6 +471,7 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
     await verifyRemote(release, expected);
     // Revalidate the exact run attempts, artifact and owner tag before publication.
     await gates(source, manifest.runs); await artifact(selected['build.yml'], manifest.artifact);
+    if (manifest.mac) await artifact(selected['build.yml'], manifest.mac, MAC_ARTIFACT);
     const current = await context(); assert.equal(current.tagObject, source.tagObject); assert.equal(current.sha, source.sha);
     const latest = await client.request(`${BASE}/releases/latest`, { missing: true });
     const newer = latest && !latest.draft && !latest.prerelease && /^v/.test(latest.tag_name) && STABLE.test(latest.tag_name.slice(1))
@@ -450,4 +498,5 @@ if (require.main === module) {
   });
 }
 module.exports = { REPO, WORKFLOWS, versionFromTag, compareVersions, expectedNames, validateSource, validateRun,
-  selectRuns, validateJobs, validateArtifact, validateAssets, validateInventory, validateFiles, createClient, findRelease, createPublisher };
+  selectRuns, validateJobs, validateArtifact, validateAssets, validateInventory, validateFiles, validateMacCandidate,
+  createClient, findRelease, createPublisher };

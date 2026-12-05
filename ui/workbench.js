@@ -1,4 +1,4 @@
-/* global api, $, profiles, panes, views, statuses, active, openPane, render, element, button, message, run, NerdSSHellCommandReview, withViewCapacity */
+/* global api, $, profiles, panes, views, statuses, active, openPane, render, element, button, message, run, NerdSSHellCommandReview, withViewCapacity, localComputerName, localShellName, primaryModifier */
 'use strict';
 (function () {
   const dialog = $('workbenchDialog'), target = $('wbTarget'), code = $('wbCode'), search = $('wbSearch');
@@ -65,11 +65,17 @@
     invalidate(); const generation = serial, id = target.value;
     actions = []; renderActions();
     const destination = targets.find(t => t.id === id), local = destination?.local;
-    const localName = destination?.shell === 'cmd' ? 'Command Prompt' : 'PowerShell';
+    const localName = localShellName(destination?.shell);
     $('wbLocalTools').hidden = !local; $('wbDetect').hidden = !!local;
     $('wbOpenLocal').textContent = 'Open ' + localName;
     $('wbTargetSummary').textContent = targets.find(t => t.id === id)?.title || 'No connected destination';
-    $('wbScope').textContent = local ? `New ${localName} console on this PC. Starts in your home folder. ${destination.shell === 'cmd' ? 'AutoRun commands are disabled.' : 'PowerShell profiles are not loaded.'} ${destination.administrator ? 'A new administrator console requests Windows UAC.' : 'No elevation is requested.'}` : 'New remote task console, not the currently running agent/editor. Starts in the SSH account’s default directory; include an explicit cd when needed. Task syntax is POSIX /bin/sh.';
+    let scope = 'New remote task console, not the currently running agent/editor. Starts in the SSH account’s default directory; include an explicit cd when needed. Task syntax is POSIX /bin/sh.';
+    if (local && destination.system === 'Darwin') {
+      scope = 'New Zsh console on this Mac. Starts in your home folder. Personal startup files are skipped while a reviewed command runs.';
+    } else if (local) {
+      scope = `New ${localName} console on this PC. Starts in your home folder. ${destination.shell === 'cmd' ? 'AutoRun commands are disabled.' : 'PowerShell profiles are not loaded.'} ${destination.administrator ? 'A new administrator console requests Windows UAC.' : 'No elevation is requested.'}`;
+    }
+    $('wbScope').textContent = scope;
     $('wbReview').disabled = !id; $('wbDetect').disabled = !id;
     if (!id) return;
     try {
@@ -144,8 +150,8 @@
   function onView(v) {
     if (v.lockButton) return;
     const bottom = v.wrapper.querySelector('.pane-bottom'), profile = profiles.get(v.pane.profileId);
-    const badge = element('span', 'wb-target-badge', v.pane.local ? 'LOCAL · This PC' : `REMOTE · ${profile?.username || ''}@${profile?.host || ''}`);
-    badge.title = v.pane.local ? `${v.pane.shellFamily === 'cmd' ? 'Command Prompt' : 'PowerShell'} running on this PC; not persistent across closing/reboot.` : `Actual SSH endpoint. Nested ssh or sudo in the terminal does not change this connection identity. ${v.pane.standard ? 'Not persistent.' : 'Server-side persistent session.'}`;
+    const badge = element('span', 'wb-target-badge', v.pane.local ? 'LOCAL · ' + localComputerName() : `REMOTE · ${profile?.username || ''}@${profile?.host || ''}`);
+    badge.title = v.pane.local ? `${localShellName(v.pane.shellFamily)} local console is not persistent. Closing or rebooting ends the session.` : `Actual SSH endpoint. Nested ssh or sudo in the terminal does not change this connection identity. ${v.pane.standard ? 'Not persistent.' : 'Server-side persistent session.'}`;
     const lock = button('Lock input', async () => { if (!v.ready) return message('This console is not ready.'); v.locked = await api.inputLock(v.pane.key, !v.locked); updateLock(v); }, 'wb-lock', 'Prevent accidental typing or paste; not a server-permission restriction');
     bottom.prepend(badge); bottom.append(lock); v.lockButton = lock;
     if (profile?.terminalType !== 'generic' && v.pane.terminalType !== 'generic') bottom.append(button('Review command', () => open({ target: v.pane.profileId, key: v.pane.key }), 'small'));
@@ -166,7 +172,7 @@
       if (includeOutput) {
         if (!v) throw new Error('Open a terminal first.');
         const excerpt = NerdSSHellCommandReview.outputExcerpt(v.terminal);
-        const endpoint = NerdSSHellCommandReview.visibleText(v.pane.local ? 'LOCAL · This PC' : `REMOTE · ${profile?.name || ''} · ${profile?.username || ''}@${profile?.host || ''}`);
+        const endpoint = NerdSSHellCommandReview.visibleText(v.pane.local ? 'LOCAL · ' + localComputerName() : `REMOTE · ${profile?.name || ''} · ${profile?.username || ''}@${profile?.host || ''}`);
         text = `Captured: ${new Date().toISOString()}\nTarget: ${endpoint}\nSession: ${NerdSSHellCommandReview.visibleText(v.pane.sessionName || '')}\nScreen excerpt: ${excerpt.rows} rows / ${excerpt.bytes} UTF-8 bytes from the ${excerpt.buffer} buffer. ${excerpt.omittedRows} older rows omitted.${excerpt.startsMidLine ? ' Begins mid-wrapped line.' : ''}\nNot a complete transcript or a command boundary. Soft wraps joined; control characters shown as U+ labels. Secrets are NOT automatically redacted.\n\n${excerpt.text}`;
       } else text = JSON.stringify(await api.workbenchDiagnostics(), null, 2);
       if (generation !== shareSerial || !preview.open) return;
@@ -205,7 +211,7 @@
     if (new TextEncoder().encode(text).length > 524288) throw new Error('Reviewed text exceeds 512 KiB. Nothing was copied.');
     await api.copy(text);
   })()); };
-  document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'p') { e.preventDefault(); e.stopImmediatePropagation(); if (!document.querySelector('dialog[open]')) open(); } }, true);
+  document.addEventListener('keydown', e => { if (primaryModifier(e) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'p') { e.preventDefault(); e.stopImmediatePropagation(); if (!document.querySelector('dialog[open]')) open(); } }, true);
   api.onEvent(event => {
     if (event.type === 'status' && event.state !== 'connected' && event.profileId === target.value) {
       invalidate();

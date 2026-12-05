@@ -17,6 +17,24 @@ npm.cmd test
 
 The suite covers verified authentication, two independent endpoints/session identities, stable process ownership through recovery, ordered input, mixed Persistent/Standard sessions and file transfer. Self-contained unit integrations also create ephemeral loopback SSH/SFTP servers with synthetic credentials. Never use production accounts, sessions or real terminal transcripts as fixtures.
 
+## macOS build and packaged acceptance
+
+Run on Apple Silicon with the supported arm64 Node/npm toolchain, Xcode and tmux 3.2 or newer available on PATH.
+
+```sh
+export TMPDIR="$(node -p "require('node:fs').realpathSync(require('node:os').tmpdir())")"
+npm ci --omit=optional
+npm run check
+npm test
+npm run dist:mac
+npm run verify:package:mac
+node scripts/Packaged-Mac-Smoke.cjs
+```
+
+Using the canonical temporary path keeps the existing fixture symlink checks in effect on macOS. The packaged smoke exercises the local Zsh launcher, PTY interaction, Standard SSH, SSH agent authentication, discovery and reattachment of an existing tmux session, and SFTP transfers against an isolated loopback fixture. The unit suite uses a synthetic asynchronous Keychain provider to cover consent, credential binding and failure handling. The packaged smoke signs in with a synthetic password and leaves Remember password cleared.
+
+Run live Keychain acceptance from an interactive Apple Silicon Mac with a disposable macOS account, a test app profile and a disposable SSH server with a synthetic password. Open the Developer ID–signed build from the verified DMG, opt in to remembering that password, quit and relaunch, and reconnect. Repeat after upgrading between two builds signed by the same Developer ID. Use Forget password and confirm the next sign-in prompts again. Record the source and DMG digests and whether those operations passed.
+
 ## Windows build and packaged acceptance
 
 ```powershell

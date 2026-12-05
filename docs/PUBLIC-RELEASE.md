@@ -35,9 +35,9 @@ Create a fresh version tag from the reviewed `main` commit. Never move or reuse 
 
 ### Automated publication after owner authorization
 
-The owner creates the protected tag only after the exact source's `main` push workflows pass: **Validate and build NerdSSHell**, **Dependency security audit**, and **CodeQL JavaScript and Actions**. Both build jobs, both audit/secret jobs and both CodeQL languages must complete successfully. A successful workflow with a skipped Windows job is insufficient. Use the existing successful Windows build; do not rebuild release bytes during publication.
+The owner creates the protected tag after the exact source's `main` push workflows pass. **Validate and build NerdSSHell**, **Dependency security audit**, and **CodeQL JavaScript and Actions** must all succeed. Release assets come from the accepted main build. A dual-platform release also requires the macOS job to complete successfully.
 
-The `Publish validated release` workflow runs when an owner-created `v*` tag is pushed. It uses the publisher from protected `main`, verifies the existing tag resolves to validated source on `main`, and copies the Windows installer from that exact source's accepted build artifact. The publisher checks the artifact's lockfile, versioned inventories and installer SHA-256, then prepares seven consumer assets: installer, manual ZIP, license, two inventories, notices and SHA256SUMS. Release notes derive from the corresponding CHANGELOG section and identify source/build evidence and unsigned status.
+The `Publish validated release` workflow runs when an owner-created `v*` tag is pushed. It verifies the tagged source and copies the Windows installer from the exact accepted build. The publisher checks the lockfile, versioned inventories and installer SHA-256. For a source version configured to include the Mac preview, it also verifies the Mac artifact's receipt and runtime inventory from that same build. The published checksum manifest covers both platform downloads. Release notes derive from the corresponding CHANGELOG section and state each platform's signing status.
 
 The workflow's bot **does not create tags**. GitHub creates a missing tag when publishing a release, so publication must never depend on that implicit operation: the creation ruleset permits only the owner. The separate tag update/deletion protections remain in force for every actor.
 
@@ -52,3 +52,17 @@ Creating the owner tag is the release authorization step; **tag creation is not 
 Attach only intended consumer assets: installer when approved, SHA-256 manifest, dependency inventories and third-party notices. GitHub's source archives are source downloads, rather than installers. Do not upload complete diagnostics bundles containing user paths, private configuration or terminal data.
 
 Verify the published asset names/checksums/signatures and links from README and Help. Test downloads as a visitor, publish matching [Wiki pages](wiki/Publishing-the-Wiki.md), and retain private recovery/diagnostic records outside the tracked repository. Review alerts and security reports throughout the supported release line; upgrades require explicit user approval.
+
+## macOS preview and signing
+
+For 1.3.0, protected main CI publishes an Apple Silicon preview as `NerdSSHell-1.3.0-arm64-Preview.dmg`. The app is ad hoc signed. The disk image has no publisher signature or notarization, and Gatekeeper may block it. The preview uses the verified CI artifact after packaged SSH, tmux and SFTP checks pass.
+
+To build a Developer ID–signed candidate separately, use an unlocked Developer ID Application certificate and a configured Apple `notarytool` keychain profile. Set `NERDSSHELL_MAC_SIGNING_IDENTITY` to the full certificate name and `NERDSSHELL_MAC_NOTARY_PROFILE` to the profile name, then run:
+
+```sh
+npm run dist:mac:signed
+npm run verify:package:mac -- --signed
+shasum -a 256 dist/NerdSSHell-*-arm64.dmg
+```
+
+The signed build signs the bundle and disk image and submits the disk image for notarization. The preview publication workflow verifies the preview signing status against the release notes. A future Developer ID release must use a new version with matching signed Mac acceptance.

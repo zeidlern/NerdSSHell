@@ -15,7 +15,11 @@ const NATIVE_HASHES = Object.freeze({
   "conpty/conpty.dll": "3319b484b80bb53d1f4d0a9eb0ea60fd0f61da69db7280ca43b84215f19245ff",
   "conpty/OpenConsole.exe": "7f68c840226505004215c0b82d4e502c24b5bc3f4b93c4baaaa19bd679c0def8"
 }); // Filled from the reviewed, integrity-checked node-pty 1.2.0-beta.19 tarball.
+const MAC_ZSH = '/bin/zsh';
 function installedShells({ platform = process.platform, env = process.env, exists = fs.existsSync } = {}) {
+  if (platform === 'darwin') return exists(MAC_ZSH)
+    ? [{ id: 'local:zsh', name: 'Zsh', family: 'posix', executable: MAC_ZSH }]
+    : [];
   if (platform !== 'win32') return [];
   const windows = env.SystemRoot || 'C:\\Windows', programs = env.ProgramFiles || 'C:\\Program Files';
   return [
@@ -27,6 +31,7 @@ function installedShells({ platform = process.platform, env = process.env, exist
 function shellFamily(id) {
   if (id === 'local:cmd') return 'cmd';
   if (id === 'local:powershell' || id === 'local:pwsh') return 'powershell';
+  if (id === 'local:zsh') return 'posix';
   throw new Error('Choose a supported local shell.');
 }
 function cmdPromptReady(text) {
@@ -60,8 +65,18 @@ function launchArguments(command, shellId = 'local:powershell') {
   const family = shellFamily(shellId);
   if (command !== undefined) {
     command = scriptText(command);
-    // Windows CreateProcess has an argument-length limit. No temporary script containing secrets.
     if (Buffer.byteLength(command) > 8192) throw new Error('Local reviewed commands are limited to 8 KiB. Open a script file deliberately for larger jobs.');
+  }
+  if (family === 'posix') {
+    if (command === undefined) return ['-il'];
+    // The reviewed text is a separate argument and evaluated once in the new
+    // task console without loading personal startup files. Leave an ordinary
+    // login shell open after the task so its output remains available.
+    const startup = `(nerdsshell_reviewed_code=$1; set --; builtin eval -- "$nerdsshell_reviewed_code")
+nerdsshell_task_status=$?
+builtin printf '\\n[NerdSSHell] Command exited with status %s. This console remains open.\\n' "$nerdsshell_task_status"
+exec ${MAC_ZSH} -il`;
+    return ['-fic', startup, 'nerdsshell', command];
   }
   if (family === 'cmd') {
     // /d disables the registry AutoRun hooks. Reviewed CMD text is submitted
@@ -74,7 +89,7 @@ function launchArguments(command, shellId = 'local:powershell') {
   args.push('-EncodedCommand', Buffer.from(syntaxBootstrap() + (command || ''), 'utf16le').toString('base64'));
   return args;
 }
-/** Adapts a ConPTY to the existing ordered, bounded StandardRemote shell lifecycle. */
+/** Adapts a local PTY to the existing ordered, bounded StandardRemote shell lifecycle. */
 class PtyChannel extends Duplex {
   constructor(pty) {
     super({ highWaterMark: 65536, autoDestroy: true }); this.pty = pty; this.exited = false;
@@ -124,10 +139,13 @@ class PtyChannel extends Duplex {
 class LocalRemote extends StandardRemote {
   constructor(shell, { spawn, nativeRoot, home = os.homedir(), elevatedSpawn = spawnElevatedPty } = {}) {
     const baseId = shell?.baseId || shell?.id, family = shellFamily(baseId), administrator = shell.administrator === true;
+    const posix = family === 'posix';
     if (shell.id !== baseId + (administrator ? '-admin' : '')) throw new Error('Invalid local shell identity.');
+    if (posix && (administrator || shell.executable !== MAC_ZSH)) throw new Error('Choose the built-in macOS Zsh shell.');
+    const computer = posix ? 'This Mac' : 'This PC';
     // The public profile validator deliberately cannot create the reserved local: namespace.
-    super({ id: 'local-placeholder', host: 'localhost', username: 'local', auth: 'password', name: 'This PC' });
-    this.profile = Object.freeze({ ...this.profile, id: shell.id, name: `This PC / ${shell.name}`, host: os.hostname(), username: os.userInfo().username,
+    super({ id: 'local-placeholder', host: 'localhost', username: 'local', auth: 'password', name: computer });
+    this.profile = Object.freeze({ ...this.profile, id: shell.id, name: `${computer} / ${shell.name}`, host: os.hostname(), username: os.userInfo().username,
       local: true, sessionType: 'local', persistent: false, shellId: baseId, shellFamily: family, administrator, record: false });
     this.shell = Object.freeze({ ...shell, baseId, family, administrator }); this.home = home; this.nativeRoot = nativeRoot; this.spawn = spawn;
     this.launchContext = new AsyncLocalStorage(); this.elevatedSpawn = elevatedSpawn;
@@ -156,12 +174,21 @@ class LocalRemote extends StandardRemote {
           pty.resize(geometry.cols, geometry.rows);
           if (startup) pty.write((family === 'cmd' ? startup.replace(/\r\n|\n/g, '\r') : startup) + '\r');
         } else {
-          if (!this.spawn) { if (this.nativeRoot) verifyNativePty(this.nativeRoot); this.spawn = require('node-pty').spawn; }
+          if (!this.spawn) {
+            if (!posix && this.nativeRoot) verifyNativePty(this.nativeRoot);
+            this.spawn = require('node-pty').spawn;
+          }
           validateOpening(); launch?.validate?.();
-          pty = this.spawn(this.shell.executable, args, {
-          name: 'xterm-256color', cols: geometry.cols, rows: geometry.rows, cwd,
-          env: baseId === 'local:powershell' ? windowsPowerShellEnvironment() : { ...process.env, ...(family === 'cmd' ? { PROMPT: '$P$G' } : {}) }, useConpty: true, useConptyDll: true
-          });
+          const terminal = { name: 'xterm-256color', cols: geometry.cols, rows: geometry.rows, cwd };
+          if (posix) {
+            const env = { ...process.env, SHELL: this.shell.executable, LANG: process.env.LANG || 'en_US.UTF-8' };
+            // node-pty only removes these when it receives process.env itself.
+            for (const key of ['TMUX', 'TMUX_PANE', 'STY', 'WINDOW', 'WINDOWID', 'TERMCAP', 'COLUMNS', 'LINES']) delete env[key];
+            pty = this.spawn(this.shell.executable, args, { ...terminal, env });
+          } else {
+            const env = baseId === 'local:powershell' ? windowsPowerShellEnvironment() : { ...process.env, ...(family === 'cmd' ? { PROMPT: '$P$G' } : {}) };
+            pty = this.spawn(this.shell.executable, args, { ...terminal, env, useConpty: true, useConptyDll: true });
+          }
           if (family === 'cmd' && command !== undefined) {
             channel = new PtyChannel(pty);
             const abort = new AbortController();
@@ -206,6 +233,6 @@ class LocalRemote extends StandardRemote {
     bucket.bytes += Buffer.byteLength(data); this.inputWindow.set(key, bucket); return super.input(key, data);
   }
   finishShell(record) { if (record) this.inputWindow.delete(record.pane.key); super.finishShell(record); }
-  async sftp() { throw new Error('SFTP belongs to remote connections. Use Windows Explorer for local files.'); }
+  async sftp() { throw new Error(`SFTP belongs to remote connections. Use ${this.shell.family === 'posix' ? 'Finder' : 'Windows Explorer'} for local files.`); }
 }
 module.exports = { LocalRemote, PtyChannel, installedShells, shellFamily, launchArguments, cmdPromptReady, waitForCmdInput, syntaxBootstrap, verifyNativePty, NATIVE_HASHES };

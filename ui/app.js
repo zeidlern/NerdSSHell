@@ -11,6 +11,18 @@ let preferenceSection = 'copy', preferenceGeneration = 0, preferenceSaving = fal
 let order = [], savedOrder = [], slots = [], savedSlots = [], active = '', desiredActive = '', layout = 1, twoPaneOrientation = 'side-by-side', splitX = 50, splitY = 50;
 let saveTimer, noticeTimer, promptId, promptProfileId, promptKind, promptChoiceResponses = new Map(), entryResolve, historyKey, selectedProfile;
 let maxOpenViews = 64, pendingViewSlots = 0;
+let isMac = false, passwordStorageAvailable = true;
+function configurePlatform(state) {
+  isMac = state.platform === 'darwin';
+  if (!isMac) return;
+  passwordStorageAvailable = state.rememberPasswordAvailable === true;
+  for (const node of document.querySelectorAll('[data-windows-only]')) node.hidden = true;
+  for (const node of document.querySelectorAll('[data-mac-only]')) node.hidden = false;
+  for (const node of document.querySelectorAll('[data-mac-text]')) node.textContent = node.dataset.macText;
+  for (const node of document.querySelectorAll('[data-mac-title]')) node.title = node.dataset.macTitle;
+}
+function localComputerName() { return isMac ? 'This Mac' : 'This PC'; }
+function localShellName(family) { return family === 'posix' ? 'Zsh' : family === 'cmd' ? 'Command Prompt' : 'PowerShell'; }
 function requireViewCapacity(key) {
   if (!views.has(key) && views.size + pendingViewSlots >= maxOpenViews) throw new Error(`NerdSSHell supports ${maxOpenViews} open terminal views. Close a view before opening another; persistent remote work keeps running.`);
 }
@@ -123,9 +135,11 @@ function dropTarget(node, index, layoutSlot = false) {
     }
     const target = layoutSlot ? slots[index()] : order[index()]; if (!target || !e.dataTransfer.files.length) return;
     const files = Array.from(e.dataTransfer.files);
-    if (panes.get(target)?.local) {
+    const pane = panes.get(target);
+    if (pane?.local) {
       const paths = api.filePaths(files);
-      window.NerdSSHellWorkbench?.open({ target: panes.get(target).profileId, code: paths.map(p => "'" + p.replace(/'/g, "''") + "'").join(' ') }); return;
+      const pathQuote = pane.shellFamily === 'posix' ? quote : p => "'" + p.replace(/'/g, "''") + "'";
+      window.NerdSSHellWorkbench?.open({ target: pane.profileId, code: paths.map(pathQuote).join(' ') }); return;
     }
     if (views.get(target)?.locked) { message('Input is locked. Unlock the pane before inserting paths.'); return; }
     if (e.shiftKey) { const paths = api.filePaths(files); views.get(target)?.terminal.paste(paths.map(quote).join(' ')); message('Local paths inserted. These files have not been uploaded.'); }
@@ -159,9 +173,9 @@ function sessionRow(pane) {
   const row = element('div', 'session-item' + (active === pane.key ? ' active' : '') + (pane.dead ? ' dead' : '') + (attention ? ' waiting' : '') + (attention && !attention.acknowledged ? ' attention-new' : ''));
   row.setAttribute('role', 'button'); row.tabIndex = 0;
   row.append(element('span', 'session-dot', pane.dead ? '○' : '●'));
-  if (pane.local) row.append(element('span', 'session-kind', pane.shellFamily === 'cmd' || pane.shellId === 'local:cmd' ? 'CMD' : 'PS'));
+  if (pane.local) row.append(element('span', 'session-kind', pane.shellFamily === 'posix' ? 'ZSH' : pane.shellFamily === 'cmd' || pane.shellId === 'local:cmd' ? 'CMD' : 'PS'));
   row.append(element('span', 'session-name', label(pane)), waitingIndicator(pane.key, true));
-  row.title = `${label(pane)} — ${pane.local ? 'Local shell on this PC' : pane.command || 'Remote shell'}${pane.administrator ? ' · Administrator' : ''}${attention ? '\nWaiting for input' : ''}\nClick to open; drag into a layout slot.`;
+  row.title = `${label(pane)} — ${pane.local ? 'Local shell' : pane.command || 'Remote shell'}${pane.administrator ? ' · Administrator' : ''}${attention ? '\nWaiting for input' : ''}\nClick to open; drag into a layout slot.`;
   const open = () => { selectedProfile = pane.profileId; if (pane.dead && views.has(pane.key)) activate(pane.key); else run(openPane(pane.key)); };
   row.addEventListener('click', open);
   row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
@@ -193,7 +207,7 @@ function renderConnections() {
   const localPanes = [...panes.values()].filter(pane => pane.local);
   if (localPanes.length) {
     const local = element('section', 'connection local-connection');
-    local.append(element('div', 'connection-head', 'This PC'), element('div', 'connection-address', 'Local shells · closing a session ends its process'));
+    local.append(element('div', 'connection-head', localComputerName()), element('div', 'connection-address', 'Local shells · closing a session ends its process'));
     for (const pane of localPanes) local.append(sessionRow(pane));
     root.append(local);
   }
@@ -293,7 +307,7 @@ function render() {
 function updateDimensions() { for (const v of views.values()) if (v.dimensions) v.dimensions.textContent = `${v.terminal.cols} × ${v.terminal.rows}`; }
 function fit(v) {
   if (!v || v.wrapper.hidden || v.host.clientWidth < 50 || v.host.clientHeight < 30) return;
-  if (v.pane.local) {
+  if (v.pane.local && v.pane.shellFamily !== 'posix') {
     if (v.fitQueued) return;
     v.fitQueued = true; const generation = v.generation;
     v.render = v.render.then(async () => {
@@ -325,7 +339,7 @@ function createView(pane) {
   const wrapper = element('section', 'terminal-pane'), head = element('div', 'pane-head'), host = element('div', 'terminal-host'), bottom = element('div', 'pane-bottom');
   const state = element('span', 'pane-state', 'Opening…'), context = element('div', 'pane-head-context'), controls = element('div', 'pane-session-controls');
   const locationBadge = element('span', 'pane-location-badge ' + (pane.local ? 'local' : 'remote'), pane.local ? 'LOCAL' : 'REMOTE');
-  locationBadge.title = pane.local ? 'Shell running on this PC' : 'Shell running on the connected SSH server';
+  locationBadge.title = pane.local ? `Shell running on ${pane.shellFamily === 'posix' ? 'this Mac' : 'this PC'}` : 'Shell running on the connected SSH server';
   const waitingBadge = waitingIndicator(pane.key), dimensions = element('span', 'pane-dimensions');
   const move = element('span', 'pane-move', '⠿'); move.title = 'Drag to move this terminal to another layout slot'; move.setAttribute('aria-label', 'Drag to move terminal');
   dragSource(move, pane.key);
@@ -340,8 +354,8 @@ function createView(pane) {
   wrapper.dataset.paneKey = pane.key; wrapper.append(head, body, bottom); $('grid').append(wrapper);
   const terminal = new Terminal({ scrollback: profiles.get(pane.profileId)?.scrollback || 100000, fontFamily: '"Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace', fontSize: 15, lineHeight: 1.12, cursorBlink: true, minimumContrastRatio: 4.5,
     // ConPTY owns its screen redraw after row growth. Keep its scrollback in
-    // place; ordinary SSH PTYs retain xterm's normal reflow behavior.
-    ...(pane.local ? { windowsPty: { backend: 'conpty' } } : {}), theme: terminalTheme(appearance) });
+    // place; POSIX PTYs retain xterm's normal reflow behavior.
+    ...(pane.local && pane.shellFamily !== 'posix' ? { windowsPty: { backend: 'conpty' } } : {}), theme: terminalTheme(appearance) });
   const addon = new FitAddon.FitAddon(), search = new SearchAddon.SearchAddon(); terminal.loadAddon(addon); terminal.loadAddon(search); terminal.open(host);
   const v = { pane, wrapper, host, terminal, fit: addon, search, state, locationBadge, waitingBadge, dimensions, ready: false, generation: 0, render: Promise.resolve() }; views.set(pane.key, v);
   v.attentionTracker = window.NerdSSHellAttention.attach({ terminal, isReady: () => v.ready && !v.pane.dead,
@@ -365,13 +379,7 @@ function createView(pane) {
     }));
   });
   terminal.onBell(() => { if (active !== pane.key) message(`Attention: ${label(pane)}`); });
-  terminal.attachCustomKeyEventHandler(e => {
-    if (e.type !== 'keydown') return true;
-    if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'c' && (terminal.hasSelection() || e.shiftKey)) { run(copySelection(terminal)); return false; }
-    if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'f') { if (e.shiftKey && !pane.local) run(showHistory(pane.key)); else showFind(); return false; }
-    if (isAppShortcut(e)) return false;
-    return true;
-  });
+  terminal.attachCustomKeyEventHandler(e => handleTerminalKey(e, terminal, pane));
   terminal.attachCustomWheelEventHandler(e => {
     if (e.altKey) return true;
     terminal.scrollLines(Math.sign(e.deltaY) * Math.max(1, Math.round(Math.abs(e.deltaY) / (e.deltaMode === 0 ? 30 : 1)))); return false;
@@ -472,7 +480,7 @@ async function performSessionAction(key, action) {
 }
 function showFind() { $('searchbar').hidden = false; $('searchText').focus(); }
 async function showHistory(key = active) { if (!key) return; if (profiles.get(views.get(key)?.pane.profileId)?.temporary) { message('Temporary connections do not record output. Save the connection to configure recording.'); return; } historyKey = key; $('historyDialog').showModal(); $('archiveQuery').focus(); await searchArchive(); }
-async function searchArchive() { $('archiveResults').textContent = 'Searching…'; const rows = await api.history(historyKey, $('archiveQuery').value); $('archiveResults').textContent = rows.length ? rows.map(r => `[${new Date(r.at).toLocaleString()}] ${r.text}`).join('\n') : 'No matching recorded output. Enable “Save searchable output on this PC” in the connection settings to record future output while views are open.'; }
+async function searchArchive() { $('archiveResults').textContent = 'Searching…'; const rows = await api.history(historyKey, $('archiveQuery').value); $('archiveResults').textContent = rows.length ? rows.map(r => `[${new Date(r.at).toLocaleString()}] ${r.text}`).join('\n') : 'No matching recorded output. Enable searchable output in the connection settings to record future output while views are open.'; }
 function editConnection(p = {}) {
   const form = $('connectionForm'); form.reset(); $('connectionError').textContent = '';
   if (form.elements.terminalType) form.elements.terminalType.value = p.terminalType === 'generic' ? 'generic' : 'server';
@@ -482,9 +490,12 @@ function editConnection(p = {}) {
   $('connectionTitle').textContent = p.id ? 'Edit connection' : 'Save a connection'; updateAuthenticationFields(); updateSessionMode(); $('connectionDialog').showModal(); form.elements.name.focus();
 }
 function updateAuthenticationFields() {
-  const form = $('connectionForm'), password = form.elements.auth.value === 'password';
-  $('keyField').hidden = form.elements.auth.value !== 'key'; $('rememberPasswordField').hidden = !password;
-  if (form.elements.rememberPassword) { form.elements.rememberPassword.disabled = !password; if (!password) form.elements.rememberPassword.checked = false; }
+  const form = $('connectionForm'), canRemember = form.elements.auth.value === 'password' && passwordStorageAvailable;
+  $('keyField').hidden = form.elements.auth.value !== 'key'; $('rememberPasswordField').hidden = !canRemember;
+  if (form.elements.rememberPassword) {
+    form.elements.rememberPassword.disabled = !canRemember;
+    if (form.elements.auth.value !== 'password') form.elements.rememberPassword.checked = false;
+  }
 }
 function appearanceFields() {
   const form = $('preferencesForm');
@@ -610,7 +621,40 @@ function replyCredentialPrompt(cancelled = false, submitter = null) {
   clearCredentialPrompt();
   if (id) run(cancelled ? api.promptReply(id, null) : api.promptReply(id, value, remember));
 }
-function isAppShortcut(e) { return e.key === 'F11' || e.ctrlKey && (e.key === 'Tab' || e.altKey && ['1', '2', '3', '4', 'q', 'Q'].includes(e.key) || e.shiftKey && ['T', 't', 'W', 'w', 'P', 'p'].includes(e.key)); }
+function primaryModifier(e) { return isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey; }
+function isFullscreenShortcut(e) {
+  return e.key === 'F11' || isMac && e.ctrlKey && e.metaKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f';
+}
+function isQuickConnectShortcut(e) {
+  return primaryModifier(e) && e.altKey && !e.shiftKey && (e.key.toLowerCase() === 'q' || isMac && e.code === 'KeyQ');
+}
+function layoutShortcutKey(e) {
+  if (!primaryModifier(e) || !e.altKey) return '';
+  // On macOS Option can change the resulting character, e.g. Option+1 yields ¡.
+  const digit = isMac && e.code?.startsWith('Digit') ? e.code.slice(5) : e.key;
+  return ['1', '2', '3', '4'].includes(digit) ? digit : '';
+}
+function isAppShortcut(e) {
+  return isFullscreenShortcut(e) || e.ctrlKey && !e.metaKey && e.key === 'Tab' || !!layoutShortcutKey(e) || isQuickConnectShortcut(e) ||
+    primaryModifier(e) && e.shiftKey && !e.altKey && ['t', 'w', 'p'].includes(e.key.toLowerCase());
+}
+function handleTerminalKey(e, terminal, pane) {
+  if (e.type !== 'keydown') return true;
+  if (primaryModifier(e) && !e.altKey) {
+    const key = e.key.toLowerCase();
+    if (key === 'c' && (isMac || terminal.hasSelection() || e.shiftKey)) {
+      if (isMac) e.preventDefault();
+      if (!isMac || terminal.hasSelection()) run(copySelection(terminal));
+      return false;
+    }
+    if (key === 'f') {
+      if (isMac) e.preventDefault();
+      if (e.shiftKey && !pane.local) run(showHistory(pane.key)); else showFind();
+      return false;
+    }
+  }
+  return !isAppShortcut(e);
+}
 api.onEvent(event => {
   if (event.type === 'prompt') showCredentialPrompt(event);
   else if (event.type === 'promptCancelled') { if (promptId === event.id) clearCredentialPrompt(); }
@@ -808,32 +852,34 @@ for (const axis of ['X', 'Y']) {
     divider.addEventListener('pointermove', move); divider.addEventListener('pointerup', up);
   });
 }
-document.addEventListener('keydown', e => {
-  if (e.key === 'F11') { e.preventDefault(); run(api.fullscreen()); return; }
-  if (document.querySelector('dialog[open]')) return;
-  // A custom app protocol does not reliably produce a native paste event for
-  // Ctrl+V. Route the terminal shortcut through the same confirmed IPC path as
-  // right-click, and cancel the default action so it cannot paste twice.
-  if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'v') {
-    const host = e.target.closest?.('.terminal-host');
-    if (host) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      const view = [...views].find(([, v]) => v.host === host);
-      if (view) run(paste(view[0]));
-      return;
-    }
-  }
-  if (e.ctrlKey && e.key === 'Tab') { e.preventDefault(); if (order.length) activate(order[(order.indexOf(active) + (e.shiftKey ? order.length - 1 : 1)) % order.length]); }
-  else if (e.ctrlKey && e.altKey && ['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); layout = e.key === '3' ? 2 : Number(e.key); if (layout === 2) twoPaneOrientation = e.key === '3' ? 'stacked' : 'side-by-side'; render(); remember(); }
-  else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 't') { e.preventDefault(); run(newSession()); }
-  else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'w') { e.preventDefault(); if (active) run(closeView(active)); }
-}, true);
-document.addEventListener('paste', e => {
-  const host = e.target.closest('.terminal-host');
-  if (!host) return;
+function handleTerminalClipboard(e, action) {
+  const host = e.target.closest?.('.terminal-host');
+  if (!host) return false;
   e.preventDefault(); e.stopImmediatePropagation();
-  const view = [...views].find(([, v]) => v.host === host);
-  if (view) run(paste(view[0]));
+  for (const [key, view] of views) {
+    if (view.host !== host) continue;
+    action(key, view);
+    break;
+  }
+  return true;
+}
+document.addEventListener('keydown', e => {
+  if (isFullscreenShortcut(e)) { e.preventDefault(); run(api.fullscreen()); return; }
+  if (document.querySelector('dialog[open]')) return;
+  // Native paste is not consistently generated for keyboard shortcuts on the
+  // custom protocol, so handle shortcuts and menu paste in the same IPC path.
+  if (primaryModifier(e) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'v' && handleTerminalClipboard(e, key => run(paste(key)))) return;
+  const digit = layoutShortcutKey(e);
+  if (e.ctrlKey && !e.metaKey && e.key === 'Tab') { e.preventDefault(); if (order.length) activate(order[(order.indexOf(active) + (e.shiftKey ? order.length - 1 : 1)) % order.length]); }
+  else if (digit) { e.preventDefault(); layout = digit === '3' ? 2 : Number(digit); if (layout === 2) twoPaneOrientation = digit === '3' ? 'stacked' : 'side-by-side'; render(); remember(); }
+  else if (primaryModifier(e) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 't') { e.preventDefault(); run(newSession()); }
+  else if (primaryModifier(e) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'w') { e.preventDefault(); if (active) run(closeView(active)); }
+}, true);
+document.addEventListener('paste', e => handleTerminalClipboard(e, key => run(paste(key))), true);
+document.addEventListener('copy', e => {
+  if (isMac) handleTerminalClipboard(e, (_key, view) => {
+    if (view.terminal.hasSelection()) run(copySelection(view.terminal));
+  });
 }, true);
 function hasGenericRuntime(profile) {
   return profile.terminalType === 'generic' && !!profile.quickState && Array.isArray(profile.quickPanes);
@@ -863,7 +909,7 @@ async function restoreConnectionViews() {
 }
 window.addEventListener('beforeunload', () => { clearTimeout(saveTimer); api.workspace({ layout, twoPaneOrientation, order, slots, active, splitX, splitY }).catch(() => {}); });
 run((async () => {
-  const state = await api.state(); appearance = NerdSSHellAppearance.appearance(state.appearance); notifications = { ...notifications, ...state.notifications }; sessionDefaults = { ...sessionDefaults, ...state.sessionDefaults }; applyAppearance(appearance); initializeProfiles(state.profiles);
+  const state = await api.state(); configurePlatform(state); appearance = NerdSSHellAppearance.appearance(state.appearance); notifications = { ...notifications, ...state.notifications }; sessionDefaults = { ...sessionDefaults, ...state.sessionDefaults }; applyAppearance(appearance); initializeProfiles(state.profiles);
   window.NerdSSHellQuick?.initialize(state.quickConnect);
   if (Number.isInteger(state.sessionLimits?.maxOpenViews) && state.sessionLimits.maxOpenViews > 0 && state.sessionLimits.maxOpenViews <= 64) maxOpenViews = state.sessionLimits.maxOpenViews;
   savedOrder = state.workspace.order; savedSlots = state.workspace.slots || []; desiredActive = state.workspace.active; layout = state.workspace.layout; twoPaneOrientation = state.workspace.twoPaneOrientation || 'side-by-side'; splitX = state.workspace.splitX; splitY = state.workspace.splitY; $('version').textContent = 'v' + state.version; $('aboutVersion').textContent = state.version;

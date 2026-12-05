@@ -18,7 +18,7 @@ function createFileOperations({ forKey, getRemote, dialog, getWindow, confirm, e
 
   function capturePane(key) {
     const { profile, remote } = forKey(key);
-    if (profile.local) throw new Error('Use Windows Explorer for local files.');
+    if (profile.local) throw new Error(`Use ${profile.shellFamily === 'posix' ? 'Finder' : 'Windows Explorer'} for local files.`);
     const profileId = profile.id, view = remote.views.get(key);
     const valid = () => getRemote(profileId) === remote && remote.connected && !remote.closing && remote.views.get(key) === view && !!view?.active;
     const validate = () => { if (!valid()) throw new Error('File operation session changed. Refresh and try again.'); };

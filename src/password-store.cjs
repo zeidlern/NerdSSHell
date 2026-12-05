@@ -10,7 +10,7 @@ const MAX_RECORDS = 256;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const FILE_NAME = 'remembered-passwords.json';
 const MESSAGES = Object.freeze({
-  PASSWORD_STORAGE_UNAVAILABLE: 'Remembering passwords requires available Windows account encryption.',
+  PASSWORD_STORAGE_UNAVAILABLE: 'Remembering passwords requires available system credential encryption.',
   PASSWORD_STORAGE_READ_FAILED: 'Cannot read remembered passwords. The saved file has not been changed.',
   PASSWORD_STORAGE_WRITE_FAILED: 'Cannot update remembered passwords. The previous saved file has been preserved.',
   PASSWORD_STORAGE_INVALID_RECORD: 'This remembered password cannot be unlocked for this connection. Forget it and sign in again.',
@@ -44,6 +44,23 @@ function validPassword(value) { return typeof value === 'string' && value.length
 function regular(stat) { return stat.isFile() && !stat.isSymbolicLink() && stat.nlink === 1 && Number.isSafeInteger(stat.size) && stat.size <= MAX_FILE_BYTES; }
 function sameFile(a, b) { return a.dev === b.dev && a.ino === b.ino && a.size === b.size && a.mtimeMs === b.mtimeMs && a.ctimeMs === b.ctimeMs; }
 function sameDirectory(a, b) { return a.dev === b.dev && a.ino === b.ino && b.isDirectory() && !b.isSymbolicLink(); }
+function decodeCiphertext(value) {
+  if (typeof value !== 'string' || !value || value.length > Math.ceil(MAX_CIPHERTEXT_BYTES / 3) * 4 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) throw new Error('Invalid ciphertext.');
+  const cipher = Buffer.from(value, 'base64');
+  if (!cipher.length || cipher.length > MAX_CIPHERTEXT_BYTES || cipher.toString('base64') !== value) throw new Error('Invalid ciphertext.');
+  return cipher;
+}
+function encodeCiphertext(cipher) {
+  if (!Buffer.isBuffer(cipher) || !cipher.length || cipher.length > MAX_CIPHERTEXT_BYTES) throw new Error('Invalid ciphertext.');
+  return cipher.toString('base64');
+}
+function decodePassword(plaintext, bound) {
+  if (typeof plaintext !== 'string' || Buffer.byteLength(plaintext) > MAX_CIPHERTEXT_BYTES) throw new Error('Invalid payload.');
+  const payload = JSON.parse(plaintext);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) || Object.keys(payload).length !== 6 || payload.version !== 1 ||
+      payload.profileId !== bound.profileId || payload.host !== bound.host || payload.port !== bound.port || payload.username !== bound.username || !validPassword(payload.password)) throw new Error('Invalid binding.');
+  return payload.password;
+}
 
 /** Main-process-only encrypted storage. Plaintext never reaches settings, backups or this file. */
 class PasswordStore {
@@ -54,10 +71,20 @@ class PasswordStore {
     this.retryWait = options.retryWait ?? (milliseconds => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds));
   }
   isAvailable() {
+    if (this.platform === 'darwin') {
+      // Offer the opt-in without opening or creating a Keychain item. Check
+      // Keychain readiness only when the user has chosen to save a password.
+      return typeof this.safeStorage?.isAsyncEncryptionAvailable === 'function' &&
+        typeof this.safeStorage.encryptStringAsync === 'function' && typeof this.safeStorage.decryptStringAsync === 'function';
+    }
     if (this.platform !== 'win32' || typeof this.safeStorage?.encryptString !== 'function' || typeof this.safeStorage?.decryptString !== 'function') return false;
     try { return this.safeStorage.isEncryptionAvailable() === true; } catch { return false; }
   }
   _requireAvailable() { if (!this.isAvailable()) throw failure('PASSWORD_STORAGE_UNAVAILABLE'); }
+  async _requireKeychain() {
+    try { if (await this.safeStorage.isAsyncEncryptionAvailable() === true) return; } catch {}
+    throw failure('PASSWORD_STORAGE_UNAVAILABLE');
+  }
   _directories(create = false) {
     const chain = []; let current = this.directory;
     while (true) {
@@ -197,29 +224,45 @@ class PasswordStore {
   get(profile) {
     this._requireAvailable(); const bound = identity(profile), record = this._read().records.find(row => row.profileId === bound.profileId);
     if (!record) return null;
+    if (this.platform === 'darwin') return this._getFromKeychain(bound, record);
     try {
-      const value = record.ciphertext;
-      if (typeof value !== 'string' || !value || value.length > Math.ceil(MAX_CIPHERTEXT_BYTES / 3) * 4 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) throw new Error('Invalid ciphertext.');
-      const cipher = Buffer.from(value, 'base64');
-      if (!cipher.length || cipher.length > MAX_CIPHERTEXT_BYTES || cipher.toString('base64') !== value) throw new Error('Invalid ciphertext.');
-      const plaintext = this.safeStorage.decryptString(cipher);
-      if (typeof plaintext !== 'string' || Buffer.byteLength(plaintext) > MAX_CIPHERTEXT_BYTES) throw new Error('Invalid payload.');
-      const payload = JSON.parse(plaintext);
-      if (!payload || typeof payload !== 'object' || Array.isArray(payload) || Object.keys(payload).length !== 6 || payload.version !== 1 ||
-          payload.profileId !== bound.profileId || payload.host !== bound.host || payload.port !== bound.port || payload.username !== bound.username || !validPassword(payload.password)) throw new Error('Invalid binding.');
-      return payload.password;
+      return decodePassword(this.safeStorage.decryptString(decodeCiphertext(record.ciphertext)), bound);
     } catch { throw failure('PASSWORD_STORAGE_INVALID_RECORD'); }
   }
-  has(profile) { return this.get(profile) !== null; }
-  set(profile, password) {
+  async _getFromKeychain(bound, record) {
+    await this._requireKeychain();
+    let password;
+    try {
+      const { result } = await this.safeStorage.decryptStringAsync(decodeCiphertext(record.ciphertext));
+      password = decodePassword(result, bound);
+    } catch { throw failure('PASSWORD_STORAGE_INVALID_RECORD'); }
+    // Forget, profile changes and other writes can run during a Keychain prompt.
+    const current = this._read().records.find(row => row.profileId === bound.profileId);
+    return current?.ciphertext === record.ciphertext ? password : null;
+  }
+  has(profile) {
+    const password = this.get(profile);
+    return password instanceof Promise ? password.then(value => value !== null) : password !== null;
+  }
+  set(profile, password, approve = () => true) {
     this._requireAvailable(); const bound = identity(profile);
     if (!validPassword(password)) throw failure('PASSWORD_STORAGE_INVALID_PASSWORD');
+    const plaintext = JSON.stringify({ version: 1, ...bound, password });
+    if (this.platform === 'darwin') return this._setWithKeychain(bound, plaintext, approve);
     const snapshot = this._read(); let ciphertext;
-    try {
-      const cipher = this.safeStorage.encryptString(JSON.stringify({ version: 1, ...bound, password }));
-      if (!Buffer.isBuffer(cipher) || !cipher.length || cipher.length > MAX_CIPHERTEXT_BYTES) throw new Error('Invalid ciphertext.');
-      ciphertext = cipher.toString('base64');
-    } catch { throw failure('PASSWORD_STORAGE_WRITE_FAILED'); }
+    try { ciphertext = encodeCiphertext(this.safeStorage.encryptString(plaintext)); }
+    catch { throw failure('PASSWORD_STORAGE_WRITE_FAILED'); }
+    if (approve()) this._saveCiphertext(bound, ciphertext, snapshot);
+  }
+  async _setWithKeychain(bound, plaintext, approve) {
+    await this._requireKeychain();
+    let ciphertext;
+    try { ciphertext = encodeCiphertext(await this.safeStorage.encryptStringAsync(plaintext)); }
+    catch { throw failure('PASSWORD_STORAGE_WRITE_FAILED'); }
+    const snapshot = this._read();
+    if (approve()) this._saveCiphertext(bound, ciphertext, snapshot);
+  }
+  _saveCiphertext(bound, ciphertext, snapshot) {
     const records = snapshot.records.filter(row => row.profileId !== bound.profileId).concat({ profileId: bound.profileId, ciphertext });
     this._write(records, snapshot);
   }

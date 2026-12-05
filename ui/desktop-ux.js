@@ -27,23 +27,23 @@
     $('sidebarToggle').title = collapsed ? 'Expand Sidebar' : 'Collapse Sidebar';
     requestAnimationFrame(() => { for (const v of views.values()) fit(v); });
   };
-  async function launchLocal(buttonId, toggleId, family) {
+  async function launchLocal(buttonId, shellName, shellIds, toggleId) {
     const launcher = $(buttonId);
     if (launcher.disabled) return;
-    const administrator = $(toggleId).checked;
+    const administrator = toggleId && $(toggleId).checked;
     launcher.disabled = true;
     try { await withViewCapacity(async release => {
       const context = await api.workbenchContext(), shells = context.targets.filter(t => t.local);
-      const selected = family === 'cmd' ? shells.find(t => t.id === 'local:cmd')
-        : shells.find(t => t.id === 'local:pwsh') || shells.find(t => t.id === 'local:powershell');
-      if (!selected) throw new Error(`No supported ${family === 'cmd' ? 'Command Prompt' : 'PowerShell'} installation was found.`);
-      const result = administrator ? await api.localAdminOpen(selected.id) : await api.localOpen(selected.id);
+      const shellId = shellIds.find(id => shells.some(target => target.id === id));
+      if (!shellId) throw new Error(`No supported ${shellName} installation was found.`);
+      const result = administrator ? await api.localAdminOpen(shellId) : await api.localOpen(shellId);
       release();
       if (result?.cancelled) message('Administrator launch cancelled. No session was opened.');
       else if (result) await window.NerdSSHellWorkbench.acceptResult(result);
     });
     } finally { launcher.disabled = false; }
   }
-  $('localPowerShell').onclick = () => run(launchLocal('localPowerShell', 'localAdmin', 'powershell'));
-  $('localCommandPrompt').onclick = () => run(launchLocal('localCommandPrompt', 'localCommandAdmin', 'cmd'));
+  $('localPowerShell').onclick = () => run(launchLocal('localPowerShell', 'PowerShell', ['local:pwsh', 'local:powershell'], 'localAdmin'));
+  $('localCommandPrompt').onclick = () => run(launchLocal('localCommandPrompt', 'Command Prompt', ['local:cmd'], 'localCommandAdmin'));
+  $('localZsh').onclick = () => run(launchLocal('localZsh', 'Zsh', ['local:zsh']));
 })();

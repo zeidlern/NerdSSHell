@@ -12,6 +12,24 @@ Project-owned source starting with NerdSSHell 1.2.9 uses [AGPLv3 only](https://g
 
 Check [Releases](https://github.com/zeidlern/NerdSSHell/releases) for available assets, signing status and known limitations. A source archive is not a Windows installer. Use source builds when no Windows asset is available.
 
+## macOS (Apple Silicon)
+
+Open the arm64 disk image and drag NerdSSHell to Applications. To upgrade, save notes, finish local or Standard SSH work, quit the app, then replace it with the app from the new disk image. Check the download against the release's published SHA-256. The 1.3.0 Mac preview is ad hoc signed and has no Apple notarization. macOS Gatekeeper may block it.
+
+The Mac stores its profile under `~/Library/Application Support/nerdsshell`. To use the same servers on both computers, add the connections on the Mac, verify the host fingerprints and select the private keys at their Mac paths. Re-enter remembered Windows passwords. Connect to the same SSH account and tmux socket to discover existing Persistent sessions.
+
+Use an arm64 build of Node **22.23.5+ within 22.x** or **24.22.3+ within 24.x**, npm and Xcode to build from the repository. Run these commands from the checkout:
+
+```sh
+npm ci --omit=optional
+npm run check
+npm test
+npm run dist:mac
+npm run verify:package:mac
+```
+
+The local build produces `dist/mac-arm64/NerdSSHell.app` and `dist/NerdSSHell-<version>-arm64.dmg` with an ad hoc signature. Open the local `.app` from the build directory or use the disk image. `npm start` runs the source build with the verified Electron SDK. See [macOS acceptance](../TESTING.md#macos-build-and-packaged-acceptance) for disposable testing and [distribution](../PUBLIC-RELEASE.md#macos-preview-and-signing) for signing.
+
 ## Requirements
 
 Use Windows 11 x64, a normal Windows user account, and adequate free disk space. Source builds need substantially more disk space than the installed application. The project's CI uses **Node 22.23.5 x64**; for source builds, use **22.23.5 or later within Node 22.x**, or **24.22.3 or later within Node 24.x**, on x64. Reopen PowerShell after installing Git/Node so PATH updates take effect.

@@ -1,4 +1,4 @@
-/* global profiles, panes, views, selectedProfile, withViewCapacity, openPane, renderConnections, render, entry, closeView */
+/* global profiles, panes, views, selectedProfile, withViewCapacity, openPane, renderConnections, render, entry, closeView, isQuickConnectShortcut */
 'use strict';
 (() => {
   const api = window.nerdsshell, $ = id => document.getElementById(id);
@@ -136,7 +136,7 @@
   $('quickSettingsDialog').addEventListener('close', () => { settingsGeneration++; });
   $('quickClearHistory').addEventListener('click', () => { void clearHistory(); });
   document.addEventListener('keydown', event => {
-    if (event.ctrlKey && event.altKey && !event.shiftKey && event.key.toLowerCase() === 'q' && !document.querySelector('dialog[open]')) {
+    if (isQuickConnectShortcut(event) && !document.querySelector('dialog[open]')) {
       event.preventDefault(); event.stopImmediatePropagation(); focusAddress();
     }
   }, true);

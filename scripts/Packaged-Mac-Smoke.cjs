@@ -38,16 +38,21 @@ async function withDebugger(page, operation) {
     let sequence = 0;
     const pending = new Map();
     ws.addEventListener('message', event => {
-      const message = JSON.parse(event.data);
-      pending.get(message.id)?.(message);
+      let message;
+      try { message = JSON.parse(event.data); } catch { return; }
+      const id = message?.id;
+      if (!Number.isSafeInteger(id) || id <= 0 || id > sequence) return;
+      const request = pending.get(id);
+      if (!request) return;
+      pending.delete(id);
+      clearTimeout(request.timeout);
+      if (message.error) request.reject(new Error(message.error.message));
+      else request.resolve(message.result);
     });
     const send = (method, params) => new Promise((resolve, reject) => {
       const id = ++sequence;
       const timeout = setTimeout(() => { pending.delete(id); reject(new Error('Debugger timed out: ' + method)); }, 25000);
-      pending.set(id, message => {
-        clearTimeout(timeout); pending.delete(id);
-        if (message.error) reject(new Error(message.error.message)); else resolve(message.result);
-      });
+      pending.set(id, { timeout, resolve, reject });
       ws.send(JSON.stringify({ method, params, id }));
     });
     const evaluate = async expression => {

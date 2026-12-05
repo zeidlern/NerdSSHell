@@ -341,3 +341,15 @@ test('server and local pane footers retain their originating-pane Review command
     h.ui.onView(view); assert.ok(bottom.children.some(node => node.textContent === 'Review command')); assert.ok(view.lockButton);
   }
 });
+
+test('local workbench badges identify Command Prompt and Zsh as nonpersistent', () => {
+  for (const [id, family, mac, name] of [['cmd', 'cmd', false, 'Command Prompt'], ['zsh', 'posix', true, 'Zsh']]) {
+    const h = harness(), bottom = h.$('fixtureBottom'), profileId = `local:${id}`;
+    h.context.isMac = mac;
+    const view = { pane: { key: `${profileId}/shell`, profileId, local: true, standard: true, shellFamily: family }, wrapper: { querySelector: () => bottom } };
+    h.ui.onView(view);
+    assert.equal(bottom.children[0].textContent, mac ? 'LOCAL · This Mac' : 'LOCAL · This PC');
+    assert.ok(bottom.children[0].title.includes(name));
+    assert.ok(bottom.children[0].title.includes('not persistent'));
+  }
+});

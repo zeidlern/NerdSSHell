@@ -151,7 +151,7 @@
     if (v.lockButton) return;
     const bottom = v.wrapper.querySelector('.pane-bottom'), profile = profiles.get(v.pane.profileId);
     const badge = element('span', 'wb-target-badge', v.pane.local ? 'LOCAL · ' + localComputerName() : `REMOTE · ${profile?.username || ''}@${profile?.host || ''}`);
-    badge.title = v.pane.local ? `${localShellName(v.pane.shellFamily)} local console. Closing or rebooting ends the session.` : `Actual SSH endpoint. Nested ssh or sudo in the terminal does not change this connection identity. ${v.pane.standard ? 'Not persistent.' : 'Server-side persistent session.'}`;
+    badge.title = v.pane.local ? `${localShellName(v.pane.shellFamily)} local console is not persistent. Closing or rebooting ends the session.` : `Actual SSH endpoint. Nested ssh or sudo in the terminal does not change this connection identity. ${v.pane.standard ? 'Not persistent.' : 'Server-side persistent session.'}`;
     const lock = button('Lock input', async () => { if (!v.ready) return message('This console is not ready.'); v.locked = await api.inputLock(v.pane.key, !v.locked); updateLock(v); }, 'wb-lock', 'Prevent accidental typing or paste; not a server-permission restriction');
     bottom.prepend(badge); bottom.append(lock); v.lockButton = lock;
     if (profile?.terminalType !== 'generic' && v.pane.terminalType !== 'generic') bottom.append(button('Review command', () => open({ target: v.pane.profileId, key: v.pane.key }), 'small'));

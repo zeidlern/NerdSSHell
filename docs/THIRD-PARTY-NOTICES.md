@@ -319,6 +319,8 @@ SOFTWARE.
 
 ## ssh2 1.17.0
 
+NerdSSHell applies two compatibility changes to the SSH client for multi-factor sign-in and password changes. The corresponding source is in scripts/Prepare-Ssh2.cjs.
+
 Lockfile license identifier: not provided; consult verbatim notice below
 
 ### LICENSE

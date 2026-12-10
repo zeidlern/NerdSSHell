@@ -239,6 +239,24 @@ test('accepted remembered password factor survives a rejected OTP while retry cr
   assert.equal(runtime.remote.connected, false); assertNoPlaintext(h, [PASSWORD, OTP]);
 });
 
+test('a rejected keyboard-interactive-only login does not evict an unused saved direct password', async t => {
+  let interactiveOnly = false;
+  const h = await fixture(t, { connect: async remote => {
+    if (!interactiveOnly) return remote.authenticate();
+    remote.passwordRejected = false; remote.passwordFactorAccepted = false;
+    const challenge = await remote.options.ask({ title: 'Interactive password', message: 'Synthetic challenge.', secret: true });
+    assert.equal(challenge, 'synthetic-invalid-interactive-response');
+    throw Object.assign(new Error('Synthetic challenge rejected.'), { level: 'client-authentication' });
+  } });
+  await remembered(h); await h.invoke('disconnect', config.id); interactiveOnly = true;
+  const job = h.connect(), challenge = await h.prompt();
+  assert.equal(challenge.rememberPasswordAvailable, false);
+  await h.reply(challenge, 'synthetic-invalid-interactive-response', false);
+  await assert.rejects(job, { level: 'client-authentication' });
+  assert.equal(h.passwords.get(h.store.data.profiles[0]), PASSWORD);
+  assert.equal(h.connections.get(config.id).secrets.password, undefined); assertNoPlaintext(h);
+});
+
 test('Forget clears saved and cached passwords without disconnecting active remote work', async t => {
   const h = await fixture(t); await remembered(h); const runtime = h.connections.get(config.id), remote = runtime.remote, disconnected = remote.disconnects;
   const result = await h.invoke('forgetPassword', config.id);

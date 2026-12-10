@@ -19,7 +19,7 @@ Select **Add a connection** on the welcome screen or the **+** beside the connec
 | Port | Usually 22; use the administrator's actual value |
 | Username | The server account, not necessarily your Windows username |
 | Standard SSH terminal baud rate (Advanced) | Speed reported by new Standard pseudo-terminals; server default preserves existing behavior |
-| Sign in with | Windows SSH agent, private-key file or password |
+| Sign in with | SSH agent, private-key file or password. Choose **Password** for username and password sign-in. |
 | Remember password on this PC | Optional for password sign-in; saves the next successfully authenticated password encrypted for your Windows account |
 | On connection | Open all running sessions, restore previous views, or show sessions without opening them |
 | Connect when NerdSSHell starts | Whether the app attempts to connect automatically |
@@ -48,9 +48,15 @@ Use **Forget password** in the connection controls to remove the saved password 
 
 Saved passwords are intended for the same Windows account on this PC. Other software running as your Windows user may be able to decrypt them; account protection does not defend against same-user malware or a compromised operating system. If Windows encryption is unavailable, NerdSSHell does not fall back to plaintext password storage. See [security and privacy](Security-and-Privacy.md).
 
-Keyboard-interactive challenges can also prompt during sign-in. A server can accept your password and then ask for a one-time token/code in a separate dialog; no extra login mode is required. If the server uses keyboard-interactive for both factors, it may ask for the password again. Challenge answers and private-key passphrases cannot be remembered. Actual server authentication policy still applies; choosing a method in the UI cannot make the server accept it.
+NerdSSHell verifies the server before prompting for its password or sign-in challenge. Some servers ask for the password through a keyboard-interactive prompt. Choose **Password** for those servers too and respond to the prompts they show. A server can also ask for a one-time code after accepting a password. Only a password accepted through direct password authentication can be remembered.
+
+If the server requires both an SSH key and an account password, select the private-key file or SSH agent. NerdSSHell asks for the password after the server accepts the key. This second-factor password is used for that login only. If the SSH server requires a new password, enter it and confirm it to submit the change. Cancel closes the sign-in attempt.
+
+When the server offers only key authentication, choose a key or agent in the saved connection's settings. Quick Connect defaults apply separately.
 
 ## Host trust: stop on changes
+
+Both OpenSSH and NerdSSHell must agree when both have a fingerprint for an endpoint. After a server rotates its keys, verify the new fingerprint independently and resolve any conflicting trust entry before reconnecting.
 
 NerdSSHell reads the user's OpenSSH `known_hosts` and keeps its own approved fingerprint pins. It does not silently rewrite `known_hosts`. Changed pinned keys and revoked keys are blocked. A legitimate server rebuild can change its key, but so can connecting to the wrong host or an interception attempt.
 

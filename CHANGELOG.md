@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.2 — SSH sign-in, host verification and desktop fixes
+
+- Verify the server against both OpenSSH and saved NerdSSHell fingerprints, including after a first-use approval dialog.
+- Follow the server's password and keyboard-interactive offers. Explain when a password profile needs an SSH key. Support a password after a successful private-key or agent factor.
+- When the server requires an SSH password change, ask for the new password and confirmation. Cancelling or entering different values stops the change.
+- Open a verified Standard shell without a spurious disconnected message. Keep long Favorite buttons readable in narrow panes and use platform-neutral wording in the trust prompt.
+- Update Electron to 45.7.0 with Chromium 156.0.8078.129. Apple Silicon source checks passed with 1,210 tests passing and five platform-specific skips. The 300-cycle SSH fixture and all 59 browser UI checks passed.
+
+## 1.4.1 — Password sign-in compatibility
+
+- Password profiles follow the SSH server's offered methods after host verification. A server that uses keyboard-interactive for password sign-in shows its prompt directly.
+- Cancelling a password or interactive prompt stops that sign-in. A failed interactive challenge leaves an unused remembered password available for a future direct login.
+- Apple Silicon source checks passed with 1,198 tests passed, 5 Windows-only skips and zero failures. The 300-cycle appliance fixture passed. A verified local Mac preview opened Standard SSH shells through both direct password and keyboard-interactive sign-in against disposable servers. Native Windows acceptance is pending.
+
 ## 1.4.0 — Mac preview updates
 
 - Apple Silicon previews check for updates at launch and download the matching disk image in the background. Choose **NerdSSHell → Check for Updates…** to check again.

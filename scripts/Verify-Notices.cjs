@@ -13,6 +13,8 @@ const unpacked = path.resolve(process.argv[2] || path.join(root, 'dist', default
 const macBundle = path.extname(unpacked) === '.app';
 const resources = path.join(unpacked, macBundle ? 'Contents/Resources' : 'resources');
 const archive = path.join(resources, 'app.asar');
+assert.deepEqual(asar.extractFile(archive, path.join('node_modules', 'ssh2', 'lib', 'client.js')), fs.readFileSync(require.resolve('ssh2/lib/client.js')),
+  'Packaged SSH client differs from the prepared and tested source');
 const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
 // Git may check Markdown out as CRLF on Windows; preserve byte comparisons
 // for the packaged licenses while normalizing only the text inventory.

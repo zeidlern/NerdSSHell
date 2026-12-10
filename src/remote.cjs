@@ -26,15 +26,16 @@ class Remote extends EventEmitter {
   }
   async connect() {
     const p = this.profile; const client = this.client = this.clientFactory();
-    let privateKey, passphrase, password, hostVerified = false;
+    let privateKey, passphrase, hostVerified = false;
     const current = () => this.client === client && !this.closing;
     const authenticationAllowed = () => current() && hostVerified;
+    const stopSignIn = error => { this.cancelSignIn?.(error); this.disconnect(); };
     const blockUnverified = () => {
       if (authenticationAllowed()) return true;
       if (!current()) return false;
       const error = new Error('Server identity has not been verified. Connection blocked.');
       error.code = 'NERDSSHELL_HOST_VERIFICATION'; this.verificationError = this.lastError = error;
-      this.cancelSignIn?.(error); this.disconnect(); this.emit('disconnected', error);
+      stopSignIn(error); this.emit('disconnected', error);
       return false;
     };
     if (p.auth === 'key') {
@@ -45,13 +46,10 @@ class Remote extends EventEmitter {
         passphrase = this.secrets.passphrase ?? await this.ask({ title: `Unlock key for ${p.name}`, message: 'The passphrase is kept only in memory until you disconnect.', secret: true });
         if (passphrase === null || this.closing) throw new Error('Sign-in cancelled.'); this.secrets.passphrase = passphrase;
       } else if (parsed instanceof Error) throw parsed;
-    } else if (p.auth === 'password') {
-      password = this.secrets.password ?? await this.ask({ title: `Sign in to ${p.name}`, message: `${p.username}@${p.host}`, secret: true, credentialKind: 'ssh-password' });
-      if (password === null || this.closing) throw new Error('Sign-in cancelled.'); this.secrets.password = password;
     }
     if (this.closing) throw new Error('Sign-in cancelled.');
     const options = { host: p.host, port: p.port, username: p.username, readyTimeout: 180000,
-      keepaliveInterval: 15000, keepaliveCountMax: 3, privateKey, passphrase, password,
+      keepaliveInterval: 15000, keepaliveCountMax: 3, privateKey, passphrase,
       tryKeyboard: true, hostVerifier: (key, done) => {
         // ssh2's callback verifier must return undefined; a returned Promise
         // is treated as an immediate synchronous approval by the pinned API.
@@ -77,21 +75,89 @@ class Remote extends EventEmitter {
       options.agent = process.platform === 'win32' ? '\\\\.\\pipe\\openssh-ssh-agent' : process.env.SSH_AUTH_SOCK;
       if (!options.agent) throw new Error('No SSH agent is available. Choose a private key file or password in the connection settings.');
     }
-    // Observe the same default password-method order used by pinned ssh2. A
-    // rejected password followed by successful keyboard-interactive sign-in
-    // must not make that rejected password eligible for permanent storage.
-    let lastAuth, passwordPartial = false, authIndex = 0;
+    let lastAuth, methodError, passwordPartial = false, passwordPromptPending = false, changeSubmitted = false;
     this.passwordAuthenticated = false; this.passwordRejected = false; this.passwordFactorAccepted = false;
     const authOrder = ['none', p.auth === 'password' ? 'password' : p.auth === 'key' ? 'publickey' : 'agent', 'keyboard-interactive'];
-    options.authHandler = (_methodsLeft, partialSuccess) => {
-      if (!blockUnverified()) return false;
+    const cancelAuthentication = (message = 'Sign-in cancelled.') => {
+      const error = new Error(message);
+      error.level = 'client-authentication';
+      stopSignIn(error);
+    };
+    const passwordAuth = password => ({ type: 'password', username: p.username, password });
+    const signInActive = () => current() && !!this.cancelSignIn && blockUnverified();
+    const promptPassword = async next => {
+      try {
+        const secondFactor = p.auth !== 'password';
+        const account = `${p.username}@${p.host}`;
+        const password = await this.ask({ title: `Sign in to ${p.name}`, message: secondFactor ? `SSH key accepted. Enter the account password for ${account}.` : account,
+          secret: true, credentialKind: secondFactor ? undefined : 'ssh-password' });
+        if (!signInActive()) return;
+        if (password === null) { cancelAuthentication(); return; }
+        passwordPromptPending = false;
+        if (!secondFactor) this.secrets.password = password;
+        next(passwordAuth(password));
+      } catch {
+        if (current() && this.cancelSignIn) cancelAuthentication('Could not complete the password prompt.');
+      }
+    };
+    options.authHandler = (methodsLeft, partialSuccess, next) => {
+      if (!blockUnverified() || passwordPromptPending) return false;
+      if (partialSuccess === true && (lastAuth === 'publickey' || lastAuth === 'agent')) authOrder.unshift('password');
+      if (changeSubmitted && lastAuth === 'password' && !partialSuccess) {
+        // Refusal of the replacement does not invalidate the original password.
+        if (p.auth === 'password') delete this.secrets.password;
+        methodError = 'The server rejected the new password. Check its password policy and reconnect.';
+        return false;
+      }
       if (p.auth === 'password' && lastAuth === 'password') {
         if (partialSuccess === true) passwordPartial = this.passwordFactorAccepted = true;
-        else this.passwordRejected = true;
+        else {
+          this.passwordRejected = true;
+          delete this.secrets.password;
+        }
       }
-      lastAuth = authOrder[authIndex++] || false;
-      return lastAuth;
+      // The initial none request discovers the server's authentication methods.
+      // Some servers offer only keyboard-interactive for password-style login.
+      const index = authOrder.findIndex(method => method === 'none' || methodsLeft?.includes(method === 'agent' ? 'publickey' : method));
+      if (index === -1) {
+        if (p.auth === 'password' && lastAuth === 'none' && methodsLeft?.includes('publickey')) {
+          methodError = 'This server requires SSH key authentication for this account. Select Private key file or SSH agent in the connection settings.';
+        } else if (lastAuth === 'keyboard-interactive') methodError = 'The server declined keyboard-interactive authentication. Check your responses and reconnect.';
+        else if (lastAuth === 'password') methodError = 'The server declined password authentication. Check the account name and password, then reconnect.';
+        else if (lastAuth === 'publickey' || lastAuth === 'agent') methodError = 'SSH key sign-in did not complete. Check the account, authorized key, and any additional authentication required by the server.';
+        else methodError = 'The server offers no compatible authentication method for this account and sign-in setting.';
+        return false;
+      }
+      [lastAuth] = authOrder.splice(index, 1);
+      if (lastAuth !== 'password') return lastAuth;
+      if (p.auth === 'password' && typeof this.secrets.password === 'string') return passwordAuth(this.secrets.password);
+      passwordPromptPending = true;
+      void promptPassword(next);
     };
+    client.on('change password', async (_instructions, submit) => {
+      if (!signInActive()) return;
+      if (lastAuth !== 'password' || passwordPromptPending || changeSubmitted) {
+        cancelAuthentication('The server could not complete the password change. Reconnect or contact your administrator.');
+        return;
+      }
+      passwordPromptPending = true;
+      try {
+        const title = `Change password for ${p.username}@${p.host}`;
+        const replacement = await this.ask({ title, message: 'The server requires a password change. Enter a new account password.', secret: true,
+          credentialKind: p.auth === 'password' ? 'ssh-password' : undefined });
+        if (!signInActive()) return;
+        if (replacement === null) { cancelAuthentication(); return; }
+        if (!replacement) { cancelAuthentication('A new password is required. Reconnect to try again.'); return; }
+        const confirmation = await this.ask({ title, message: 'Confirm the new password to change it on the server.', secret: true });
+        if (!signInActive()) return;
+        if (confirmation === null) { cancelAuthentication(); return; }
+        if (confirmation !== replacement) { cancelAuthentication('The new passwords did not match. Reconnect to try again.'); return; }
+        if (p.auth === 'password') this.secrets.password = replacement;
+        passwordPromptPending = false;
+        changeSubmitted = true;
+        submit(replacement);
+      } catch { if (current() && this.cancelSignIn) cancelAuthentication('Could not complete the SSH password change.'); }
+    });
     client.on('keyboard-interactive', async (_name, instructions, _language, prompts, finish) => {
       if (!blockUnverified()) return;
       try {
@@ -99,13 +165,16 @@ class Remote extends EventEmitter {
         for (const prompt of prompts) {
           const a = await this.ask({ title: `Sign in to ${p.name}`, message: `${instructions}\n${prompt.prompt}`.slice(0, 2000), secret: !prompt.echo });
           if (!current() || !blockUnverified()) return;
-          if (a === null) { finish([]); return; }
+          if (a === null) { cancelAuthentication(); return; }
           answers.push(a);
         }
         if (authenticationAllowed()) finish(answers);
-      } catch { if (authenticationAllowed()) finish([]); }
+      } catch { if (current() && this.cancelSignIn) cancelAuthentication('Could not complete the sign-in challenge.'); }
     });
-    client.on('error', e => { this.lastError = this.verificationError || e; });
+    client.on('error', e => {
+      if (methodError && e.level === 'client-authentication') e = Object.assign(new Error(methodError), { level: e.level });
+      this.lastError = this.verificationError || e;
+    });
     client.on('close', () => {
       if (this.client !== client) return;
       this.connected = false;
@@ -126,6 +195,7 @@ class Remote extends EventEmitter {
       const cancelled = error => complete(error || new Error('Sign-in cancelled.'));
       const ready = () => {
         if (!blockUnverified()) { complete(this.verificationError || new Error('Sign-in cancelled.')); return; }
+        if (passwordPromptPending) { cancelAuthentication('SSH sign-in completed before the password was submitted. Connection blocked.'); return; }
         this.passwordAuthenticated = p.auth === 'password' && (lastAuth === 'password' || passwordPartial);
         if (this.passwordAuthenticated) this.passwordFactorAccepted = true;
         complete();
@@ -144,28 +214,28 @@ class Remote extends EventEmitter {
     if (this.closing) return false;
     const client = this.client;
     const p = this.profile; const target = `${p.host.toLowerCase()}:${p.port}`;
-    let known = this.knownHosts;
-    if (known === undefined) {
-      try { known = fs.readFileSync(path.join(os.homedir(), '.ssh', 'known_hosts'), 'utf8'); }
-      catch (e) { if (e.code !== 'ENOENT') throw e; known = ''; }
-    }
-    const status = knownHostStatus(known, p.host, p.port, key); const fp = fingerprint(key);
-    if (status === 'revoked') throw new Error(`The server key for ${p.host} is marked revoked in known_hosts. Connection blocked.`);
-    const matchesPin = () => {
+    const fp = fingerprint(key);
+    const trusted = () => {
+      let known = this.knownHosts;
+      if (known === undefined) {
+        try { known = fs.readFileSync(path.join(os.homedir(), '.ssh', 'known_hosts'), 'utf8'); }
+        catch (e) { if (e.code !== 'ENOENT') throw e; known = ''; }
+      }
+      const status = knownHostStatus(known, p.host, p.port, key);
+      if (status === 'revoked') throw new Error(`The server key for ${p.host} is marked revoked in known_hosts. Connection blocked.`);
+      if (status === 'changed') throw new Error(`The identity of ${p.host} differs from your OpenSSH known_hosts file. Connection blocked. Received ${fp}.`);
       const pin = this.pins[target];
       if (pin && pin !== fp) throw new Error(`The identity of ${p.host} has changed. Connection blocked. Expected ${pin}; received ${fp}. Verify this independently before resetting trust.`);
-      return pin === fp;
+      return pin === fp || status === 'trusted';
     };
-    if (matchesPin()) return true;
-    if (status === 'changed') throw new Error(`The identity of ${p.host} differs from your OpenSSH known_hosts file. Connection blocked. Received ${fp}.`);
-    if (status === 'trusted') return true;
+    if (trusted()) return true;
     const accepted = await this.trust({ host: p.host, port: p.port, fingerprint: fp });
     if (!accepted || this.closing || this.client !== client) return false;
-    // Another profile may have established this endpoint's identity during the prompt.
-    if (matchesPin()) return true;
+    // Both trust sources can change while the first-use prompt is open.
+    if (trusted()) return true;
     if (this.savePin) await this.savePin(target, fp);
     if (this.closing || this.client !== client) return false;
-    if (!matchesPin()) this.pins[target] = fp;
+    if (!trusted()) this.pins[target] = fp;
     return true;
   }
   exec(command, { timeout = 20000, input, maxBytes = 8 * 1024 * 1024 } = {}) {

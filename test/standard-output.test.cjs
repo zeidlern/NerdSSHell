@@ -40,7 +40,7 @@ for (const mixed of [false, true]) test(`real loopback Standard shell drains ${m
   let peer, executions = 0, shells = 0;
   const server = new Server({ hostKeys: [key] }, client => {
     peer = client; client.on('error', () => {});
-    client.on('authentication', ctx => ctx.method === 'password' && ctx.password === 'synthetic-only' ? ctx.accept() : ctx.reject());
+    client.on('authentication', ctx => ctx.method === 'password' && ctx.password === 'synthetic-only' ? ctx.accept() : ctx.reject(['password']));
     client.on('ready', () => client.on('session', accept => {
       const session = accept(); session.on('pty', acceptPty => acceptPty());
       session.on('exec', (_accept, reject) => { executions++; reject(); });

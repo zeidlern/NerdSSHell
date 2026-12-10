@@ -58,7 +58,7 @@ async function createFixture(label) {
     peer.on('error', () => {}); peer.on('close', () => { fixture.peers.delete(peer); metrics.liveSockets--; });
     peer.on('authentication', request => {
       fixture.authRequests++; metrics.authenticationRequests++;
-      if (fixture.holdAuthentication) return;
+      if (fixture.holdAuthentication && request.method === 'password') return;
       if (request.method === 'password' && request.username === 'fixture' && request.password === password) { metrics.acceptedPasswords++; request.accept(); }
       else request.reject(['password']);
     });
@@ -156,11 +156,14 @@ async function settings(fixture, enabled = true) {
 }
 async function begin(address) {
   const before = await control.evaluate(`[...profiles.keys()]`); await type('#quickAddress', address); await key('Enter', 'Enter', 13);
-  await control.wait(`$('promptDialog').open`, 'Temporary login prompt did not open.');
-  check('Temporary password prompt offers no Remember password field', await control.evaluate(`promptKind!=='host-trust'&&$('promptValue').type==='password'&&$('promptRememberField').hidden&&!$('promptRemember').checked`));
+  await control.wait(`$('promptDialog').open`, 'Temporary sign-in dialog did not open.');
   const id = await control.evaluate('promptProfileId'); assert.ok(/^quick-[a-f0-9-]{36}$/.test(id) && !before.includes(id)); temporaryIDs.add(id); return id;
 }
-async function answerPassword() { await type('#promptValue', password); await click('#promptAccept'); }
+async function answerPassword(temporary = true) {
+  await control.wait(`$('promptDialog').open&&promptKind!=='host-trust'`, 'Temporary password prompt did not open.');
+  if (temporary) check('Temporary password prompt offers no Remember password field', await control.evaluate(`$('promptValue').type==='password'&&$('promptRememberField').hidden&&!$('promptRemember').checked`));
+  await type('#promptValue', password); await click('#promptAccept');
+}
 async function host(fixture, approve = true, expectedAuth) {
   await control.wait(`$('promptDialog').open&&promptKind==='host-trust'`, 'Host verification did not open.');
   check('Host trust shows the generated fingerprint and safe Cancel focus', await control.evaluate(`$('promptMessage').textContent.includes(${literal(fixture.fingerprint)})&&document.activeElement===$('cancelPrompt')&&$('promptRememberField').hidden`));
@@ -229,22 +232,22 @@ async function main() {
   report.clipboardScope='Synthetic renderer ClipboardEvent/DataTransfer only; the fixture never reads or writes the Windows clipboard. Browser default paste insertion is not synthesized.';
   await type('#quickAddress','127.0.0.1; echo forbidden'); await key('Enter','Enter',13); await settled();
   check('Command-shaped addresses fail inline without an SSH connection or profile',metrics.connections===0&&await control.evaluate(`profiles.size===0&&$('quickStatus').classList.contains('error')`));
-  report.phase='Unknown host pointer refusal'; const refused=await begin('127.0.0.1'); await answerPassword(); await host(a,false,0); await settled();
+  report.phase='Unknown host pointer refusal'; const refused=await begin('127.0.0.1'); await host(a,false,0); await settled();
   await control.wait(`!profiles.has(${literal(refused)})`, 'Refused temporary entry remained.'); await until(()=>metrics.liveSockets===0,'Refused host socket remained.');
   check('Host refusal creates no history, pin, credential or shell',new StateStore(temporary).data.quickConnect.recent.length===0&&Object.keys(new StateStore(temporary).data.pins).length===0&&vaultEmpty()&&metrics.shells===0);
-  report.phase='Bare IP connects directly'; const idA=await begin('127.0.0.1'); await answerPassword(); await host(a,true,0); const keyA=await ready(idA);
+  report.phase='Bare IP connects directly'; const idA=await begin('127.0.0.1'); await host(a,true,0); await answerPassword(); const keyA=await ready(idA);
   check('Bare IP creates a temporary generic Standard tab with endpoint identity',await control.evaluate(`profiles.get(${literal(idA)}).temporary&&profiles.get(${literal(idA)}).terminalType==='generic'&&views.get(${literal(keyA)}).pane.standard&&views.get(${literal(keyA)}).actionBar.bar.hidden&&label(views.get(${literal(keyA)}).pane).includes('fixture@127.0.0.1')`));
   check('Generic terminal hides Review command while retaining Lock input',await control.evaluate(`(()=>{const wrapper=views.get(${literal(keyA)}).wrapper,lock=wrapper.querySelector('.wb-lock');return ![...wrapper.querySelectorAll('button')].some(button=>button.textContent==='Review command'&&!button.hidden&&button.getClientRects().length>0)&&!!lock&&!lock.hidden&&lock.getClientRects().length>0;})()`));
   const beforeUnsupportedWorkbench=metrics.connections;
   check('Explicit generic workbench target cannot fall back to a local console',await control.evaluate(`(async()=>{const locals=[...views.values()].filter(v=>v.pane.local).length;await window.NerdSSHellWorkbench.open({target:${literal(idA)},code:'synthetic-never-execute'});return !$('workbenchDialog').open&&$('wbCode').value!=='synthetic-never-execute'&&[...views.values()].filter(v=>v.pane.local).length===locals;})()`)&&metrics.connections===beforeUnsupportedWorkbench&&metrics.execRequests===0);
   noAutomation('Opening a generic terminal sends zero exec, SFTP or startup input'); await delay(600); await privacy('Temporary IP connection');
-  report.phase='Port override and exact input ownership'; const idB=await begin('127.0.0.1:'+b.port); await answerPassword(); await host(b,true,0); const keyB=await ready(idB);
+  report.phase='Port override and exact input ownership'; const idB=await begin('127.0.0.1:'+b.port); await host(b,true,0); await answerPassword(); const keyB=await ready(idB);
   check('Address port override uses a second independent appliance transport',a.peers.size===1&&b.peers.size===1&&await control.evaluate(`profiles.get(${literal(idB)}).port===${b.port}&&profiles.get(${literal(idA)}).port===${a.port}`));
   await click('[data-layout-choice="2-side-by-side"]'); await manualInput(a,keyA,'ONLY_APPLIANCE_A'); await manualInput(b,keyB,'ONLY_APPLIANCE_B');
   check('Pointer/keyboard terminal input stays on its exact appliance',a.received.includes('ONLY_APPLIANCE_A')&&!a.received.includes('ONLY_APPLIANCE_B')&&b.received.includes('ONLY_APPLIANCE_B')&&!b.received.includes('ONLY_APPLIANCE_A'));
   noAutomation('Interactive network-device shells still issue no automation');
   report.phase='Cancel pending authentication'; b.holdAuthentication=true; const authBefore=b.authRequests, cancelled=await begin('127.0.0.1:'+b.port); await answerPassword();
-  await until(()=>b.authRequests>authBefore,'Held authentication did not reach fixture.'); await control.wait(`!$('promptDialog').open&&!$('quickCancel').hidden`, 'Quick Cancel control did not become available.'); await click('#quickCancel'); await settled();
+  await until(()=>b.authRequests>authBefore+1,'Held password authentication did not reach fixture.'); await control.wait(`!$('promptDialog').open&&!$('quickCancel').hidden`, 'Quick Cancel control did not become available.'); await click('#quickCancel'); await settled();
   await control.wait(`!profiles.has(${literal(cancelled)})`, 'Cancelled temporary entry remained.'); b.holdAuthentication=false;
   check('Cancel connection retires only its pending transport and leaves both live shells',await control.evaluate(`views.get(${literal(keyA)}).ready&&views.get(${literal(keyB)}).ready`)&&a.peers.size===1);
   report.phase='Network loss and retained transcript'; const beforeLoss=metrics.connections; for(const peer of b.peers)peer._sock.destroy();
@@ -259,7 +262,7 @@ async function main() {
   catch(error){try{report.reloadFailure=await control.evaluate(`(async()=>{const v=views.get(${literal(keyA)}),p=profiles.get(${literal(idA)}),d=await api.workbenchDiagnostics();return {documentState:document.readyState,notice:$('notice').textContent.slice(0,320),oldDocument:window.__quickSmokeBeforeReload===true,profile:!!p,quickState:p?.quickState?.state,pane:panes.has(${literal(keyA)}),view:!!v,ready:v?.ready,generation:v?.generation,state:v?.state?.textContent?.slice(0,80),opening:opening.has(${literal(keyA)}),active:active===${literal(keyA)},hidden:v?.wrapper.hidden,resources:{connections:d.connections.length,prompts:d.pendingPrompts,views:d.connections.reduce((n,c)=>n+c.openViews,0),standard:d.connections.reduce((n,c)=>n+c.standardChannels,0)}};})()`);persistReport();}catch{}throw error;}
   report.reloadIdentity={samePeer:a.peers.has(peerBeforeReload),sameChannel:a.channels.has(channelBeforeReload),livePeers:a.peers.size,liveChannels:a.channels.size,connectionCountUnchanged:metrics.connections===connectionsBeforeReload,shellCountUnchanged:metrics.shells===shellsBeforeReload,authenticationCountUnchanged:metrics.authenticationRequests===authBeforeReload};
   check('Renderer reload retains the live generic temporary identity without creating a connection or replaying input',report.reloadIdentity.samePeer&&report.reloadIdentity.sameChannel&&a.peers.size===1&&a.channels.size===1&&metrics.connections===connectionsBeforeReload&&metrics.shells===shellsBeforeReload&&metrics.authenticationRequests===authBeforeReload&&metrics.manualInputBytes===inputsBeforeReload&&await control.evaluate(`profiles.get(${literal(idA)}).temporary&&views.get(${literal(keyA)}).actionBar.bar.hidden&&!$('promptDialog').open`));
-  report.phase='Bare DNS name'; const dnsAuth=a.authRequests, dns=await begin('localhost'); await answerPassword(); await host(a,true,dnsAuth); const dnsKey=await ready(dns);
+  report.phase='Bare DNS name'; const dnsAuth=a.authRequests, dns=await begin('localhost'); await host(a,true,dnsAuth); await answerPassword(); const dnsKey=await ready(dns);
   check('Bare DNS name resolves with reusable login defaults',await control.evaluate(`profiles.get(${literal(dns)}).host==='localhost'&&profiles.get(${literal(dns)}).port===${a.port}`));
   await closeTab(dnsKey); await control.wait(`!profiles.has(${literal(dns)})`, 'Closed DNS connection retained a temporary profile.');
   report.phase='Save promotion preserves the active terminal'; await control.evaluate(`window.__quickPromotionView=views.get(${literal(keyA)});true`); const beforePromotion=metrics.connections;
@@ -272,7 +275,7 @@ async function main() {
   await privacy('Promoted connection',1); noAutomation('Promotion and saved generic affordances create no appliance commands');
   report.phase='Saved generic reconnect'; await pointer(`[...([...$('connections').querySelectorAll('section.connection')].find(node=>node.querySelector('.connection-head').textContent.includes('Saved appliance fixture'))).querySelectorAll('.connection-actions button')].find(button=>button.textContent==='Disconnect')`);
   await control.wait(`$('promptDialog').open&&promptKind==='confirmation'`, 'Saved generic disconnect did not confirm consequences.'); await click('#promptAccept'); await until(()=>a.peers.size===0,'Saved generic transport did not close.');
-  await closeTab(keyA,false); await pointer(`([...$('connections').querySelectorAll('button')].find(button=>button.textContent==='Connect'))`); await control.wait(`$('promptDialog').open&&$('promptValue').type==='password'`, 'Saved generic reconnect did not ask for its password.'); await answerPassword();
+  await closeTab(keyA,false); await pointer(`([...$('connections').querySelectorAll('button')].find(button=>button.textContent==='Connect'))`); await answerPassword(false);
   await control.wait(`[...views.values()].some(v=>v.ready&&v.pane.profileId===${literal(idA)})`, 'Saved generic reconnect did not open a plain shell.');
   const savedKey=await control.evaluate(`[...views.values()].find(v=>v.ready&&v.pane.profileId===${literal(idA)}).pane.key`);
   check('Saved generic reconnect creates a fresh Standard shell without probes or persistence',savedKey!==keyA&&await control.evaluate(`views.get(${literal(savedKey)}).pane.standard&&views.get(${literal(savedKey)}).actionBar.bar.hidden`)); noAutomation('Saved generic reconnect remains free of automatic commands');

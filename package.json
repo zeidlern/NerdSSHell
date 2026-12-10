@@ -1,6 +1,6 @@
 {
   "name": "nerdsshell",
-  "version": "1.4.0",
+  "version": "1.4.2",
   "private": true,
   "publishMacArm64": "preview",
   "description": "NerdSSHell — Built for Windows nerds with Linux problems",
@@ -27,7 +27,8 @@
     "dist:signed": "node scripts/Build-Signed.cjs",
     "dist:mac": "node scripts/Build-Mac.cjs",
     "dist:mac:signed": "node scripts/Build-Mac.cjs --signed",
-    "verify:package:mac": "node scripts/Verify-Mac.cjs"
+    "verify:package:mac": "node scripts/Verify-Mac.cjs",
+    "postinstall": "node scripts/Prepare-Ssh2.cjs"
   },
   "dependencies": {
     "@xterm/xterm": "6.0.0",
@@ -39,7 +40,7 @@
   "devDependencies": {
     "@electron/asar": "4.3.4",
     "@electron/fuses": "2.1.3",
-    "electron": "45.6.0",
+    "electron": "45.7.0",
     "electron-builder": "26.18.1",
     "resedit": "3.1.1",
     "rimraf": "file:scripts/build-rimraf",
@@ -129,11 +130,11 @@
     },
     "artifactName": "NerdSSHell-${version}-${arch}-Setup.${ext}",
     "copyright": "Copyright © 2026 Nicholas Zeidler",
-    "electronVersion": "45.6.0",
+    "electronVersion": "45.7.0",
     "electronDownload": {
       "checksums": {
-        "electron-v45.6.0-win32-x64.zip": "db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9",
-        "electron-v45.6.0-darwin-arm64.zip": "991f1fd0f39a7583f5699db441b706972b9dc8a7bfebf729f0ce1de8e4f49a41"
+        "electron-v45.7.0-win32-x64.zip": "911cf1d9f6f0af55971f53a3e316b5c22706eaba6c54095f976446932c3cfd82",
+        "electron-v45.7.0-darwin-arm64.zip": "6ccded869a1211225ae94258a0988429fe02aedbdafd979e09fb91c9445a01b3"
       }
     }
   },
@@ -147,13 +148,13 @@
   },
   "license": "AGPL-3.0-only",
   "electronRuntime": {
-    "version": "45.6.0",
+    "version": "45.7.0",
     "node": "24.23.0",
-    "chrome": "156.0.8078.114",
-    "executableSha256": "e44a7759dfcba569c1545b6ff252b3a3529ad16be8028169df6b0eb83fe9cd61",
+    "chrome": "156.0.8078.129",
+    "executableSha256": "ec4ab5bd768c11b5aa5768faabe122ccd007ebb17718c8280cff4b5c608bbe7e",
     "darwinArm64": {
-      "executableSha256": "74368afea3cfb611acf18518ac8513bdfebc475884cac974bb5444bc4e83bf92",
-      "frameworkSha256": "96be82a45e41d9b7e4f7cbde91ba99e37e49f59e0542fb895bd4dd3764487516"
+      "executableSha256": "f1d31a92f0c267d3b0c53014f0d8ce02748531937f27a20cc57a8d2be594a6dd",
+      "frameworkSha256": "62957cd2e71735e1578cd02ee126215220f0dbc026d345a4174e56cd489b1bc5"
     }
   }
 }

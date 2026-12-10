@@ -1,5 +1,11 @@
 # Dependency maintenance
 
+## 1.4.2 runtime and SSH compatibility
+
+Electron 45.7.0 includes Chromium 156.0.8078.129 and Node 24.23.0. The Windows x64 and macOS arm64 SDK archives are pinned to the upstream checksums. [Electron 45.7.0](https://github.com/electron/electron/releases/tag/v45.7.0)
+
+The locked ssh2 1.17.0 client needs two corrections for account sign-in. A successful key factor advances to the methods offered by the server. A password change uses the original password from the active authentication attempt. Installation runs `scripts/Prepare-Ssh2.cjs`, which verifies the upstream and resulting file hashes. When installing with lifecycle scripts disabled, run that script explicitly before testing or packaging. Review these changes again when updating ssh2.
+
 ## 1.3.0 installer build dependencies
 
 The npm audit found four glob 7.2.3 copies in legacy ASAR and installer cleanup dependencies. The locked build now uses ASAR 4.3.4 and glob 14.0.7. The Windows installer's `temp` dependency removes scratch paths through the local `build-rimraf` adapter, which uses literal paths. Electron and electron-builder retain their existing pins. Clean supported and complete installs passed build compatibility tests, and both npm audits reported zero vulnerabilities. [Glob advisory](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)

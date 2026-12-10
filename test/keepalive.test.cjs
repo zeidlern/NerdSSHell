@@ -72,7 +72,7 @@ test('real loopback SSH stays idle through answered keepalives and detects a non
   let probes = 0, replies = 0, sessions = 0, peer;
   const server = new Server({ hostKeys: [privateKey], debug: line => { if (line.includes('Inbound: GLOBAL_REQUEST (keepalive@openssh.com)')) probes++; } }, client => {
     peer = client; client.on('error', () => {});
-    client.on('authentication', context => context.method === 'password' && context.username === 'test' && context.password === 'synthetic' ? context.accept() : context.reject());
+    client.on('authentication', context => context.method === 'password' && context.username === 'test' && context.password === 'synthetic' ? context.accept() : context.reject(['password']));
     client.on('session', (_accept, reject) => { sessions++; reject(); });
   });
   t.after(async () => { peer?._sock.destroy(); await new Promise(resolve => server.close(resolve)); });

@@ -68,6 +68,27 @@ test('revoked host keys always blocked', () => assert.equal(knownHostStatus(know
 test('negative known_hosts patterns take precedence', () => assert.equal(knownHostStatus(`*.example,!server.example ssh-ed25519 ${hostkey.toString('base64')}`, 'server.example', 22, hostkey), 'unknown'));
 test('certificate authority entries do not silently trust raw server keys', () => assert.equal(knownHostStatus('@cert-authority ' + known, 'server.example', 22, hostkey), 'unknown'));
 test('saved trust pins cannot be bypassed by another known_hosts key', async () => { const r = new Remote({ ...base, host: 'server.example' }, { pins: { 'server.example:22': fingerprint(otherkey) }, knownHosts: known }); await assert.rejects(r.verifyHost(hostkey), /changed/); });
+test('a saved fingerprint must agree with current OpenSSH trust', async () => {
+  const remote = new Remote({ ...base, host: 'server.example' }, {
+    knownHosts: known, pins: { 'server.example:22': fingerprint(otherkey) },
+    trust: assert.fail, savePin: assert.fail
+  });
+  await assert.rejects(remote.verifyHost(otherkey), /differs from your OpenSSH known_hosts/);
+  remote.pins['server.example:22'] = fingerprint(hostkey);
+  assert.equal(await remote.verifyHost(hostkey), true);
+  remote.knownHosts += '@revoked ' + known;
+  await assert.rejects(remote.verifyHost(hostkey), /revoked/);
+});
+test('host approval rechecks known_hosts after the prompt', async () => {
+  const remote = new Remote({ ...base, host: 'server.example' }, {
+    knownHosts: '', savePin: assert.fail, trust: () => { remote.knownHosts = known; return true; }
+  });
+  await assert.rejects(remote.verifyHost(otherkey), /differs from your OpenSSH known_hosts/);
+  assert.deepEqual(remote.pins, {});
+});
+test('unknown OpenSSH markers do not grant raw key trust', () => {
+  assert.equal(knownHostStatus('@unknown ' + known, 'server.example', 22, hostkey), 'unknown');
+});
 test('unknown host requires affirmative confirmation before persisting trust', async () => { let saved = false; const r = new Remote(base, { pins: {}, knownHosts: '', trust: async () => false, savePin: () => { saved = true; } }); assert.equal(await r.verifyHost(hostkey), false); assert.equal(saved, false); });
 
 test('first-use approval honors the pin another profile saved while its prompt was open', async t => {

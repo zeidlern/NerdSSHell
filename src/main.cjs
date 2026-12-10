@@ -138,7 +138,7 @@ function forgetPassword(id) {
   return passwordPreference(p, false);
 }
 function rejectRememberedPassword(p, error, version, remote, continued = false) {
-  if (p.auth !== 'password' || !p.rememberPassword || error.level !== 'client-authentication' || error.code === 'NERDSSHELL_HOST_VERIFICATION' || remote.passwordFactorAccepted === true || credentialVersion(p.id) !== version) return;
+  if (p.auth !== 'password' || !p.rememberPassword || error.level !== 'client-authentication' || error.code === 'NERDSSHELL_HOST_VERIFICATION' || remote.passwordRejected !== true || remote.passwordFactorAccepted === true || credentialVersion(p.id) !== version) return;
   const r = connections.get(p.id); if (r?.secrets) delete r.secrets.password; if (remote.secrets) delete remote.secrets.password;
   try { if (passwords.delete(p.id)) emit('notice', { message: continued ? 'The remembered SSH password was rejected and removed. Your interactive sign-in stays connected.' : 'The remembered password was rejected and removed. Connect again to enter an updated password.' }); }
   catch { emit('notice', { message: 'The remembered password was rejected, but could not be removed. Use Forget password before signing in again.' }); }
@@ -401,7 +401,7 @@ async function connect(id, secrets, quickLaunchOptions) {
     const eligible = !temporary && p.auth === 'password' && options.credentialKind === 'ssh-password' && options.secret === true && credentialVersion(id) === passwordVersion;
     if (temporary) r.authPrompts = (r.authPrompts || 0) + 1;
     const task = ask({ ...options, profileId: id, valid: active, signal: temporary?.controller?.signal,
-      rememberPasswordAvailable: eligible && passwords?.isAvailable() === true, rememberPassword: p.rememberPassword,
+      rememberPasswordAvailable: eligible && passwords?.isAvailable() === true, rememberPassword: rememberChoice ?? p.rememberPassword,
       onRemember: choice => { if (eligible && credentialVersion(id) === passwordVersion) rememberChoice = choice; } });
     return temporary ? task.finally(() => { r.authPrompts--; }) : task;
   }, secrets: r.secrets, pins: store.data.pins,
@@ -412,7 +412,7 @@ async function connect(id, secrets, quickLaunchOptions) {
     trust: async v => {
       if (!active()) return false;
       const accepted = await ask({ kind: 'host-trust', title: 'Verify server identity', profileId: id, valid: active, signal: temporary?.controller?.signal,
-        message: `First connection to ${v.host}:${v.port}\n\nFingerprint: ${v.fingerprint}\n\nCompare this fingerprint with a trusted source before continuing. Trusting the key saves this server identity on this PC.` });
+        message: `First connection to ${v.host}:${v.port}\n\nFingerprint: ${v.fingerprint}\n\nCompare this fingerprint with a trusted source before continuing. Trusting the key saves this server identity on this device.` });
       return active() && accepted === 'trust';
     } });
   remote.allowDiscovery = p.sessionMode !== 'standard'; // Legacy Standard profiles stay probe-free until explicitly enabled.

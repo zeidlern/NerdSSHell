@@ -66,12 +66,12 @@ test('pending launch reservations cannot be stolen by another view and release o
 test('Standard connection reserves its first shell and displays it when its event arrives before the IPC result', async () => {
   const views = new Map(Array.from({ length: MAX_OPEN_VIEWS }, (_, i) => ['other/' + i, {}]));
   const panes = new Map(), pane = { key: 'server/first', profileId: 'server', dead: false };
-  let connections = 0, listener, eventTask; const notices = [];
+  let connections = 0, live = false, eventTask; const notices = [], listeners = new Set();
   const context = vm.createContext({ views, panes, maxOpenViews: MAX_OPEN_VIEWS, pendingViewSlots: 0,
-    profiles: new Map([['server', { sessionMode: 'standard' }]]), connected: () => false,
+    profiles: new Map([['server', { sessionMode: 'standard' }]]), connected: () => live,
     order: [], savedOrder: [], desiredActive: '', savedSlots: [], render() {}, message: text => notices.push(text),
     run: promise => { eventTask = promise; },
-    api: { onEvent: fn => { listener = fn; }, connect: async () => { connections++; listener({ type: 'connected', profileId: 'server', panes: [pane] }); return [pane]; } },
+    api: { onEvent: fn => { listeners.add(fn); return () => listeners.delete(fn); }, connect: async () => { connections++; live = true; for (const fn of listeners) fn({ type: 'connected', profileId: 'server', panes: [pane] }); return [pane]; } },
     openPane: async key => { context.requireViewCapacity(key); if (!views.has(key)) views.set(key, {}); },
   });
   const guardStart = source.indexOf('function requireViewCapacity(');
@@ -85,4 +85,22 @@ test('Standard connection reserves its first shell and displays it when its even
   assert.equal(connections, 1); assert.ok(views.has(pane.key)); assert.equal(views.size, MAX_OPEN_VIEWS);
   assert.equal(context.pendingViewSlots, 0); assert.equal(panes.get(pane.key), pane);
   assert.deepEqual(notices, [], 'The reserved ordinary shell is displayed; no stale overflow notice remains');
+});
+
+for (const state of ['connected', 'disconnected']) test('Standard IPC reply waits for the renderer status: ' + state, async () => {
+  const pane = { key: 'p/shell', profileId: 'p' }, opened = [];
+  let notify, live = false, unsubscribed = false;
+  const context = vm.createContext({ profiles: new Map([['p', { sessionMode: 'standard' }]]), panes: new Map(),
+    views: new Map(), maxOpenViews: 1, pendingViewSlots: 0, connected: () => live,
+    api: { onEvent: fn => { notify = fn; return () => { unsubscribed = true; }; }, connect: async () => [pane] },
+    openPane: async key => { assert.ok(live); opened.push(key); }
+  });
+  const guards = source.indexOf('function requireViewCapacity(');
+  vm.runInContext(source.slice(guards, source.indexOf('\nconst activeTransfers', guards)), context);
+  vm.runInContext(source.slice(source.indexOf('async function connectProfile('), source.indexOf('function remember(')), context);
+  const task = context.connectProfile('p'); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(context.pendingViewSlots, 1); assert.deepEqual(opened, []);
+  live = state === 'connected'; notify({ type: 'status', profileId: 'p', state });
+  await task; assert.equal(unsubscribed, true); assert.equal(context.pendingViewSlots, 0);
+  assert.deepEqual(opened, live ? [pane.key] : []);
 });

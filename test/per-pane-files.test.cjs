@@ -287,7 +287,7 @@ test('real loopback SSH: two pane browsers share authentication but cancel indep
   const slowStarted = deferred();
   const server = new Server({ hostKeys: [hostKey] }, client => {
     peer = client; logins++; client.on('error', () => {});
-    client.on('authentication', ctx => ctx.method === 'password' && ctx.password === 'synthetic-only' ? ctx.accept() : ctx.reject());
+    client.on('authentication', ctx => ctx.method === 'password' && ctx.password === 'synthetic-only' ? ctx.accept() : ctx.reject(['password']));
     client.on('ready', () => client.on('session', accept => {
       const session = accept();
       session.on('exec', (_accept, reject) => { executions++; reject(); });

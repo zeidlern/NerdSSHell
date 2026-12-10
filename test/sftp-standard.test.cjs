@@ -223,7 +223,7 @@ test('real loopback SSH standard mode works on a server that rejects every exec 
   let executions = 0, shells = 0, pty, peer; const received = [];
   const server = new Server({ hostKeys: [key] }, client => {
     peer = client; client.on('error', () => {});
-    client.on('authentication', ctx => ctx.method === 'password' && ctx.password === 'synthetic' ? ctx.accept() : ctx.reject());
+    client.on('authentication', ctx => ctx.method === 'password' && ctx.password === 'synthetic' ? ctx.accept() : ctx.reject(['password']));
     client.on('ready', () => client.on('session', accept => {
       const session = accept(); session.on('pty', (acceptPty, _reject, info) => { pty = info; acceptPty(); });
       session.on('exec', (_accept, reject) => { executions++; reject(); });

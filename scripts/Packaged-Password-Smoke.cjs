@@ -26,7 +26,7 @@ const output = path.resolve(options.get('--output') || path.join(root, '.local',
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'nerdsshell-password-'));
 const createdTemporary = fs.realpathSync.native(temporary), fixtureId = 'fixture-password';
 const firstPassword = 'synthetic-remember-fixture-only', replacementPassword = 'synthetic-replacement-fixture-only', invalidPassword = 'synthetic-rejected-fixture-only';
-let acceptedPassword = firstPassword, server, ws, control, currentOwner, expectedHostFingerprint, capturedHostDialog = false;
+let acceptedPassword = firstPassword, interactiveOnly = false, server, ws, control, currentOwner, expectedHostFingerprint, capturedHostDialog = false;
 const owners = [], peers = new Set();
 const metrics = { connections: 0, authenticationRequests: 0, acceptedPasswords: 0, rejectedPasswords: 0, shells: 0, closedShells: 0, echoedInputs: 0, inspections: 0, unexpectedExec: 0 };
 const report = { status: 'running', expectedVersion: metadata.version, checks: [], metrics, ownedAppPIDs: [] };
@@ -68,6 +68,13 @@ async function createFixture() {
     peers.add(client); metrics.connections++; client.on('error', () => {}); client.on('close', () => peers.delete(client));
     client.on('authentication', context => {
       metrics.authenticationRequests++;
+      if (interactiveOnly) {
+        if (context.method === 'none') return context.reject(['keyboard-interactive']);
+        if (context.method !== 'keyboard-interactive' || context.username !== 'fixture') return client.end();
+        return context.prompt([{ prompt: 'Disposable appliance password', echo: false }], answers => {
+          if (answers[0] === acceptedPassword) context.accept(); else context.reject(['keyboard-interactive']);
+        });
+      }
       if (context.method === 'password' && context.username === 'fixture' && context.password === acceptedPassword) { metrics.acceptedPasswords++; context.accept(); }
       else { if (context.method === 'password') metrics.rejectedPasswords++; context.reject(['password']); }
     });
@@ -214,9 +221,7 @@ async function main() {
   await control.evaluate(`editConnection(profiles.get(${literal(fixtureId)}));true`);
   check('Connection editor exposes an unchecked opt-in password preference without a plaintext password field', await control.evaluate(`!$('rememberPasswordField').hidden&&!$('connectionForm').elements.rememberPassword.checked&&!$('connectionForm').elements.password`));
   await control.evaluate(`$('cancelConnection').click();true`);
-  await beginConnect(); await waitPrompt('First login prompt did not open.');
-  check('First login prompt defaults to not remembering', await control.evaluate(`!$('promptRemember').checked`));
-  await answer(firstPassword, true); await waitHostTrust();
+  await beginConnect(); await waitHostTrust();
   await pointerClick('#preferences');
   check('Pointer click outside host approval neither approves the key nor activates background Preferences', await control.evaluate(`$('promptDialog').open&&!$('preferencesDialog').open`) && Object.keys(new StateStore(temporary).data.pins).length === 0 && metrics.shells === 0);
   await pointerClick('#cancelPrompt'); await expectConnect(false, 'Actual Windows pointer Cancel rejects the unknown key');
@@ -224,7 +229,7 @@ async function main() {
   const rejectedConnections = metrics.connections; await delay(500);
   check('Canceled host approval does not trigger automatic trust retries', metrics.connections === rejectedConnections);
   for (const method of ['Escape', 'Enter']) {
-    await beginConnect(); await waitPrompt('Repeated synthetic login did not open.'); await answer(firstPassword, true); await waitHostTrust();
+    await beginConnect(); await waitHostTrust();
     if (method === 'Enter') {
       await pressDialogKey('Tab', 'Tab', 9, 8);
       check('Shift+Tab makes the explicit Trust button keyboard reachable', await control.evaluate(`document.activeElement===$('promptAccept')`));
@@ -235,8 +240,10 @@ async function main() {
     await expectConnect(false, method + ' on Cancel rejects the unknown key');
     check(method + ' cancellation still creates no pin, credential or shell', Object.keys(new StateStore(temporary).data.pins).length === 0 && vaultRecords().length === 0 && metrics.shells === 0);
   }
-  await beginConnect(); await waitPrompt('Final opt-in login did not open.'); await answer(firstPassword, true); await waitHostTrust();
-  await pointerClick('#promptAccept'); await expectConnect(true, 'Explicit Windows pointer Trust and connect authenticates through the packaged SSH transport');
+  await beginConnect(); await waitHostTrust(); await pointerClick('#promptAccept');
+  await waitPrompt('Approved host did not prompt for the login password.');
+  check('First login prompt defaults to not remembering', await control.evaluate(`!$('promptRemember').checked`));
+  await answer(firstPassword, true); await expectConnect(true, 'Explicit Windows pointer Trust and connect permits password authentication through the packaged SSH transport');
   check('Explicit pointer acceptance pins exactly the generated server key', Object.values(new StateStore(temporary).data.pins).length === 1 && Object.values(new StateStore(temporary).data.pins)[0] === expectedHostFingerprint);
   check('Successful login writes one Windows-encrypted credential record', vaultRecords().length === 1 && vaultRecords()[0].profileId === fixtureId && typeof vaultRecords()[0].ciphertext === 'string');
   check('Submitting a login clears password and consent from the renderer form', await control.evaluate(`$('promptValue').value===''&&!$('promptRemember').checked&&!$('promptDialog').open`));
@@ -285,6 +292,16 @@ async function main() {
   await answer(replacementPassword, true); await expectConnect(true, 'A fresh prompt accepts and remembers the server replacement password');
   check('Fresh successful replacement saves exactly one bound record', vaultRecords().length === 1 && vaultRecords()[0].profileId === fixtureId);
   await privacyCheck('Replacement login');
+  await dropNetwork('Owned direct password login closes before testing interactive-only authentication');
+  report.phase = 'Keyboard-interactive-only password login'; persistReport(); interactiveOnly = true;
+  const storedPassword = vaultRecords()[0].ciphertext;
+  const promptCount = await control.evaluate('window.__passwordSmokePromptCount');
+  await beginConnect();
+  await control.wait(`$('promptDialog').open&&$('promptMessage').textContent.includes('Disposable appliance password')`, 'Interactive-only password prompt did not open.');
+  check('Interactive-only login displays one masked prompt without remembering', await control.evaluate(`window.__passwordSmokePromptCount===${promptCount + 1}&&$('promptValue').type==='password'&&$('promptRememberField').hidden`));
+  await control.evaluate(`$('promptValue').value=${literal(replacementPassword)}; $('promptAccept').click(); true`);
+  await expectConnect(true, 'Interactive-only verified server opens a packaged SSH shell');
+  check('Interactive login preserves the unused encrypted direct password', vaultRecords()[0].ciphertext === storedPassword);
   check('Fixture executes no unrequested server command', metrics.unexpectedExec === 0);
   await closeApp(); report.phase = 'Completed'; report.status = 'passed'; persistReport();
   console.log(`Packaged password acceptance passed (${report.checks.length} checks).`);

@@ -43,7 +43,7 @@ async function fixture() {
   const attrs = { mode: 0o100644, uid: 1, gid: 1, size: 17, atime: 100, mtime: 100 }, dirAttrs = { ...attrs, mode: 0o040755, size: 0 };
   server = new Server({ hostKeys: [hostKey] }, client => {
     peers.add(client); metrics.logins++; client.on('error', () => {}); client.on('close', () => peers.delete(client));
-    client.on('authentication', ctx => ctx.method === 'password' && ctx.username === 'fixture' && ctx.password === 'synthetic-loopback-only' ? ctx.accept() : ctx.reject());
+    client.on('authentication', ctx => ctx.method === 'password' && ctx.username === 'fixture' && ctx.password === 'synthetic-loopback-only' ? ctx.accept() : ctx.reject(['password']));
     client.on('ready', () => {
       const decipher = client._protocol._decipher, received = decipher._onPayload;
       decipher._onPayload = payload => { const baud = require('./Terminal-Baud-Smoke.cjs').receivedTerminalBaud(payload); if (baud) metrics.terminalBaud.push(baud); return received(payload); };

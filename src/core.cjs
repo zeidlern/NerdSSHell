@@ -105,7 +105,10 @@ function knownHostStatus(contents, host, port, key) {
   for (let line of contents.split(/\r?\n/)) {
     line = line.trim(); if (!line || line.startsWith('#')) continue;
     const fields = line.split(/\s+/); let marker = '';
-    if (fields[0].startsWith('@')) marker = fields.shift();
+    if (fields[0].startsWith('@')) {
+      marker = fields.shift();
+      if (marker !== '@revoked' && marker !== '@cert-authority') continue;
+    }
     if (fields.length < 3) continue;
     const patterns = fields[0].split(',');
     if (patterns.some(p => p.startsWith('!') && hostPatternMatches(p.slice(1), target))) continue;

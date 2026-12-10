@@ -381,3 +381,7 @@ Windows x64 with Node 22.23.5 passed `npm run check` and `npm test` with 1,160 p
 The owner authorized a new release, protected merge and publication. The maintenance branch starts from 1.2.13 at `86806ee`. Version 1.2.14 updates Electron, ConPTY, ASAR, the CI pins and the locked build graph. It also scopes installer upgrades to separate directories, binds SFTP downloads to their selected listing, coalesces duplicate tmux display recovery and improves archive text filtering.
 
 Local Windows source checks, 1,171 regressions and fresh NSIS package verification passed. Both lockfile audits were clean. See [dependency maintenance](docs/DEPENDENCIES.md) and [validation](docs/VALIDATION.md). [PR #53](https://github.com/zeidlern/NerdSSHell/pull/53) records exact hosted acceptance.
+
+## December 9, 2026 — SSH compatibility and desktop maintenance
+
+The owner authorized installation, protected merge and publication of 1.4.2. The Mac source checks passed with 1,210 tests passing and five platform-specific skips. Both dependency audits passed, as did the 300-cycle loopback SSH fixture and 59 browser UI checks. The fresh arm64 package passed signature, Electron fuse, ASAR, notice and disk image verification. Its disposable direct-password and keyboard-interactive sessions opened without the disconnected notice. The installed Mac app displayed 1.4.2 and connected with a saved private-key profile. Hosted Windows and Linux acceptance for this revision is recorded by the release workflows.

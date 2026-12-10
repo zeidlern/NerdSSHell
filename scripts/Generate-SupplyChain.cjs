@@ -51,6 +51,7 @@ for (const [name, entry] of runtime) {
   const files = fs.readdirSync(dir).filter(file => /^(LICENSE|LICENCE|COPYING|NOTICE)(\.|$)/i.test(file)).sort();
   if (!files.length) throw new Error(`Missing license notice for ${name}`);
   notices += `## ${packageJson.name} ${entry.version}\n\n`;
+  if (packageJson.name === 'ssh2') notices += 'NerdSSHell applies two compatibility changes to the SSH client for multi-factor sign-in and password changes. The corresponding source is in scripts/Prepare-Ssh2.cjs.\n\n';
   notices += `Lockfile license identifier: ${entry.license || 'not provided; consult verbatim notice below'}\n\n`;
   for (const file of files) {
     const content = fs.readFileSync(path.join(dir, file), 'utf8').trimEnd();

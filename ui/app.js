@@ -80,12 +80,24 @@ function connected(id) { return statuses.get(id)?.state === 'connected'; }
 async function connectProfile(id) {
   if (profiles.get(id)?.sessionMode !== 'standard' || connected(id)) return api.connect(id);
   return withViewCapacity(async release => {
-    const result = await api.connect(id);
-    release();
-    // The connected event may arrive while the reserved slot is still held.
-    // Attach its returned ordinary shell before another launch can take it.
-    for (const pane of result || []) { panes.set(pane.key, pane); if (!pane.dead) await openPane(pane.key, false); }
-    return result;
+    // Invoke replies and main-process events can arrive in either order.
+    // Keep the slot until the renderer knows whether this launch is live.
+    const status = Promise.withResolvers();
+    const off = api.onEvent(({ profileId, type, state }) => {
+      if (profileId === id && type === 'status' && (state === 'connected' || state === 'disconnected')) status.resolve();
+    });
+    try {
+      const result = await api.connect(id);
+      if (!result?.length) return result;
+      if (!connected(id)) await status.promise;
+      release();
+      if (connected(id)) for (const pane of result) {
+        if (pane.dead || panes.get(pane.key)?.dead) continue;
+        if (!panes.has(pane.key)) panes.set(pane.key, pane);
+        await openPane(pane.key, false);
+      }
+      return result;
+    } finally { off(); }
   });
 }
 function remember() {

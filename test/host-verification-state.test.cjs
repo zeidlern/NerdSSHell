@@ -45,7 +45,8 @@ for (const auth of ['password', 'key', 'agent']) test(auth + ' authentication se
 for (const [auth, method] of [['password', 'password'], ['key', 'publickey'], ['agent', 'agent']]) test(auth + ' verified authentication preserves its supported method order', async t => {
   const h = await fixture(t, auth); h.approve(true); await turn();
   assert.equal(h.client.accepted, true);
-  assert.equal(h.options().authHandler(null, null), 'none'); assert.equal(h.options().authHandler([method], false), method);
+  assert.equal(h.options().authHandler(null, null), 'none');
+  assert.deepEqual(h.options().authHandler([method === 'agent' ? 'publickey' : method], false), auth === 'password' ? { type: 'password', username: 'fixture', password: 'synthetic-memory-only' } : method);
   h.client.emit('ready'); await h.connecting; assert.equal(h.remote.connected, true);
   assert.equal(h.remote.passwordAuthenticated, auth === 'password');
 });
@@ -54,6 +55,18 @@ test('interactive challenges before approval cannot ask for another credential',
   h.client.emit('keyboard-interactive', '', 'Synthetic instruction', '', [{ prompt: 'Synthetic challenge', echo: false }], () => answers++);
   await assert.rejects(h.connecting, { code: 'NERDSSHELL_HOST_VERIFICATION' });
   assert.equal(h.requests.length, 0); assert.equal(answers, 0); assert.deepEqual(h.pins, []);
+});
+test('readiness while the password dialog is pending cannot validate or send an unused password', async t => {
+  const h = await fixture(t); h.remote.secrets = {};
+  const answer = Promise.withResolvers(); h.remote.ask = () => answer.promise;
+  h.approve(true); await turn();
+  assert.equal(h.options().authHandler(null, null), 'none');
+  let submitted = 0;
+  h.options().authHandler(['password'], false, () => submitted++);
+  h.client.emit('ready'); await assert.rejects(h.connecting, /before the password was submitted/);
+  answer.resolve('synthetic-late-password'); await turn();
+  assert.equal(submitted, 0); assert.equal(h.remote.passwordAuthenticated, false);
+  assert.equal(h.remote.connected, false); assert.deepEqual(h.remote.secrets, {});
 });
 test('interactive answer after transport close cannot invoke a retired library callback', async t => {
   const h = await fixture(t); h.approve(true); await turn(); h.client.emit('ready'); await h.connecting;

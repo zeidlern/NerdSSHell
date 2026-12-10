@@ -31,7 +31,7 @@ function bridge(initialState) {
   }
   window.__fixture = { calls, state, inject, emit, cancelClose: false, failSave: false };
   window.nerdsshell = {
-    state: async () => structuredClone(state), onEvent: fn => handlers.push(fn), workspace: async () => {},
+    state: async () => structuredClone(state), onEvent: fn => { handlers.push(fn); return () => handlers.splice(handlers.indexOf(fn), 1); }, workspace: async () => {},
     connect: async id => { const panes = [...sessionPanes.values()].filter(p => p.profileId === id); emit({ type: 'status', profileId: id, state: 'connected', detail: 'Connected' }); emit({ type: 'panes', profileId: id, panes }); emit({ type: 'connected', profileId: id, panes }); },
     open: async key => { const p = sessionPanes.get(key); const prompt = p.local ? p.shellFamily === 'cmd' ? 'C:\\Fixture>' : 'PS C:\\Fixture>' : 'tester@server:~$'; emit({ type: 'snapshot', key, data: btoa(p.sessionName + '\r\n' + prompt + ' '), cols: 90, rows: 25, cursorX: prompt.length + 1, cursorY: 1, alternate: false, modes: [0, 0, 0, 0, 0, 0, 1] }); },
     close: async key => { calls.push(['close', key]); if (window.__fixture.cancelClose) return false; if (sessionPanes.get(key)?.local) { sessionPanes.delete(key); emit({ type: 'standard-ended', key }); } return true; },
@@ -97,7 +97,7 @@ async function main() {
     await page.locator('#scratchCollapse').click();
     check('Scratchpad is first and compact shell launchers keep both Administrator toggles inline', await page.evaluate(() => {
       const list = document.querySelector('.local-launcher');
-      return list.firstElementChild.id === 'scratchpadToggle' && [...document.querySelectorAll('.shell-launcher')].every(row => { const a = row.querySelector('button').getBoundingClientRect(), b = row.querySelector('label').getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 2 && b.right <= row.getBoundingClientRect().right + 1; });
+      return list.firstElementChild.id === 'scratchpadToggle' && [...document.querySelectorAll('.shell-launcher[data-windows-only]')].every(row => { const a = row.querySelector('button').getBoundingClientRect(), b = row.querySelector('label').getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 2 && b.right <= row.getBoundingClientRect().right + 1; });
     }));
     check('Redundant global Actions button and bottom session bar are removed', await page.locator('#wbLaunch,#statusbar,#newSessionBottom').count() === 0);
     await page.getByRole('button', { name: 'Preferences', exact: true }).click();
@@ -120,7 +120,7 @@ async function main() {
     await page.locator('#preferenceTab-sessions').click(); await page.locator('#preferences-sessions [name=scrollback]').fill('22000');
     await page.locator('#savePreferences').click(); await wait(() => !document.querySelector('#preferencesDialog').open);
     check('Save commits all categories atomically without changing saved connections', await page.evaluate(expected => __fixture.calls.filter(c => c[0] === 'savePreferences').length === 1 && !__fixture.state.appearance.copyOnSelect && !__fixture.state.notifications.audio && __fixture.state.sessionDefaults.scrollback === 22000 && JSON.stringify(__fixture.state.profiles) === expected, JSON.stringify(initial.profiles)));
-    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    await page.locator('#connections').getByRole('button', { name: 'Connect', exact: true }).click();
     await wait(() => document.querySelectorAll('.terminal-pane').length === 2);
     await page.locator('#localPowerShell').click(); await wait(() => document.querySelectorAll('.terminal-pane').length === 3);
     await wait(() => document.activeElement?.closest('.terminal-pane')?.dataset.paneKey.startsWith('local:pwsh'));

@@ -2,6 +2,8 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+// Script-disabled CI installs enter here before exercising the SSH transport.
+execFileSync(process.execPath, [path.join(__dirname, 'Prepare-Ssh2.cjs')], { stdio: 'inherit' });
 for (const folder of ['src', 'ui', 'scripts', 'test']) for (const name of fs.readdirSync(folder)) if (/\.(cjs|js)$/.test(name)) execFileSync(process.execPath, ['--check', path.join(folder, name)], { stdio: 'inherit' });
 const metadata = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));

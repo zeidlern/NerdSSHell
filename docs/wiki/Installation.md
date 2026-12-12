@@ -4,15 +4,17 @@
 
 ## Choose your installation route
 
-**Most users:** install an official Windows x64 release. Node.js, Git and Codex are not prerequisites for running an installer-built app. Electron and the application runtime are bundled.
+Choose the Windows 11 x64 installer or the Apple Silicon Mac preview. Both include the runtime and run without Node.js, Git or Codex.
 
-**Source builds:** build a selected revision on Windows for evaluation or contribution. This requires Git, Node.js/npm and network access for dependencies and packaging tools.
+Source builds require Git, Node.js/npm and network access for dependencies and packaging tools.
 
 Project-owned source starting with NerdSSHell 1.2.9 uses [AGPLv3 only](https://github.com/zeidlern/NerdSSHell/blob/main/LICENSE) (`AGPL-3.0-only`), including its source-delivery and notice obligations and Section 13's source offer for modified covered versions of NerdSSHell that users interact with remotely over a network. Earlier published releases retain their original terms; for example, [v1.2.8 remains GPL-3.0-only](https://github.com/zeidlern/NerdSSHell/blob/v1.2.8/LICENSE). Use the license belonging to the revision you build. Third-party components retain their own licenses.
 
 Check [Releases](https://github.com/zeidlern/NerdSSHell/releases) for available assets, signing status and known limitations. A source archive is not a Windows installer. Use source builds when no Windows asset is available.
 
 ## macOS (Apple Silicon)
+
+The preview requires an Apple Silicon Mac. Its [Electron runtime requires macOS 13 Ventura or later](https://www.electronjs.org/blog/electron-44-0#removed-macos-12-support). Automated package tests run on macOS 15.
 
 Open the arm64 disk image and drag NerdSSHell to Applications. For a browser download, check the image against the release's published SHA-256. The Mac preview is ad hoc signed and has no Apple notarization. macOS Gatekeeper may block it.
 
@@ -32,7 +34,7 @@ npm run verify:package:mac
 
 The local build produces `dist/mac-arm64/NerdSSHell.app` and `dist/NerdSSHell-<version>-arm64.dmg` with an ad hoc signature. Open the local `.app` from the build directory or use the disk image. `npm start` runs the source build with the verified Electron SDK. See [macOS acceptance](../TESTING.md#macos-build-and-packaged-acceptance) for disposable testing and [distribution](../PUBLIC-RELEASE.md#macos-preview-and-signing) for signing.
 
-## Requirements
+## Windows requirements
 
 Use Windows 11 x64, a normal Windows user account, and adequate free disk space. Source builds need substantially more disk space than the installed application. The project's CI uses **Node 22.23.5 x64**; for source builds, use **22.23.5 or later within Node 22.x**, or **24.22.3 or later within Node 24.x**, on x64. Reopen PowerShell after installing Git/Node so PATH updates take effect.
 

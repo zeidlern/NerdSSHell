@@ -344,7 +344,13 @@ function scheduleResize(v) {
   }, 120);
 }
 function write(term, data) { return new Promise(resolve => term.write(data, resolve)); }
-function decode(data) { return Uint8Array.from(atob(data), ch => ch.charCodeAt(0)); }
+function decode(data) {
+  // Keep raw bytes across frame boundaries. xterm owns streaming UTF-8 decoding.
+  if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(data);
+  const binary = atob(data), bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
 async function copySelection(terminal) { await api.copy(terminal.getSelection()); terminal.clearSelection(); }
 function createView(pane) {
   requireViewCapacity(pane.key);

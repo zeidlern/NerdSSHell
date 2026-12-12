@@ -160,8 +160,9 @@
     }
     function sample(restored = false) {
       if (disposed) return;
-      detector.setEnabled(enabled());
-      if (suspended) { cancel(); return; }
+      const active = enabled();
+      detector.setEnabled(active);
+      if (!active || suspended) { cancel(); return; }
       if (!isReady()) { detector.reset(); cancel(); return; }
       detector.observe(readScreen(terminal), now(), shellPhase, restored === true); schedule();
     }

@@ -1,3 +1,21 @@
+# Version 1.4.3 terminal output
+
+On Windows x64 with Node 22.23.5, a clean supported install passed the optional-package check, source checks and 1,236 tests. Three Mac tests and a file-symlink test requiring additional Windows privileges were skipped. The supported and full lockfile audits returned zero known vulnerabilities.
+
+An isolated, sandboxed Windows Electron 45.7.0 renderer compared the decoder from v1.4.2 with the new decoder. Each input repeated bytes 0 through 255. Measurements alternated the two implementations after two warmups and checked byte equality outside the timed region.
+
+| Decoded size | Samples | Previous median | New median |
+| --- | ---: | ---: | ---: |
+| 32 KiB | 21 batches of eight, per decode | 1.025 ms | 0.013 ms |
+| 1 MiB | 11 | 32.9 ms | 0.3 ms |
+| 4 MiB | 7 | 134.2 ms | 1.1 ms |
+
+These timings exclude transport, xterm parsing and painting. Mac performance was not measured. The notification regression checks that 100 parsed writes with alerts disabled read no screen buffers and that detection resumes after re-enabling alerts.
+
+For platform package results, see the [build runs](https://github.com/zeidlern/NerdSSHell/actions/workflows/build.yml) for the corresponding source commit. Hosted tests do not exercise real Windows UAC prompts or live Keychain access across Mac upgrades.
+
+---
+
 # Version 1.3.0 Apple Silicon candidate
 
 Local tests on Apple Silicon macOS 27.2.1 used Node 24.22.3 and the committed lockfile. `npm run check` passed. The full regression suite had 1,159 passes, zero failures and five Windows-only skips. The disposable appliance integration also passed both tests, including 300 loopback SSH cycles.

@@ -1,5 +1,18 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+test('renderer decodes binary output and snapshots without interpreting partial UTF-8', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../ui/app.js'), 'utf8');
+  const code = source.slice(source.indexOf('function decode(data)'), source.indexOf('async function copySelection'));
+  const decode = vm.runInNewContext(code + '\ndecode', { atob, Uint8Array });
+  const allBytes = Buffer.from(Array.from({ length: 256 }, (_, i) => i));
+  const text = Buffer.from('A🌍語');
+  for (const bytes of [Buffer.alloc(0), allBytes, text.subarray(0, 3), text.subarray(3), Buffer.alloc(4 * 1024 * 1024, allBytes)]) {
+    const actual = decode(bytes.toString('base64'));
+    assert.ok(actual instanceof Uint8Array);
+    assert.ok(bytes.equals(actual));
+  }
+  assert.throws(() => decode('%%%'));
+});
 function fixture({ack=true,options={}}={}){let now=0,next=1,output;const timers=new Map(),events=[],module={exports:{}};const schedule=(fn,delay)=>{const id=next++;timers.set(id,{fn,due:now+delay});return id;};
 function advance(time){for(;;){const due=[...timers].filter(([,t])=>t.due<=time).sort((a,b)=>a[1].due-b[1].due)[0];if(!due)break;timers.delete(due[0]);now=due[1].due;due[1].fn();}now=time;}
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/output-buffer.cjs'),'utf8'),{module,exports:module.exports,require,Buffer,setTimeout:schedule,clearTimeout:id=>timers.delete(id)});

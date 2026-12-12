@@ -385,3 +385,7 @@ Local Windows source checks, 1,171 regressions and fresh NSIS package verificati
 ## December 9, 2026 — SSH compatibility and desktop maintenance
 
 The owner authorized installation, protected merge and publication of 1.4.2. The Mac source checks passed with 1,210 tests passing and five platform-specific skips. Both dependency audits passed, as did the 300-cycle loopback SSH fixture and 59 browser UI checks. The fresh arm64 package passed signature, Electron fuse, ASAR, notice and disk image verification. Its disposable direct-password and keyboard-interactive sessions opened without the disconnected notice. The installed Mac app displayed 1.4.2 and connected with a saved private-key profile. Hosted Windows and Linux acceptance for this revision is recorded by the release workflows.
+
+## December 12, 2026 — Terminal rendering maintenance
+
+The owner authorized a protected merge and GitHub release for changes following the desktop review. The 1.4.3 branch starts at `13cb70e`. The shared renderer decodes output directly and skips prompt sampling when disabled. [Validation](docs/VALIDATION.md) records the Windows comparison and regression results. Require successful Windows and Apple Silicon package jobs on the exact main commit before tagging.

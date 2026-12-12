@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.3 — Faster terminal output on Windows and Mac
+
+- Decode terminal output and restored sessions directly into bytes, reducing pauses during heavy output. A Windows Electron test decoded a 4 MiB update in 1.1 ms at the median, down from 134.2 ms. This measures decoding alone.
+- Skip screen reads for prompt detection when notifications are disabled. Turning notifications back on resumes detection.
+- Clarify platform support and the Apple Silicon preview's macOS requirement in the manual.
+- Windows source checks passed with 1,236 tests passing and four skipped. Both supported and complete dependency audits reported zero known vulnerabilities.
+
 ## 1.4.2 — SSH sign-in, host verification and desktop fixes
 
 - Verify the server against both OpenSSH and saved NerdSSHell fingerprints, including after a first-use approval dialog.

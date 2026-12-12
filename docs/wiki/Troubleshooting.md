@@ -66,10 +66,10 @@ Choose a **new** local download name when an existing destination is rejected. R
 
 ## Report a normal bug
 
-Use the repository's bug-report form. Include version/SHA, Windows version, local versus remote and persistent versus Standard mode, steps with fake data, expected result, actual result and a redacted error. Crop screenshots to remove addresses, usernames, terminal contents and filesystem paths that do not need to be public.
+Use the repository's bug-report form. Include version/SHA, operating system and version, local versus remote and persistent versus Standard mode, steps with fake data, expected result, actual result and a redacted error. Crop screenshots to remove addresses, usernames, terminal contents and filesystem paths that do not need to be public.
 
 Security vulnerabilities and credentials belong in a verified private reporting channel, **not** an ordinary public issue. Do not upload your complete application-data folder.
 
 ## Deliberate limitations
 
-Windows 11 x64 desktop only; no tested ARM64 installer. No full OpenSSH configuration parity, ProxyJump, forwarding UI, automatic cloud sync or unattended updater. No recursive/resumable folder transfer. No encrypted archive vault or universal session resurrection. No guarantee that every Linux/macOS recipe works on every release. Native UAC/alternate-account consent, OS pickers, new-user upgrades, notification delivery and accessibility/IME/multimonitor combinations require their own exact-build testing.
+Desktop downloads cover Windows 11 x64 and an Apple Silicon Mac preview. Windows ARM64, Intel Mac and Linux desktop builds are unavailable. No full OpenSSH configuration parity, ProxyJump, forwarding UI, automatic cloud sync or unattended updater. No recursive/resumable folder transfer. No encrypted archive vault or universal session resurrection. No guarantee that every Linux/macOS recipe works on every release. Native UAC/alternate-account consent, OS pickers, new-user upgrades, notification delivery and accessibility/IME/multimonitor combinations require their own exact-build testing.

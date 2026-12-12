@@ -154,6 +154,32 @@ test('independent sessions, disabled detection, reset and dispose cannot leave t
   enabled = true; ready = false; first.watcher.sample(); first.advance(10000); assert.equal(first.alerts.length, 1);
   ready = true; first.watcher.sample(); first.watcher.dispose(); first.advance(10000); assert.equal(first.alerts.length, 1); assert.equal(first.count(), 0);
 });
+test('disabled alerts cancel pending prompts and skip screen reads until re-enabled', async t => {
+  const term = terminal(t);
+  let enabled = true, reads = 0, parsed;
+  const observed = watch(t, {
+    get buffer() { reads++; return term.buffer; },
+    onWriteParsed(fn) { parsed = fn; }
+  }, { enabled: () => enabled });
+  await write(term, 'Password: ');
+  parsed();
+  assert.equal(observed.count(), 1);
+  enabled = false;
+  reads = 0;
+  for (let i = 0; i < 100; i++) parsed();
+  assert.equal(observed.count(), 0);
+  observed.advance(1000);
+  assert.equal(reads, 0);
+  assert.equal(observed.alerts.length, 0);
+  enabled = true;
+  parsed();
+  observed.advance(900);
+  assert.equal(observed.alerts.length, 1);
+  assert.equal(observed.alerts[0].kind, 'password');
+  enabled = false;
+  parsed();
+  assert.equal(observed.watcher.state().waiting, false);
+});
 test('OSC 133 shell integration suppresses shell input and resumes classification during a command', async t => {
   const term = terminal(t), observed = watch(t, term);
   await write(term, '\x1b]133;A\x07Odd prompt: Continue? [y/n]\x1b]133;B\x07'); observed.watcher.sample(); observed.advance(5000); assert.equal(observed.alerts.length, 0);

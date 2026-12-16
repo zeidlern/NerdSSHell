@@ -33,6 +33,16 @@ test('source builds reject Node releases predating the November security fixes',
   }
 });
 
+test('the installer builder resolves patched semver and preserves release channels', () => {
+  // Resolve from the actual consumer: a fixed top-level package alone is not sufficient.
+  const semver = builderRequire('semver');
+  assert.ok(semver.gte(builderRequire('semver/package.json').version, '7.8.6'));
+  const { AppInfo } = builderRequire('./appInfo');
+  const info = version => new AppInfo({ metadata: { ...metadata, version }, config: metadata.build });
+  assert.equal(info(metadata.version).channel, null);
+  assert.equal(info(metadata.version + '-preview.1').channel, 'preview');
+});
+
 function temporary(t) {
   const parent = fs.realpathSync(os.tmpdir());
   const directory = fs.mkdtempSync(path.join(parent, 'nerdsshell-build-deps-'));

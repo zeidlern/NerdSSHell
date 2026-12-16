@@ -1,6 +1,6 @@
 {
   "name": "nerdsshell",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "private": true,
   "publishMacArm64": "preview",
   "description": "NerdSSHell — Built for Windows nerds with Linux problems",
@@ -53,7 +53,8 @@
       "@electron/get": {
         "global-agent": "4.1.8"
       },
-      "tar": "$tar"
+      "tar": "$tar",
+      "semver@>=7.0.0 <7.8.6": "7.8.6"
     },
     "cross-spawn@>=7.0.0 <7.1.0": "7.1.2",
     "minimatch@>=7.0.0 <11.0.1": "11.0.10",

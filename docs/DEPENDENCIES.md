@@ -1,5 +1,11 @@
 # Dependency maintenance
 
+## 1.4.4 security maintenance
+
+Both CodeQL steps use the same full commit for [4.39.7](https://github.com/github/codeql-action/releases/tag/v4.39.7). The previous workflow did not supply the registry or external repository credentials described in [GHSA-r4rr-x8p7-qv2x](https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x).
+
+The installer builder, `app-builder-lib` 26.18.1, requested `semver` ~7.7.3 and resolved a private copy of 7.7.4 even with 7.8.6 at the root. A scoped override selects the patched 7.8.6 for affected 7.x requests under the builder. It leaves the fixed 5.x and 6.x dependencies on their own release lines. Remove the override when the builder accepts a fixed release directly. The regression checks the package resolved by the builder and its stable and preview channel selection. This dependency is absent from the shipped runtime inventory. [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)
+
 ## 1.4.2 runtime and SSH compatibility
 
 Electron 45.7.0 includes Chromium 156.0.8078.129 and Node 24.23.0. The Windows x64 and macOS arm64 SDK archives are pinned to the upstream checksums. [Electron 45.7.0](https://github.com/electron/electron/releases/tag/v45.7.0)

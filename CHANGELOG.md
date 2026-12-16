@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.4 — Build and security workflow maintenance
+
+- Update both GitHub CodeQL steps to 4.39.7 and the installer builder's semver dependency to 7.8.6.
+- Add a regression check for the builder's own version parser and release-channel selection. The desktop runtime, SSH behavior and update process are unchanged.
+- On Linux x64, source checks passed with 1,211 tests passing, seven platform-specific skips and no failures. Both lockfile audits and the installed build and runtime audits reported no known vulnerabilities.
+
 ## 1.4.3 — Faster terminal output on Windows and Mac
 
 - Decode terminal output and restored sessions directly into bytes, reducing pauses during heavy output. A Windows Electron test decoded a 4 MiB update in 1.1 ms at the median, down from 134.2 ms. This measures decoding alone.

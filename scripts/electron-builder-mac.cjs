@@ -14,7 +14,6 @@ module.exports = {
   files: [
     ...build.files.filter(pattern => !pattern.includes('/prebuilds/')),
     '!src/{elevated-console.cs,installer-safety.nsh,update-runner.ps1}',
-    '!node_modules/ssh2/util/pagent.exe',
     '!node_modules/node-pty/prebuilds/{win32-*,darwin-x64}/**/*'
   ],
   asarUnpack: ['node_modules/node-pty/prebuilds/darwin-arm64/{pty.node,spawn-helper}'],

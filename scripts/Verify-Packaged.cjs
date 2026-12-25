@@ -73,7 +73,8 @@ async function verify(directory) {
   const unpacked = path.join(resources, 'app.asar.unpacked');
   const outside = fs.existsSync(unpacked) ? fs.readdirSync(unpacked, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name).slice(unpacked.length + 1).replaceAll('\\', '/')) : [];
   const ptyPrefix = 'node_modules/node-pty/prebuilds/win32-x64/';
-  assert.deepEqual(outside.sort(), ['node_modules/ssh2/util/pagent.exe', ...Object.keys(NATIVE_HASHES).map(p => ptyPrefix + p)].sort(), 'Unexpected resource outside validated ASAR');
+  assert.deepEqual(outside.sort(), Object.keys(NATIVE_HASHES).map(p => ptyPrefix + p).sort(), 'Unexpected resource outside validated ASAR');
+  assert.ok(!packaged.some(p => /\/ssh2\/util\/pagent\.exe$/i.test(p)), 'Removed Pageant executable must not be shipped');
   verifyNativePty(path.join(unpacked, ...ptyPrefix.split('/')));
   assert.ok(!packaged.some(p => /node-pty\/(build|third_party)\//.test(p)), 'Unused native fallback directories must not be shipped');
   verifyRecoveryLayout(directory, packagedMetadata.version, packagedRunner);

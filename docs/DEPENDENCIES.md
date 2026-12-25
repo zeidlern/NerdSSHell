@@ -1,5 +1,11 @@
 # Dependency maintenance
 
+## 1.4.5 dependency refresh
+
+Electron 45.8.2 advances the actual packaged Windows and Apple Silicon runtimes, not just the npm launcher. The official archives and executable hashes are pinned for both platforms; the Windows SDK reports Node 24.24.0 and Chromium 156.0.8078.159. Use Node 22.24.0 or 24.24.0 (or newer in the respective LTS line) for source builds and CI. [December Node security releases](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases).
+
+The ssh2 2.0.0 release omits the legacy Pageant helper; NerdSSHell uses the Windows OpenSSH named pipe and does not promise Pageant compatibility. Package verification forbids the removed helper, and update recovery tracks it as required on older installed releases and as an optional leftover starting with 1.4.5. The verified ssh2 2.0.0 package still requires the two existing authentication compatibility corrections. Prepare-Ssh2.cjs pins the reviewed upstream and patched file hashes and fails closed for unknown bytes. Compatible build-tool updates include global-agent 4.1.11, minimatch 11.0.23, glob 14.0.9, tar 8.2.1, and the updated lockfile.
+
 ## 1.4.4 security maintenance
 
 Both CodeQL steps use the same full commit for [4.39.7](https://github.com/github/codeql-action/releases/tag/v4.39.7). The previous workflow did not supply the registry or external repository credentials described in [GHSA-r4rr-x8p7-qv2x](https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x).
@@ -16,7 +22,7 @@ The locked ssh2 1.17.0 client needs two corrections for account sign-in. A succe
 
 The npm audit found four glob 7.2.3 copies in legacy ASAR and installer cleanup dependencies. The locked build now uses ASAR 4.3.4 and glob 14.0.7. The Windows installer's `temp` dependency removes scratch paths through the local `build-rimraf` adapter, which uses literal paths. Electron and electron-builder retain their existing pins. Clean supported and complete installs passed build compatibility tests, and both npm audits reported zero vulnerabilities. [Glob advisory](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
 
-Use the committed lockfile and a patched Node.js build: **22.23.5 or newer in 22.x**, or **24.22.3 or newer in 24.x**. CI pins Node **22.23.5**. The package's `engines` and npm `devEngines.runtime` declare these supported ranges; `devEngines` fails npm install, ci and run commands on an unsupported runtime. The Windows build helper also checks the version before installing dependencies. These are build-tool requirements, not the Node version bundled inside Electron.
+Use the committed lockfile and a patched Node.js build: **22.24.0 or newer in 22.x**, or **24.24.0 or newer in 24.x**. CI pins Node **22.24.0**. The package's `engines` and npm `devEngines.runtime` declare these supported ranges; `devEngines` fails npm install, ci and run commands on an unsupported runtime. The Windows build helper also checks the version before installing dependencies. These are build-tool requirements, not the Node version bundled inside Electron.
 
 Supported Windows builds and CI install with `npm ci --omit=optional`. Runtime libraries and development/build tools are both covered by the supported-build audit. Optional packages remain in the lockfile and receive a separate complete-lockfile audit; omission alone does not resolve an advisory.
 

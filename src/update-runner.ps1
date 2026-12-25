@@ -179,7 +179,7 @@ function Wait-UpdateShutdownChildren($Parent,$Children,[string]$Nonce,[int]$Time
 function Get-UpdateRecoveryLayout([string]$Directory,[version]$InstalledVersion) {
   # Only known installed program files, never profiles, archives or credentials.
   $common=@('NerdSSHell.exe','chrome_100_percent.pak','chrome_200_percent.pak','d3dcompiler_47.dll','dxcompiler.dll','ffmpeg.dll','icudtl.dat',
-    'resources.pak','snapshot_blob.bin','v8_context_snapshot.bin','vk_swiftshader_icd.json','vk_swiftshader.dll','vulkan-1.dll','locales\en-US.pak','resources\app.asar','resources\app.asar.unpacked\node_modules\ssh2\util\pagent.exe',
+    'resources.pak','snapshot_blob.bin','v8_context_snapshot.bin','vk_swiftshader_icd.json','vk_swiftshader.dll','vulkan-1.dll','locales\en-US.pak','resources\app.asar',
     'resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\conpty.node',
     'resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\conpty\conpty.dll',
     'resources\app.asar.unpacked\node_modules\node-pty\prebuilds\win32-x64\conpty\OpenConsole.exe')
@@ -189,10 +189,13 @@ function Get-UpdateRecoveryLayout([string]$Directory,[version]$InstalledVersion)
     @{path=[IO.Path]::Combine($Directory,$file);optional=$false}
   }
   @{path=[IO.Path]::Combine($Directory,$alternate);optional=$true}
+  # ssh2 2.0.0 removed the Pageant binary. Old installations must still prove it;
+  # new installations track it as an optional leftover, including its absence.
+  @{path=[IO.Path]::Combine($Directory,'resources\app.asar.unpacked\node_modules\ssh2\util\pagent.exe');optional=($InstalledVersion -ge [version]'1.4.5')}
 }
 function Test-UpdateFileMissing([string]$Path) {
   # File.Exists also returns false for inaccessible files and directories.
-  try {[void][IO.File]::GetAttributes($Path);return $false}catch [IO.FileNotFoundException] {return $true}
+  try {[void][IO.File]::GetAttributes($Path);return $false}catch [IO.FileNotFoundException] {return $true}catch [IO.DirectoryNotFoundException] {return $true}
 }
 function Get-UpdateRecoveryIdentity([string]$Directory,[version]$InstalledVersion) {
   $records=@()

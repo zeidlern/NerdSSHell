@@ -4,7 +4,7 @@ const SSH_CLOSE_GRACE_MS = 2000;
 
 function closeSshTransport(client, { graceMs = SSH_CLOSE_GRACE_MS } = {}) {
   if (!client) return;
-  // ssh2 1.17.0's Client.destroy() checks isWritable and is a no-op after
+  // ssh2 2.0.0's Client.destroy() checks isWritable and is a no-op after
   // Client.end(). Pin only this Client's owned socket before ending writes.
   const socket = client._sock;
   if (socket?.destroyed) return;

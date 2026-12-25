@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.5 - Runtime and dependency maintenance
+
+- Update the actual packaged Electron runtime to 45.8.2, with Chromium 156.0.8078.159 and embedded Node 24.24.0. Pin and verify both supported platform archives.
+- Update ssh2 to 2.0.0 while retaining the reviewed authentication compatibility changes.
+- Refresh compatible locked build and runtime dependencies, including the tar, glob, minimatch and optional proxy adapters. Require patched Node 22.24.0 or 24.24.0 for source builds and CI.
+- Windows source checks: 1,237 passed, four platform-dependent skips, zero failures. Full and supported npm audits reported zero known vulnerabilities. The unsigned Windows installer built and passed packaged-runtime verification; macOS release acceptance remains pending.
+
 ## 1.4.4 — Build and security workflow maintenance
 
 - Update both GitHub CodeQL steps to 4.39.7 and the installer builder's semver dependency to 7.8.6.

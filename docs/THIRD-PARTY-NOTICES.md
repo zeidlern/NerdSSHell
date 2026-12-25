@@ -317,7 +317,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## ssh2 1.17.0
+## ssh2 2.0.0
 
 NerdSSHell applies two compatibility changes to the SSH client for multi-factor sign-in and password changes. The corresponding source is in scripts/Prepare-Ssh2.cjs.
 

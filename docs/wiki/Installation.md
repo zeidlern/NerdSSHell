@@ -22,7 +22,7 @@ Starting with 1.4.0, NerdSSHell checks at launch and downloads a newer Apple Sil
 
 The Mac stores its profile under `~/Library/Application Support/nerdsshell`. To use the same servers on both computers, add the connections on the Mac, verify the host fingerprints and select the private keys at their Mac paths. Re-enter remembered Windows passwords. Connect to the same SSH account and tmux socket to discover existing Persistent sessions.
 
-Use an arm64 build of Node **22.23.5+ within 22.x** or **24.22.3+ within 24.x**, npm and Xcode to build from the repository. Run these commands from the checkout:
+Use an arm64 build of Node **22.24.0+ within 22.x** or **24.24.0+ within 24.x**, npm and Xcode to build from the repository. Run these commands from the checkout:
 
 ```sh
 npm ci --omit=optional
@@ -36,7 +36,7 @@ The local build produces `dist/mac-arm64/NerdSSHell.app` and `dist/NerdSSHell-<v
 
 ## Windows requirements
 
-Use Windows 11 x64, a normal Windows user account, and adequate free disk space. Source builds need substantially more disk space than the installed application. The project's CI uses **Node 22.23.5 x64**; for source builds, use **22.23.5 or later within Node 22.x**, or **24.22.3 or later within Node 24.x**, on x64. Reopen PowerShell after installing Git/Node so PATH updates take effect.
+Use Windows 11 x64, a normal Windows user account, and adequate free disk space. Source builds need substantially more disk space than the installed application. The project's CI uses **Node 22.24.0 x64**; for source builds, use **22.24.0 or later within Node 22.x**, or **24.24.0 or later within Node 24.x**, on x64. Reopen PowerShell after installing Git/Node so PATH updates take effect.
 
 For remote work, you need a reachable SSH server, an authorized username and password/key/agent. File transfer requires the server's SFTP subsystem. Persistent mode needs tmux 3.2 or newer and a suitable Unix-like shell. Local PowerShell/Command Prompt do not require a remote server.
 

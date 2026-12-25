@@ -2,22 +2,22 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "nerdsshell@1.4.4",
-  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.4.4-d8298f46-1399-4684-829e-2fb7a9a8c591",
+  "name": "nerdsshell@1.4.5",
+  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.4.5-73d73f20-f8dd-429f-9479-7ff9a648251a",
   "creationInfo": {
-    "created": "2026-12-16T18:45:47.379Z",
+    "created": "2026-12-25T16:50:59.164Z",
     "creators": [
       "Tool: npm/cli-12.2.3"
     ]
   },
   "documentDescribes": [
-    "SPDXRef-Package-nerdsshell-1.4.4"
+    "SPDXRef-Package-nerdsshell-1.4.5"
   ],
   "packages": [
     {
       "name": "nerdsshell",
-      "SPDXID": "SPDXRef-Package-nerdsshell-1.4.4",
-      "versionInfo": "1.4.4",
+      "SPDXID": "SPDXRef-Package-nerdsshell-1.4.5",
+      "versionInfo": "1.4.5",
       "packageFileName": "",
       "description": "NerdSSHell — Built for Windows nerds with Linux problems",
       "primaryPackagePurpose": "APPLICATION",
@@ -29,7 +29,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/nerdsshell@1.4.4"
+          "referenceLocator": "pkg:npm/nerdsshell@1.4.5"
         }
       ]
     },
@@ -219,10 +219,10 @@
     },
     {
       "name": "ssh2",
-      "SPDXID": "SPDXRef-Package-ssh2-1.17.0",
-      "versionInfo": "1.17.0",
+      "SPDXID": "SPDXRef-Package-ssh2-2.0.0",
+      "versionInfo": "2.0.0",
       "packageFileName": "node_modules/ssh2",
-      "downloadLocation": "https://registry.npmjs.org/ssh2/-/ssh2-1.17.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/ssh2/-/ssh2-2.0.0.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
@@ -230,13 +230,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/ssh2@1.17.0"
+          "referenceLocator": "pkg:npm/ssh2@2.0.0"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "c0f95d0a4ddab226c08d0fe4ce259042dd568773e00c5a42d17a70725cca71d4f5bea97a29e6317f92c8b789e516451e47c5aea6160c2aa500e7a5f8ae36df81"
+          "checksumValue": "1daf8a685141dde524b9eef5d6cf34c8e77eedd0669d04109e45c8a684ad4ff15aef821f4258545781cb4fc5dff305d5863627cc60d22d2ce98e52292e555189"
         }
       ]
     },
@@ -265,10 +265,10 @@
     },
     {
       "name": "Electron Windows x64 runtime",
-      "SPDXID": "SPDXRef-Electron-Runtime-45.7.0-win32-x64",
-      "versionInfo": "45.7.0",
-      "packageFileName": "electron-v45.7.0-win32-x64.zip",
-      "downloadLocation": "https://github.com/electron/electron/releases/download/v45.7.0/electron-v45.7.0-win32-x64.zip",
+      "SPDXID": "SPDXRef-Electron-Runtime-45.8.2-win32-x64",
+      "versionInfo": "45.8.2",
+      "packageFileName": "electron-v45.8.2-win32-x64.zip",
+      "downloadLocation": "https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip",
       "filesAnalyzed": false,
       "primaryPackagePurpose": "APPLICATION",
       "licenseDeclared": "NOASSERTION",
@@ -276,48 +276,48 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "911cf1d9f6f0af55971f53a3e316b5c22706eaba6c54095f976446932c3cfd82"
+          "checksumValue": "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:generic/electron@45.7.0?arch=x64&os=windows"
+          "referenceLocator": "pkg:generic/electron@45.8.2?arch=x64&os=windows"
         }
       ],
-      "sourceInfo": "Official Electron distribution: Node.js 24.23.0, Chromium 156.0.8078.129; electron.exe SHA-256 ec4ab5bd768c11b5aa5768faabe122ccd007ebb17718c8280cff4b5c608bbe7e. npm electron@45.7.0 is the separate launcher/download wrapper."
+      "sourceInfo": "Official Electron distribution: Node.js 24.24.0, Chromium 156.0.8078.159; electron.exe SHA-256 6c5e608d5ad6aabc47d95d1ff1769187f511c8d25a3c825ea8c06f47a2063391. npm electron@45.8.2 is the separate launcher/download wrapper."
     }
   ],
   "relationships": [
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DESCRIBES"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.xterm-6.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.addon-fit-0.11.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.addon-search-0.16.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-ssh2-1.17.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "spdxElementId": "SPDXRef-Package-ssh2-2.0.0",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-pty-1.2.0-beta.19",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -337,17 +337,17 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-asn1-0.2.6",
-      "relatedSpdxElement": "SPDXRef-Package-ssh2-1.17.0",
+      "relatedSpdxElement": "SPDXRef-Package-ssh2-2.0.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-bcrypt-pbkdf-1.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-ssh2-1.17.0",
+      "relatedSpdxElement": "SPDXRef-Package-ssh2-2.0.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-nerdsshell-1.4.4",
-      "relatedSpdxElement": "SPDXRef-Electron-Runtime-45.7.0-win32-x64",
+      "spdxElementId": "SPDXRef-Package-nerdsshell-1.4.5",
+      "relatedSpdxElement": "SPDXRef-Electron-Runtime-45.8.2-win32-x64",
       "relationshipType": "DEPENDS_ON"
     }
   ]

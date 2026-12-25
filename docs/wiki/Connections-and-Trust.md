@@ -34,7 +34,7 @@ Open **Advanced terminal settings** in a saved connection to choose a rate for i
 
 The input/output speed is sent when the PTY is created. Existing terminals retain their rate; create a new Standard window or save and reconnect to use a new setting. Editing a connection closes its Standard shells after consequence confirmation, so finish that work first. Persistent tmux panes manage their own terminal settings; the override is disabled for them and hidden for local Windows consoles.
 
-This advanced compatibility setting changes the speed reported to remote terminal programs. It does not throttle SSH traffic, repair network lag, or configure a physical serial port. Servers may ignore unsupported speeds. Linux OpenSSH acceptance verified independent 9600/115200 PTYs and unchanged tmux pane speed; other appliances need their own acceptance. The parameters are defined by [RFC 4254](https://www.rfc-editor.org/rfc/rfc4254#section-8) and exposed by [ssh2](https://github.com/mscdex/ssh2/tree/v1.17.0).
+This advanced compatibility setting changes the speed reported to remote terminal programs. It does not throttle SSH traffic, repair network lag, or configure a physical serial port. Servers may ignore unsupported speeds. Linux OpenSSH acceptance verified independent 9600/115200 PTYs and unchanged tmux pane speed; other appliances need their own acceptance. The parameters are defined by [RFC 4254](https://www.rfc-editor.org/rfc/rfc4254#section-8) and exposed by [ssh2](https://www.npmjs.com/package/ssh2/v/2.0.0).
 
 ## Authentication choices
 

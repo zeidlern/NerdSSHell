@@ -6,6 +6,6 @@
   "license": "AGPL-3.0-only",
   "main": "index.cjs",
   "dependencies": {
-    "node-tar": "npm:tar@8.1.0"
+    "node-tar": "npm:tar@8.2.1"
   }
 }

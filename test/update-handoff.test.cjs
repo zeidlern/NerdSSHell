@@ -166,6 +166,28 @@ test('Windows recovery validates legacy and Electron 45 payloads, including abse
       [IO.File]::Delete($required)
       if(Test-UpdateRecoveryIdentity $records){throw 'Removed required variant accepted'}
     }
+    # The new package has no Pageant executable. The old one still requires it.
+    $required=Join-Path $install 'NerdSSHell_wer.dll'
+    [IO.File]::WriteAllText($required,'required')
+    $pageant=Join-Path $install 'resources/app.asar.unpacked/node_modules/ssh2/util/pagent.exe'
+    $withPageant=@(Get-UpdateRecoveryIdentity $install '1.4.5')
+    if(-not(Test-UpdateRecoveryIdentity $withPageant)){throw 'Existing ordinary Pageant leftover refused'}
+    [IO.File]::Delete($pageant)
+    if(Test-UpdateRecoveryIdentity $withPageant){throw 'Removed Pageant leftover accepted'}
+    [IO.Directory]::Delete([IO.Path]::GetDirectoryName($pageant))
+    Assert-RecoveryRefused '1.4.4'
+    $withoutPageant=@(Get-UpdateRecoveryIdentity $install '1.4.5')
+    $absent=@($withoutPageant|Where-Object {$null -eq $_.hash})
+    if($withoutPageant.Count -ne 21 -or $absent.Count -ne 2 -or -not(Test-UpdateRecoveryIdentity $withoutPageant)){throw 'Pageant-free 1.4.5 layout refused'}
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($pageant))
+    [IO.File]::WriteAllText($pageant,'unexpected leftover')
+    if(Test-UpdateRecoveryIdentity $withoutPageant){throw 'Added Pageant leftover accepted'}
+    [IO.File]::Delete($pageant)
+    [void][IO.Directory]::CreateDirectory($pageant)
+    Assert-RecoveryRefused '1.4.5'
+    [IO.Directory]::Delete($pageant)
+    [IO.File]::WriteAllText($pageant,'legacy fixture')
+    [IO.File]::Delete($required)
     [Console]::WriteLine('PASS')`;
   const shell = path.win32.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const result = spawnSync(shell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(code, 'utf16le').toString('base64')],

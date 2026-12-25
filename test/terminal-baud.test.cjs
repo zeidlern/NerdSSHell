@@ -5,7 +5,7 @@ const { Server, utils } = require('ssh2');
 const { StandardRemote } = require('../src/standard-remote.cjs');
 
 // Observe the decrypted received RFC 4254 packet without replacing encoder,
-// decoder or transport. ssh2 1.17.0's public pty callback skips modes byte 0,
+// decoder or transport. ssh2 2.0.0's public pty callback skips modes byte 0,
 // so its parsed options alone cannot prove both speed fields reached the wire.
 function ptyRequest(payload) {
   if (payload[0] !== 98) return null;

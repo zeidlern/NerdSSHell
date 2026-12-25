@@ -2,22 +2,22 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "nerdsshell@1.4.4",
-  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.4.4-bec6cee5-4139-492d-987a-f14023f4eba2",
+  "name": "nerdsshell@1.4.5",
+  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.4.5-3291eb60-c352-4938-b909-c402a107ccc4",
   "creationInfo": {
-    "created": "2026-12-16T18:45:47.040Z",
+    "created": "2026-12-25T16:50:58.550Z",
     "creators": [
       "Tool: npm/cli-12.2.3"
     ]
   },
   "documentDescribes": [
-    "SPDXRef-Package-nerdsshell-1.4.4"
+    "SPDXRef-Package-nerdsshell-1.4.5"
   ],
   "packages": [
     {
       "name": "nerdsshell",
-      "SPDXID": "SPDXRef-Package-nerdsshell-1.4.4",
-      "versionInfo": "1.4.4",
+      "SPDXID": "SPDXRef-Package-nerdsshell-1.4.5",
+      "versionInfo": "1.4.5",
       "packageFileName": "",
       "description": "NerdSSHell — Built for Windows nerds with Linux problems",
       "primaryPackagePurpose": "APPLICATION",
@@ -29,7 +29,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/nerdsshell@1.4.4"
+          "referenceLocator": "pkg:npm/nerdsshell@1.4.5"
         }
       ]
     },
@@ -104,10 +104,10 @@
     },
     {
       "name": "@electron/get",
-      "SPDXID": "SPDXRef-Package-electron.get-5.1.0",
-      "versionInfo": "5.1.0",
+      "SPDXID": "SPDXRef-Package-electron.get-5.1.1",
+      "versionInfo": "5.1.1",
       "packageFileName": "node_modules/@electron/get",
-      "downloadLocation": "https://registry.npmjs.org/@electron/get/-/get-5.1.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@electron/get/-/get-5.1.1.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -115,13 +115,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40electron/get@5.1.0"
+          "referenceLocator": "pkg:npm/%40electron/get@5.1.1"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "de4481b46f0e6dc4d57d76a79b9bd527a52704b115995b1193533ebc6a82b8c055f972c26c962e5907ee97ec88cb41900ec4a52b490712b8841e7ed23e4e049c"
+          "checksumValue": "382e97495357971906d3779ecabdb83f0027fa8984472165655ad43e49ada6072a985d9629d477fd9ee43501bbaffff050d615c37e15b440907c5ab6fefc138e"
         }
       ]
     },
@@ -311,10 +311,10 @@
     },
     {
       "name": "@isaacs/nonrecursive-glob-match",
-      "SPDXID": "SPDXRef-Package-isaacs.nonrecursive-glob-match-1.1.0",
-      "versionInfo": "1.1.0",
+      "SPDXID": "SPDXRef-Package-isaacs.nonrecursive-glob-match-1.1.11",
+      "versionInfo": "1.1.11",
       "packageFileName": "node_modules/@isaacs/nonrecursive-glob-match",
-      "downloadLocation": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.11.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BlueOak-1.0.0",
@@ -322,13 +322,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0"
+          "referenceLocator": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.11"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "18f9bf0dbbe4e512e68519f15c86bb9d3a4ad31b65e04d308f432c96cb8d889d45211394fb6fbd960502fdd805ec4cb84025a17c4b20c6294c44c09d1cf7c37f"
+          "checksumValue": "b0ebac0108069dc8ce4d5c3e07817d7d93a2c96e00ceefa230283bcc6392082504e86dcd8182fb1484e4976bdbd6c29b4936d9abeeef6ddf4e62a7068b896cda"
         }
       ]
     },
@@ -380,10 +380,10 @@
     },
     {
       "name": "@noble/hashes",
-      "SPDXID": "SPDXRef-Package-noble.hashes-1.8.0",
-      "versionInfo": "1.8.0",
+      "SPDXID": "SPDXRef-Package-noble.hashes-1.8.2",
+      "versionInfo": "1.8.2",
       "packageFileName": "node_modules/@noble/hashes",
-      "downloadLocation": "https://registry.npmjs.org/@noble/hashes/-/hashes-1.8.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@noble/hashes/-/hashes-1.8.2.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -391,13 +391,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40noble/hashes@1.8.0"
+          "referenceLocator": "pkg:npm/%40noble/hashes@1.8.2"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "8c2b3d95d77b370ce98170c87fa3f7f8dac787dfec0fa0907711f28d023e87feab0cda3cf32a41c71cf8e540ee647cfdaf7b4dcfb37f5489d256855db57108e0"
+          "checksumValue": "562915c88c9dcd38258de46fdb84e6ddd0ba3a553357d99acfa58db5780db175ea496b0b8206794a25518e720eb8f22c702c6957ff0fb33bd15b69a9b1580a04"
         }
       ]
     },
@@ -679,10 +679,10 @@
     },
     {
       "name": "@types/node",
-      "SPDXID": "SPDXRef-Package-types.node-24.19.4",
-      "versionInfo": "24.19.4",
+      "SPDXID": "SPDXRef-Package-types.node-24.19.5",
+      "versionInfo": "24.19.5",
       "packageFileName": "node_modules/@types/node",
-      "downloadLocation": "https://registry.npmjs.org/@types/node/-/node-24.19.4.tgz",
+      "downloadLocation": "https://registry.npmjs.org/@types/node/-/node-24.19.5.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -690,13 +690,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/%40types/node@24.19.4"
+          "referenceLocator": "pkg:npm/%40types/node@24.19.5"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "b34e2876547792c26b2eeed02e2fa975d9162c3d119926dc3fd2ae5a7dbfa3340a029fd8830042ffac7d9098fcc80cd99c63dfc5e3e6ef39bb9f2b153c245a83"
+          "checksumValue": "79cfeb159a805198bf102ed42e50b3fb93c0d4b855c8946e2a8b0d5b1230c6a993065dacdc7acd7c778fc496e83cacf38cf9783cea12a756f46d2cab8f3dac45"
         }
       ]
     },
@@ -1461,10 +1461,10 @@
     },
     {
       "name": "brace-expansion",
-      "SPDXID": "SPDXRef-Package-brace-expansion-5.1.2",
-      "versionInfo": "5.1.2",
+      "SPDXID": "SPDXRef-Package-brace-expansion-5.1.6",
+      "versionInfo": "5.1.6",
       "packageFileName": "node_modules/brace-expansion",
-      "downloadLocation": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.2.tgz",
+      "downloadLocation": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -1472,13 +1472,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/brace-expansion@5.1.2"
+          "referenceLocator": "pkg:npm/brace-expansion@5.1.6"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "10b858dc911eac805b8605beae1d3ff2096464068caa7d71dc102fa77c9350b4841a8ccc2bfe4f4fa59374182c76f26ac309afecc01034ec9d7d86ef2b55607f"
+          "checksumValue": "e6510543e974c9cc329d191cedff429f2df63dedad981bc4d86eeab655d1f9b168dbbd23f4dd2fe69503b89403cdbcc53f05631048a3b3bd0531e027bf86ec4b"
         }
       ]
     },
@@ -2450,10 +2450,10 @@
     },
     {
       "name": "electron",
-      "SPDXID": "SPDXRef-Package-electron-45.7.0",
-      "versionInfo": "45.7.0",
+      "SPDXID": "SPDXRef-Package-electron-45.8.2",
+      "versionInfo": "45.8.2",
       "packageFileName": "node_modules/electron",
-      "downloadLocation": "https://registry.npmjs.org/electron/-/electron-45.7.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/electron/-/electron-45.8.2.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2461,13 +2461,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/electron@45.7.0"
+          "referenceLocator": "pkg:npm/electron@45.8.2"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "34b214c6179bd90d2bc3b7f4e3a3eb3662ff65c4b5e8f56addb685352daa0647e7bc1e96d8a41ceaf63169495b9961c795023bcda80b19a8c2c736974700b1c7"
+          "checksumValue": "9bc364d17d1bbe30c1ccc88568e016e7966e2ff05df04efa46959f2822c39d048d724fa9563015c9b2df4807798eee9ba0fa59b1eb4e2a94ecffbfd1343f664d"
         }
       ]
     },
@@ -2956,10 +2956,10 @@
     },
     {
       "name": "form-data",
-      "SPDXID": "SPDXRef-Package-form-data-4.0.6",
-      "versionInfo": "4.0.6",
+      "SPDXID": "SPDXRef-Package-form-data-4.0.7",
+      "versionInfo": "4.0.7",
       "packageFileName": "node_modules/form-data",
-      "downloadLocation": "https://registry.npmjs.org/form-data/-/form-data-4.0.6.tgz",
+      "downloadLocation": "https://registry.npmjs.org/form-data/-/form-data-4.0.7.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -2967,13 +2967,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/form-data@4.0.6"
+          "referenceLocator": "pkg:npm/form-data@4.0.7"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "bca6ad021e129557e06eff98b66862463844309b18a6c1b5636acc42d47e49549bcadb120f5606cc321cac026674579cf3cbbff95a069b19e5fbcd202f5b5109"
+          "checksumValue": "8a1d6685428eebb65489a745cd19d59afb7ef86e61fc2bf3dbe34152bc41f6597ccfcf49dec4e7bf14561573cdb6d094134f976149d69bcceb071db127cf49e6"
         }
       ]
     },
@@ -3117,10 +3117,10 @@
     },
     {
       "name": "glob",
-      "SPDXID": "SPDXRef-Package-glob-14.0.7",
-      "versionInfo": "14.0.7",
+      "SPDXID": "SPDXRef-Package-glob-14.0.9",
+      "versionInfo": "14.0.9",
       "packageFileName": "node_modules/glob",
-      "downloadLocation": "https://registry.npmjs.org/glob/-/glob-14.0.7.tgz",
+      "downloadLocation": "https://registry.npmjs.org/glob/-/glob-14.0.9.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BlueOak-1.0.0",
@@ -3128,22 +3128,22 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/glob@14.0.7"
+          "referenceLocator": "pkg:npm/glob@14.0.9"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "a1bf0fd156f212370b1b6c9c3589b3621663eb992470de5beedb799a81a14eadeb917b6e53c301fa2d062333ed2e7487545d8390ae0cfa7411a230efb0e19527"
+          "checksumValue": "6ffe969e9e3861a0d612382c51db8f78eab65ffd7f66f851a523b0288e7e4290ad2ca1a90b274c5ee4037268aa14e568b133a823e83bbd7c19ae6a73f5b53d2f"
         }
       ]
     },
     {
       "name": "global-agent",
-      "SPDXID": "SPDXRef-Package-global-agent-4.1.8",
-      "versionInfo": "4.1.8",
+      "SPDXID": "SPDXRef-Package-global-agent-4.1.11",
+      "versionInfo": "4.1.11",
       "packageFileName": "node_modules/global-agent",
-      "downloadLocation": "https://registry.npmjs.org/global-agent/-/global-agent-4.1.8.tgz",
+      "downloadLocation": "https://registry.npmjs.org/global-agent/-/global-agent-4.1.11.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BSD-3-Clause",
@@ -3151,13 +3151,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/global-agent@4.1.8"
+          "referenceLocator": "pkg:npm/global-agent@4.1.11"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "c3477dba46ba86574957ce5f623fc5b0a36c1a850d43326259d53159861b2251d95686448726c524ee1796427aba1006daacad31f34ec8b84df334315d88df8e"
+          "checksumValue": "40d4fee812ead1a9782be16c39dfe961d535e9473d5ab4fd4d5d0939ce5c6e796af28bafad14ff8b360c1ba2c3718c541b158d9cc414618167ea2b6351285846"
         }
       ]
     },
@@ -3646,10 +3646,10 @@
     },
     {
       "name": "js-yaml",
-      "SPDXID": "SPDXRef-Package-js-yaml-4.3.2",
-      "versionInfo": "4.3.2",
+      "SPDXID": "SPDXRef-Package-js-yaml-4.3.3",
+      "versionInfo": "4.3.3",
       "packageFileName": "node_modules/js-yaml",
-      "downloadLocation": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz",
+      "downloadLocation": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -3657,13 +3657,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/js-yaml@4.3.2"
+          "referenceLocator": "pkg:npm/js-yaml@4.3.3"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "48534ebd227e0e07fff409fdd38631f828129483c2908a5aa38aa8e7596979edb94c845e8dd1f7ae1478119306a0dc77fd33f73bec335ae893165e2ca9b96dcc"
+          "checksumValue": "05af2a0ac357c6f7e7189c84c5bab0b2d9f9205c2af170b61e4cd69896acb6d0f2d01fb00cf859e827f0712a5251c8230a189cf1504f406d32ba6161a1f4f4ad"
         }
       ]
     },
@@ -4014,10 +4014,10 @@
     },
     {
       "name": "minimatch",
-      "SPDXID": "SPDXRef-Package-minimatch-11.0.10",
-      "versionInfo": "11.0.10",
+      "SPDXID": "SPDXRef-Package-minimatch-11.0.23",
+      "versionInfo": "11.0.23",
       "packageFileName": "node_modules/minimatch",
-      "downloadLocation": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+      "downloadLocation": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.23.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BlueOak-1.0.0",
@@ -4025,13 +4025,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/minimatch@11.0.10"
+          "referenceLocator": "pkg:npm/minimatch@11.0.23"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "2f7fdc8e143913a95fb74542a7fda63b721cef8467bad2b2debcfb886c29ffac3584a70edbada0dab6df69c172c3a7818a0e4e748d27bb93e9b80d3f590b3d4f"
+          "checksumValue": "5878b274ac94e59c8efcecaedc2be0cf1fcfe86c61f01ec679ff5ff80a6b90e295c8590216ec4fc6f7f5cc21b5454890d5790a20da9acd10ada504968009b81f"
         }
       ]
     },
@@ -4152,10 +4152,10 @@
     },
     {
       "name": "node-abi",
-      "SPDXID": "SPDXRef-Package-node-abi-4.43.0",
-      "versionInfo": "4.43.0",
+      "SPDXID": "SPDXRef-Package-node-abi-4.45.0",
+      "versionInfo": "4.45.0",
       "packageFileName": "node_modules/node-abi",
-      "downloadLocation": "https://registry.npmjs.org/node-abi/-/node-abi-4.43.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/node-abi/-/node-abi-4.45.0.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -4163,13 +4163,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/node-abi@4.43.0"
+          "referenceLocator": "pkg:npm/node-abi@4.45.0"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "b1ecb95cfa0627654109cc2d1e1bf049b30c918bd7caf6649fe1631eca058a3ddb7168c944de3edd9b7b1ac64e92067c27499a245096b18b6b6a564325542772"
+          "checksumValue": "920ea0607a0cddab2a560ce39de64c42435a4c07cea9ae916351a845bca34406b58aca7b6e89f10df7f727b768196cbecd4e3c1aaaaf513fe1d181bef50b0a6f"
         }
       ]
     },
@@ -4267,10 +4267,10 @@
     },
     {
       "name": "undici",
-      "SPDXID": "SPDXRef-Package-undici-6.29.1",
-      "versionInfo": "6.29.1",
+      "SPDXID": "SPDXRef-Package-undici-6.29.2",
+      "versionInfo": "6.29.2",
       "packageFileName": "node_modules/node-gyp/node_modules/undici",
-      "downloadLocation": "https://registry.npmjs.org/undici/-/undici-6.29.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/undici/-/undici-6.29.2.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -4278,13 +4278,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/undici@6.29.1"
+          "referenceLocator": "pkg:npm/undici@6.29.2"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "12f46552dfd0a8012f5dd41e44c6147f0390b1fce90f3b7292b1b6a3018413fac1381a18bfdb85dfd673b0d0e1e254c51e14ebd973998ca91882e783d7666618"
+          "checksumValue": "0be5268f28485fa93d32daf756dc683d4e859b1578e0c4845ffcbf4d2246ebb3a400061dac253205ff55f561867a38a72a6ff1def8fd098093985e4d57472adb"
         }
       ]
     },
@@ -4359,10 +4359,10 @@
     },
     {
       "name": "tar",
-      "SPDXID": "SPDXRef-Package-tar-8.1.0",
-      "versionInfo": "8.1.0",
+      "SPDXID": "SPDXRef-Package-tar-8.2.1",
+      "versionInfo": "8.2.1",
       "packageFileName": "node_modules/node-tar",
-      "downloadLocation": "https://registry.npmjs.org/tar/-/tar-8.1.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/tar/-/tar-8.2.1.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BlueOak-1.0.0",
@@ -4370,13 +4370,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/tar@8.1.0"
+          "referenceLocator": "pkg:npm/tar@8.2.1"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "d10b026b4e3093485d74458ce2148d32d81ec2182f1535be2b330a273b122063b6fec9c45b2683f6cef6a7d22cf125c7bdb77ab318c89f3cd3dfdff2c4e5934f"
+          "checksumValue": "504140ff516f0592437ed263aa783e68d1a68c23a7a3d90a83676929e5c31709f4f02c0f09f90f3ac563d42840062303b3f04c3ef44ca35d4a02c280c61f82e4"
         }
       ]
     },
@@ -4566,10 +4566,10 @@
     },
     {
       "name": "lru-cache",
-      "SPDXID": "SPDXRef-Package-lru-cache-11.5.4",
-      "versionInfo": "11.5.4",
+      "SPDXID": "SPDXRef-Package-lru-cache-11.6.6",
+      "versionInfo": "11.6.6",
       "packageFileName": "node_modules/path-scurry/node_modules/lru-cache",
-      "downloadLocation": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.4.tgz",
+      "downloadLocation": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.6.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BlueOak-1.0.0",
@@ -4577,13 +4577,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/lru-cache@11.5.4"
+          "referenceLocator": "pkg:npm/lru-cache@11.6.6"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "07c9c90938bc26e49a0c1834b4176722657a8f93b60976aa29f763db86530856f28af37c299d99f912f76878f02407cbbad0fd70d9ce6c6e122205b880cb9f8b"
+          "checksumValue": "1decabee353a981487ece1e26eb4ababd62a9c66d6988a18a49806c2186dfb96ca0511cad723cd7ff38593ed4c9d64dec080f522800b06a72d72d7b9cefbbf2b"
         }
       ]
     },
@@ -4653,6 +4653,29 @@
         {
           "algorithm": "SHA512",
           "checksumValue": "57d90ecda22dc0382a96bca15f2b10b005d410a8b93bb92a59468fddd5c8ecc2ef90fa9658c6f8c156f5400b6610308a23e5c800836c66834a30517bb196f57a"
+        }
+      ]
+    },
+    {
+      "name": "@noble/hashes",
+      "SPDXID": "SPDXRef-Package-noble.hashes-1.8.0",
+      "versionInfo": "1.8.0",
+      "packageFileName": "node_modules/pkijs/node_modules/@noble/hashes",
+      "downloadLocation": "https://registry.npmjs.org/@noble/hashes/-/hashes-1.8.0.tgz",
+      "filesAnalyzed": false,
+      "homepage": "NOASSERTION",
+      "licenseDeclared": "MIT",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:npm/%40noble/hashes@1.8.0"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA512",
+          "checksumValue": "8c2b3d95d77b370ce98170c87fa3f7f8dac787dfec0fa0907711f28d023e87feab0cda3cf32a41c71cf8e540ee647cfdaf7b4dcfb37f5489d256855db57108e0"
         }
       ]
     },
@@ -5164,10 +5187,10 @@
     },
     {
       "name": "sax",
-      "SPDXID": "SPDXRef-Package-sax-1.6.1",
-      "versionInfo": "1.6.1",
+      "SPDXID": "SPDXRef-Package-sax-1.8.1",
+      "versionInfo": "1.8.1",
       "packageFileName": "node_modules/sax",
-      "downloadLocation": "https://registry.npmjs.org/sax/-/sax-1.6.1.tgz",
+      "downloadLocation": "https://registry.npmjs.org/sax/-/sax-1.8.1.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "BlueOak-1.0.0",
@@ -5175,13 +5198,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/sax@1.6.1"
+          "referenceLocator": "pkg:npm/sax@1.8.1"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "e36b415702d69da42f5b9cdce076d9ad3b9671c1020997c18bdd850eec2dab16ac1fe25b3c1dff14e29bd66db6d8ae364785b1bb1cf332c4ecc1fce0b52bbae1"
+          "checksumValue": "79e4df61e36ac79ab05669d5723adeab3291d2d23ba3f79320a4845230f75b08ded639e3334b494afb78b82827dc7b976c17bb802e7cb0684c92517ab8248ea5"
         }
       ]
     },
@@ -5371,10 +5394,10 @@
     },
     {
       "name": "ssh2",
-      "SPDXID": "SPDXRef-Package-ssh2-1.17.0",
-      "versionInfo": "1.17.0",
+      "SPDXID": "SPDXRef-Package-ssh2-2.0.0",
+      "versionInfo": "2.0.0",
       "packageFileName": "node_modules/ssh2",
-      "downloadLocation": "https://registry.npmjs.org/ssh2/-/ssh2-1.17.0.tgz",
+      "downloadLocation": "https://registry.npmjs.org/ssh2/-/ssh2-2.0.0.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
@@ -5382,13 +5405,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/ssh2@1.17.0"
+          "referenceLocator": "pkg:npm/ssh2@2.0.0"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "c0f95d0a4ddab226c08d0fe4ce259042dd568773e00c5a42d17a70725cca71d4f5bea97a29e6317f92c8b789e516451e47c5aea6160c2aa500e7a5f8ae36df81"
+          "checksumValue": "1daf8a685141dde524b9eef5d6cf34c8e77eedd0669d04109e45c8a684ad4ff15aef821f4258545781cb4fc5dff305d5863627cc60d22d2ce98e52292e555189"
         }
       ]
     },
@@ -5762,10 +5785,10 @@
     },
     {
       "name": "undici",
-      "SPDXID": "SPDXRef-Package-undici-7.30.3",
-      "versionInfo": "7.30.3",
+      "SPDXID": "SPDXRef-Package-undici-7.30.5",
+      "versionInfo": "7.30.5",
       "packageFileName": "node_modules/undici",
-      "downloadLocation": "https://registry.npmjs.org/undici/-/undici-7.30.3.tgz",
+      "downloadLocation": "https://registry.npmjs.org/undici/-/undici-7.30.5.tgz",
       "filesAnalyzed": false,
       "homepage": "NOASSERTION",
       "licenseDeclared": "MIT",
@@ -5773,13 +5796,13 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/undici@7.30.3"
+          "referenceLocator": "pkg:npm/undici@7.30.5"
         }
       ],
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "6656fe41dcc45b7fa3dd8b791b2032702ee714786b19069984ad02eb9596b254ef121d75b0ddc6e4490191ba05b7e75c359106485b8add7a034aae98aa65e8e5"
+          "checksumValue": "8b743bcf2a95faa3b0552594b482ebd265d342dd2851ebc5a1b6f208a890d8c64a818b9f6de978f91b5d4dc7ef16df3d83490868b913cee62c35936b50d9f01c"
         }
       ]
     },
@@ -6207,10 +6230,10 @@
     },
     {
       "name": "Electron Windows x64 runtime",
-      "SPDXID": "SPDXRef-Electron-Runtime-45.7.0-win32-x64",
-      "versionInfo": "45.7.0",
-      "packageFileName": "electron-v45.7.0-win32-x64.zip",
-      "downloadLocation": "https://github.com/electron/electron/releases/download/v45.7.0/electron-v45.7.0-win32-x64.zip",
+      "SPDXID": "SPDXRef-Electron-Runtime-45.8.2-win32-x64",
+      "versionInfo": "45.8.2",
+      "packageFileName": "electron-v45.8.2-win32-x64.zip",
+      "downloadLocation": "https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip",
       "filesAnalyzed": false,
       "primaryPackagePurpose": "APPLICATION",
       "licenseDeclared": "NOASSERTION",
@@ -6218,133 +6241,133 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "911cf1d9f6f0af55971f53a3e316b5c22706eaba6c54095f976446932c3cfd82"
+          "checksumValue": "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:generic/electron@45.7.0?arch=x64&os=windows"
+          "referenceLocator": "pkg:generic/electron@45.8.2?arch=x64&os=windows"
         }
       ],
-      "sourceInfo": "Official Electron distribution: Node.js 24.23.0, Chromium 156.0.8078.129; electron.exe SHA-256 ec4ab5bd768c11b5aa5768faabe122ccd007ebb17718c8280cff4b5c608bbe7e. npm electron@45.7.0 is the separate launcher/download wrapper."
+      "sourceInfo": "Official Electron distribution: Node.js 24.24.0, Chromium 156.0.8078.159; electron.exe SHA-256 6c5e608d5ad6aabc47d95d1ff1769187f511c8d25a3c825ea8c06f47a2063391. npm electron@45.8.2 is the separate launcher/download wrapper."
     }
   ],
   "relationships": [
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DESCRIBES"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.xterm-6.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.addon-fit-0.11.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.addon-search-0.16.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-ssh2-1.17.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "spdxElementId": "SPDXRef-Package-ssh2-2.0.0",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-pty-1.2.0-beta.19",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-electron.asar-4.3.4",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-electron.fuses-2.1.3",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-electron-45.7.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "spdxElementId": "SPDXRef-Package-electron-45.8.2",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-electron-builder-26.18.1",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-resedit-3.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-nerdsshell.build-rimraf-1.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-nerdsshell.build-tar-1.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-nerdsshell.node-gyp-glob-1.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.4",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-glob-14.0.7",
+      "spdxElementId": "SPDXRef-Package-glob-14.0.9",
       "relatedSpdxElement": "SPDXRef-Package-electron.asar-4.3.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-minimatch-11.0.10",
+      "spdxElementId": "SPDXRef-Package-minimatch-11.0.23",
       "relatedSpdxElement": "SPDXRef-Package-electron.asar-4.3.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-debug-4.4.3",
-      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.0",
+      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-env-paths-3.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.0",
+      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-graceful-fs-4.2.12",
-      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.0",
+      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-progress-2.0.3",
-      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.0",
+      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-semver-7.8.6",
-      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.0",
+      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-sumchecker-3.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.0",
+      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.1",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-undici-7.30.3",
-      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.0",
+      "spdxElementId": "SPDXRef-Package-undici-7.30.5",
+      "relatedSpdxElement": "SPDXRef-Package-electron.get-5.1.1",
       "relationshipType": "OPTIONAL_DEPENDENCY_OF"
     },
     {
@@ -6423,7 +6446,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-node-abi-4.43.0",
+      "spdxElementId": "SPDXRef-Package-node-abi-4.45.0",
       "relatedSpdxElement": "SPDXRef-Package-electron.rebuild-4.2.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -6468,7 +6491,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-minimatch-11.0.10",
+      "spdxElementId": "SPDXRef-Package-minimatch-11.0.23",
       "relatedSpdxElement": "SPDXRef-Package-electron.universal-2.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -6643,7 +6666,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-types.node-24.19.4",
+      "spdxElementId": "SPDXRef-Package-types.node-24.19.5",
       "relatedSpdxElement": "SPDXRef-Package-types.cacheable-request-6.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -6658,22 +6681,22 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-types.node-24.19.4",
+      "spdxElementId": "SPDXRef-Package-types.node-24.19.5",
       "relatedSpdxElement": "SPDXRef-Package-types.fs-extra-9.0.13",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-types.node-24.19.4",
+      "spdxElementId": "SPDXRef-Package-types.node-24.19.5",
       "relatedSpdxElement": "SPDXRef-Package-types.keyv-3.1.4",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-undici-types-7.24.6",
-      "relatedSpdxElement": "SPDXRef-Package-types.node-24.19.4",
+      "relatedSpdxElement": "SPDXRef-Package-types.node-24.19.5",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-types.node-24.19.4",
+      "spdxElementId": "SPDXRef-Package-types.node-24.19.5",
       "relatedSpdxElement": "SPDXRef-Package-types.responselike-1.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -6753,7 +6776,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-noble.hashes-1.8.0",
+      "spdxElementId": "SPDXRef-Package-noble.hashes-1.8.2",
       "relatedSpdxElement": "SPDXRef-Package-app-builder-lib-26.18.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -6848,7 +6871,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-js-yaml-4.3.2",
+      "spdxElementId": "SPDXRef-Package-js-yaml-4.3.3",
       "relatedSpdxElement": "SPDXRef-Package-app-builder-lib-26.18.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -6863,7 +6886,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-minimatch-11.0.10",
+      "spdxElementId": "SPDXRef-Package-minimatch-11.0.23",
       "relatedSpdxElement": "SPDXRef-Package-app-builder-lib-26.18.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -6988,7 +7011,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-global-agent-4.1.8",
+      "spdxElementId": "SPDXRef-Package-global-agent-4.1.11",
       "relatedSpdxElement": "SPDXRef-Package-electron.get-3.1.0",
       "relationshipType": "OPTIONAL_DEPENDENCY_OF"
     },
@@ -7044,7 +7067,7 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-balanced-match-4.0.4",
-      "relatedSpdxElement": "SPDXRef-Package-brace-expansion-5.1.2",
+      "relatedSpdxElement": "SPDXRef-Package-brace-expansion-5.1.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -7088,7 +7111,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-js-yaml-4.3.2",
+      "spdxElementId": "SPDXRef-Package-js-yaml-4.3.3",
       "relatedSpdxElement": "SPDXRef-Package-builder-util-26.18.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -7123,7 +7146,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-sax-1.6.1",
+      "spdxElementId": "SPDXRef-Package-sax-1.8.1",
       "relatedSpdxElement": "SPDXRef-Package-builder-util-runtime-9.7.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -7323,7 +7346,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-js-yaml-4.3.2",
+      "spdxElementId": "SPDXRef-Package-js-yaml-4.3.3",
       "relatedSpdxElement": "SPDXRef-Package-dmg-builder-26.18.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -7359,17 +7382,17 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-electron-internal.extract-zip-1.0.11",
-      "relatedSpdxElement": "SPDXRef-Package-electron-45.7.0",
+      "relatedSpdxElement": "SPDXRef-Package-electron-45.8.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-electron.get-5.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-electron-45.7.0",
+      "spdxElementId": "SPDXRef-Package-electron.get-5.1.1",
+      "relatedSpdxElement": "SPDXRef-Package-electron-45.8.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-types.node-24.19.4",
-      "relatedSpdxElement": "SPDXRef-Package-electron-45.7.0",
+      "spdxElementId": "SPDXRef-Package-types.node-24.19.5",
+      "relatedSpdxElement": "SPDXRef-Package-electron-45.8.2",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -7463,7 +7486,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-form-data-4.0.6",
+      "spdxElementId": "SPDXRef-Package-form-data-4.0.7",
       "relatedSpdxElement": "SPDXRef-Package-electron-publish-26.18.1",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -7579,27 +7602,27 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-asynckit-0.4.0",
-      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.6",
+      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-combined-stream-1.0.8",
-      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.6",
+      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-es-set-tostringtag-2.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.6",
+      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-hasown-2.0.4",
-      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.6",
+      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-mime-types-2.1.35",
-      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.6",
+      "relatedSpdxElement": "SPDXRef-Package-form-data-4.0.7",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -7683,38 +7706,38 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-minimatch-11.0.10",
-      "relatedSpdxElement": "SPDXRef-Package-glob-14.0.7",
+      "spdxElementId": "SPDXRef-Package-minimatch-11.0.23",
+      "relatedSpdxElement": "SPDXRef-Package-glob-14.0.9",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-minipass-7.1.3",
-      "relatedSpdxElement": "SPDXRef-Package-glob-14.0.7",
+      "relatedSpdxElement": "SPDXRef-Package-glob-14.0.9",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-path-scurry-3.0.3",
-      "relatedSpdxElement": "SPDXRef-Package-glob-14.0.7",
+      "relatedSpdxElement": "SPDXRef-Package-glob-14.0.9",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-globalthis-1.0.4",
-      "relatedSpdxElement": "SPDXRef-Package-global-agent-4.1.8",
+      "relatedSpdxElement": "SPDXRef-Package-global-agent-4.1.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-matcher-4.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-global-agent-4.1.8",
+      "relatedSpdxElement": "SPDXRef-Package-global-agent-4.1.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-semver-7.8.6",
-      "relatedSpdxElement": "SPDXRef-Package-global-agent-4.1.8",
+      "relatedSpdxElement": "SPDXRef-Package-global-agent-4.1.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-serialize-error-8.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-global-agent-4.1.8",
+      "relatedSpdxElement": "SPDXRef-Package-global-agent-4.1.11",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -7849,7 +7872,7 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-argparse-2.0.1",
-      "relatedSpdxElement": "SPDXRef-Package-js-yaml-4.3.2",
+      "relatedSpdxElement": "SPDXRef-Package-js-yaml-4.3.3",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -7883,13 +7906,13 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-isaacs.nonrecursive-glob-match-1.1.0",
-      "relatedSpdxElement": "SPDXRef-Package-minimatch-11.0.10",
+      "spdxElementId": "SPDXRef-Package-isaacs.nonrecursive-glob-match-1.1.11",
+      "relatedSpdxElement": "SPDXRef-Package-minimatch-11.0.23",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-brace-expansion-5.1.2",
-      "relatedSpdxElement": "SPDXRef-Package-minimatch-11.0.10",
+      "spdxElementId": "SPDXRef-Package-brace-expansion-5.1.6",
+      "relatedSpdxElement": "SPDXRef-Package-minimatch-11.0.23",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -7899,7 +7922,7 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-semver-7.8.6",
-      "relatedSpdxElement": "SPDXRef-Package-node-abi-4.43.0",
+      "relatedSpdxElement": "SPDXRef-Package-node-abi-4.45.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -7948,7 +7971,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-undici-6.29.1",
+      "spdxElementId": "SPDXRef-Package-undici-6.29.2",
       "relatedSpdxElement": "SPDXRef-Package-node-gyp-12.4.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -7983,7 +8006,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-lru-cache-11.5.4",
+      "spdxElementId": "SPDXRef-Package-lru-cache-11.6.6",
       "relatedSpdxElement": "SPDXRef-Package-path-scurry-3.0.3",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -8164,22 +8187,22 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-asn1-0.2.6",
-      "relatedSpdxElement": "SPDXRef-Package-ssh2-1.17.0",
+      "relatedSpdxElement": "SPDXRef-Package-ssh2-2.0.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-bcrypt-pbkdf-1.0.2",
-      "relatedSpdxElement": "SPDXRef-Package-ssh2-1.17.0",
+      "relatedSpdxElement": "SPDXRef-Package-ssh2-2.0.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-cpu-features-0.0.10",
-      "relatedSpdxElement": "SPDXRef-Package-ssh2-1.17.0",
+      "relatedSpdxElement": "SPDXRef-Package-ssh2-2.0.0",
       "relationshipType": "OPTIONAL_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-nan-2.30.0",
-      "relatedSpdxElement": "SPDXRef-Package-ssh2-1.17.0",
+      "relatedSpdxElement": "SPDXRef-Package-ssh2-2.0.0",
       "relationshipType": "OPTIONAL_DEPENDENCY_OF"
     },
     {
@@ -8218,7 +8241,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-tar-8.1.0",
+      "spdxElementId": "SPDXRef-Package-tar-8.2.1",
       "relatedSpdxElement": "SPDXRef-Package-nerdsshell.build-tar-1.0.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -8248,7 +8271,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-glob-14.0.7",
+      "spdxElementId": "SPDXRef-Package-glob-14.0.9",
       "relatedSpdxElement": "SPDXRef-Package-nerdsshell.node-gyp-glob-1.0.0",
       "relationshipType": "DEPENDENCY_OF"
     },
@@ -8383,8 +8406,8 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-nerdsshell-1.4.4",
-      "relatedSpdxElement": "SPDXRef-Electron-Runtime-45.7.0-win32-x64",
+      "spdxElementId": "SPDXRef-Package-nerdsshell-1.4.5",
+      "relatedSpdxElement": "SPDXRef-Electron-Runtime-45.8.2-win32-x64",
       "relationshipType": "DEPENDS_ON"
     }
   ]

@@ -21,14 +21,14 @@ const installerRequire = createRequire(require.resolve('electron-winstaller'));
 const { FileMatcher, getNodeModuleFileMatcher, copyFiles } = builderRequire('./fileMatcher');
 const glob = asarRequire('glob');
 
-test('source builds reject Node releases predating the November security fixes', () => {
+test('source builds reject Node releases predating the December security fixes', () => {
   const { satisfies } = require('semver');
   assert.equal(metadata.devEngines.runtime.version, metadata.engines.node);
   assert.equal(metadata.devEngines.runtime.onFail, 'error');
-  for (const version of ['22.23.5', '22.24.0', '24.22.3', '24.23.0']) {
+  for (const version of ['22.24.0', '22.24.1', '24.24.0', '24.24.1']) {
     assert.equal(satisfies(version, metadata.engines.node), true, version);
   }
-  for (const version of ['20.20.0', '22.23.4', '24.22.1', '24.22.2', '22.23.5-rc.1', '24.22.3-rc.1', '23.0.0', '25.0.0', '26.13.1']) {
+  for (const version of ['20.20.0', '22.23.5', '24.22.3', '24.23.0', '22.24.0-rc.1', '24.24.0-rc.1', '23.0.0', '25.0.0', '26.13.1']) {
     assert.equal(satisfies(version, metadata.engines.node), false, version);
   }
 });
@@ -251,7 +251,7 @@ test('builder applies production source, native exclusion and ASAR unpack rules'
     'node_modules/node-pty/prebuilds/win32-x64/conpty/OpenConsole.exe': true,
     'node_modules/node-pty/lib/index.js': true,
     'node_modules/ssh2/lib/client.js': true,
-    'node_modules/ssh2/util/pagent.exe': true
+    'node_modules/ssh2/util/pagent.exe': false
   };
   writeFiles(source, Object.fromEntries(Object.keys({ ...sourceCases, ...nativeCases }).map(name => [name, 'synthetic ' + name])));
   const mainMatcher = new FileMatcher(source, destination, value => value, metadata.build.files);
@@ -271,8 +271,7 @@ test('builder applies production source, native exclusion and ASAR unpack rules'
   const unpacked = new Set([
     'node_modules/node-pty/prebuilds/win32-x64/conpty.node',
     'node_modules/node-pty/prebuilds/win32-x64/conpty/conpty.dll',
-    'node_modules/node-pty/prebuilds/win32-x64/conpty/OpenConsole.exe',
-    'node_modules/ssh2/util/pagent.exe'
+    'node_modules/node-pty/prebuilds/win32-x64/conpty/OpenConsole.exe'
   ]);
   for (const [relative, expected] of Object.entries(nativeCases)) {
     const filename = path.join(source, ...relative.split('/'));

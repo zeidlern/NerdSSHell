@@ -141,7 +141,7 @@ test('manual checks can re-offer a deferred preview without downloading it again
   const { updater, calls } = fixture({ offer: () => ++offers === 2 });
   await updater.check();
   await updater.check();
-  assert.deepEqual(calls, ['metadata', 'download', 'mark-download', 'verify-path', 'verify-image', 'verify-path', 'offer']);
+  assert.deepEqual(calls, ['metadata', 'download', 'mark-download', 'verify-path', 'verify-image', 'verify-path', 'offer', 'metadata']);
   await updater.check({ manual: true });
   assert.deepEqual(calls.slice(-7), ['metadata', 'verify-bytes', 'verify-path', 'offer', 'verify-bytes', 'verify-path', 'open']);
   assert.equal(calls.filter(call => call === 'download').length, 1);
@@ -281,4 +281,13 @@ test('cancel waits for an already initiated opener and removes the image only if
     await cancellation;
     assert.equal(calls.at(-1), result === '' ? 'open' : 'cleanup');
   }
+});
+
+test('periodic discovery honors Not Now but offers a newly published version', async () => {
+ let latest = release, offers = 0;
+ const { updater, calls } = fixture({ readMetadata: () => latest, offer: () => { offers++; return false; } });
+ await updater.check(); await updater.check();
+ assert.equal(offers, 1); assert.equal(calls.filter(c => c === 'metadata').length, 2); assert.equal(calls.filter(c => c === 'download').length, 1);
+ latest = { ...release, version: '1.3.3', releaseId: 3 }; await updater.check();
+ assert.equal(offers, 2); assert.equal(calls.filter(c => c === 'download').length, 2); await updater.cancel();
 });

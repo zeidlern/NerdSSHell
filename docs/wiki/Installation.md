@@ -18,7 +18,7 @@ The preview requires an Apple Silicon Mac. Its [Electron runtime requires macOS 
 
 Open the arm64 disk image and drag NerdSSHell to Applications. For a browser download, check the image against the release's published SHA-256. The Mac preview is ad hoc signed and has no Apple notarization. macOS Gatekeeper may block it.
 
-Starting with 1.4.0, NerdSSHell checks at launch and downloads a newer Apple Silicon preview in the background. You can also choose **NerdSSHell → Check for Updates…**. After the disk image passes verification, choose **Open Disk Image**. Save notes and finish local or Standard SSH work before quitting NerdSSHell and replacing it in Applications. If you're using 1.3.0, download and install 1.4.0 manually once to enable these checks.
+Starting with 1.4.0, NerdSSHell checks at launch and downloads a newer Apple Silicon preview in the background. Starting with 1.4.6, it checks every hour while open and does not repeatedly offer a dismissed version. You can also choose **NerdSSHell → Check for Updates…**. After the disk image passes verification, choose **Open Disk Image**. Save notes and finish local or Standard SSH work before quitting NerdSSHell and replacing it in Applications. If you're using 1.3.0, download and install 1.4.0 manually once to enable these checks.
 
 The Mac stores its profile under `~/Library/Application Support/nerdsshell`. To use the same servers on both computers, add the connections on the Mac, verify the host fingerprints and select the private keys at their Mac paths. Re-enter remembered Windows passwords. Connect to the same SSH account and tmux socket to discover existing Persistent sessions.
 
@@ -127,9 +127,9 @@ For rollback, stop and retain both the old backup and current data. Install only
 
 Use **Windows Settings > Apps > Installed apps > NerdSSHell > Uninstall**. Save notes and close local work first. The configured uninstaller preserves application data. That is useful for reinstalling, but it is not a privacy wipe. Review and remove retained data/backups separately after confirming you no longer need them. Uninstalling the Windows app does not itself delete server-side tmux sessions; never terminate remote jobs merely to remove a local installation.
 
-## Startup upgrades (1.1.0 and later)
+## Automatic update checks (1.1.0 and later)
 
-Packaged Windows x64 launches check the latest published stable release on the official GitHub repository. If newer, choose **Upgrade** or **Not now**. Not now downloads nothing; the next startup can check again. Source, SDK and debugging acceptance launches do not run this check.
+Packaged Windows x64 launches check the latest published stable release on the official GitHub repository. Starting with 1.4.6, they also check every hour while open. If newer, choose **Upgrade** or **Not now**. Not now downloads nothing and dismisses that version for this session; a newer release can still be offered. Source, SDK and debugging acceptance launches do not run this check.
 
 Upgrade downloads the matching installer, verifies its size and published SHA-256, then uses normal quitting. Unsaved notes and Standard/local console consequences still require their existing confirmations; canceling them cancels the upgrade. Persistent remote work remains running. The helper waits for the app to exit, refuses reopened/other app instances, installs into the exact registered current directory and reopens the new version. Separate custom data directories are retained; ambiguous registrations or unsafe data/install overlaps require a manual upgrade.
 

@@ -44,7 +44,7 @@ NerdSSHell 1.0.2 in dark mode, using disposable demo connections and sample term
 
 Desktop builds target **Windows 11 x64** and **Apple Silicon macOS**. Packaged builds include their runtime and run without Node.js, Git or Codex.
 
-Starting with 1.1.0, packaged Windows launches offer a verified upgrade when a newer stable GitHub release is published. Upgrade is optional; quitting still confirms unsaved notes and nonpersistent work.
+Packaged Windows builds offer a verified upgrade when a newer stable GitHub release is published. Starting with 1.4.6, NerdSSHell checks at launch and every hour while open; choosing **Not now** dismisses that version for the current session, but a newer version can still be offered. Upgrade is optional; quitting still confirms unsaved notes and nonpersistent work.
 
 Versions through 1.2.3 require a manual installer download to receive the updater repair in 1.2.4. Once installed, later upgrades use the corrected download path.
 
@@ -54,7 +54,7 @@ Versions 1.2.10 and 1.2.11 can finish downloading an update, then report “Wind
 
 Download Windows installers from [GitHub Releases](https://github.com/zeidlern/NerdSSHell/releases). Each release identifies available assets, checksums, signing status and known limitations. If a release contains only source archives, use the source-build instructions below. Check the exact asset's checksum and publisher status before installing; an unsigned build has no verified publisher identity. See [installation, upgrades and removal](docs/wiki/Installation.md).
 
-Starting with 1.4.0, the Apple Silicon preview checks for updates at launch and downloads the matching disk image in the background. Use **NerdSSHell → Check for Updates…** to check on demand. After verification, choose **Open Disk Image**, then quit NerdSSHell and replace it in Applications. Install 1.4.0 manually once to enable these checks if you're on 1.3.0. See [macOS installation and source builds](docs/wiki/Installation.md#macos-apple-silicon).
+The Apple Silicon preview checks for updates at launch and, starting with 1.4.6, every hour while open. It downloads the matching disk image in the background and does not repeatedly offer a dismissed version. Use **NerdSSHell → Check for Updates…** to check on demand. After verification, choose **Open Disk Image**, then quit NerdSSHell and replace it in Applications. Install 1.4.0 manually once to enable these checks if you're on 1.3.0. See [macOS installation and source builds](docs/wiki/Installation.md#macos-apple-silicon).
 
 Remote connections require a reachable SSH server. Persistent sessions need **tmux 3.2 or newer**; file transfer needs the server's SFTP subsystem. Local consoles work without a server.
 

@@ -205,8 +205,8 @@ function eligibleStartup({ packaged, platform, arch, executablePath, debugging, 
   return packaged === true && platform === 'win32' && arch === 'x64' && !debugging && typeof executablePath === 'string' && path.win32.basename(executablePath).toLowerCase() === 'nerdsshell.exe';
 }
 class StartupUpdater {
-  constructor({ fetch, currentVersion, offer, notice, requestQuit, armUpdate, executablePath, userDataDirectory }) {
-    this.options = { fetch, currentVersion, offer, notice, requestQuit, armUpdate, executablePath, userDataDirectory };
+  constructor({ fetch, currentVersion, offer, notice, requestQuit, armUpdate, executablePath, userDataDirectory, quietCheckFailure = false }) {
+    this.options = { fetch, currentVersion, offer, notice, requestQuit, armUpdate, executablePath, userDataDirectory, quietCheckFailure };
     this.controller = new AbortController(); this.started = false; this.ready = null; this.handoff = null; this.committed = false;
   }
   start() {
@@ -216,16 +216,18 @@ class StartupUpdater {
   }
   async run() {
     const options = this.options, signal = this.controller.signal;
+    let approved = false;
     try {
       const release = await readMetadata(options.fetch, options.currentVersion, signal);
       if (!release || signal.aborted || await options.offer(release, signal) !== true || signal.aborted) return;
+      approved = true;
       options.notice('Downloading NerdSSHell ' + release.version + '. The app will restart after verification and any work confirmations.');
       const ready = await downloadInstaller(options.fetch, release, options.currentVersion, signal);
       if (signal.aborted) { ready.cleanup(); return; }
       this.ready = ready;
       options.requestQuit();
     } catch {
-      if (!signal.aborted) options.notice('The update check or download could not finish. NerdSSHell can keep running; it will check again next startup.');
+      if (!signal.aborted && (approved || !options.quietCheckFailure)) options.notice('The update check or download could not finish. NerdSSHell can keep running; it will check again later.');
     }
   }
   quitAttempt() { if (!this.ready && !this.committed) this.controller.abort(); }

@@ -44,6 +44,7 @@ class MacPreviewUpdater {
     this.active = null;
     this.deferred = null;
     this.openedVersion = null;
+    this.dismissedVersion = null;
   }
 
   check({ manual = false } = {}) {
@@ -63,7 +64,6 @@ class MacPreviewUpdater {
   async run(flight) {
     const signal = flight.controller.signal;
     const { fetch, currentVersion, offer, notice, openImage } = this.options;
-    if (this.deferred && !flight.manual) return;
     let ready = this.deferred;
     this.deferred = null;
     try {
@@ -77,6 +77,11 @@ class MacPreviewUpdater {
       }
       if (release.version === this.openedVersion) {
         if (flight.manual) notice('You already opened the latest macOS preview disk image.');
+        return;
+      }
+      // Not Now suppresses repeat automatic offers, not discovery of a newer release.
+      if (!flight.manual && release.version === this.dismissedVersion) {
+        if (ready && sameRelease(ready.release, release)) { this.deferred = ready; ready = null; }
         return;
       }
       if (ready && sameRelease(ready.release, release)) {
@@ -100,6 +105,7 @@ class MacPreviewUpdater {
       const approved = await offer(release, signal);
       signal.throwIfAborted();
       if (approved !== true) {
+        this.dismissedVersion = release.version;
         this.deferred = ready;
         ready = null;
         return;

@@ -2,22 +2,22 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "nerdsshell@1.4.5",
-  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.4.5-73d73f20-f8dd-429f-9479-7ff9a648251a",
+  "name": "nerdsshell@1.4.6",
+  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.4.6-1bd70b58-f6f8-4e62-9408-10f2be46cb8e",
   "creationInfo": {
-    "created": "2026-12-25T16:50:59.164Z",
+    "created": "2026-12-27T01:39:17.268Z",
     "creators": [
       "Tool: npm/cli-12.2.3"
     ]
   },
   "documentDescribes": [
-    "SPDXRef-Package-nerdsshell-1.4.5"
+    "SPDXRef-Package-nerdsshell-1.4.6"
   ],
   "packages": [
     {
       "name": "nerdsshell",
-      "SPDXID": "SPDXRef-Package-nerdsshell-1.4.5",
-      "versionInfo": "1.4.5",
+      "SPDXID": "SPDXRef-Package-nerdsshell-1.4.6",
+      "versionInfo": "1.4.6",
       "packageFileName": "",
       "description": "NerdSSHell — Built for Windows nerds with Linux problems",
       "primaryPackagePurpose": "APPLICATION",
@@ -29,7 +29,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/nerdsshell@1.4.5"
+          "referenceLocator": "pkg:npm/nerdsshell@1.4.6"
         }
       ]
     },
@@ -292,32 +292,32 @@
   "relationships": [
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
       "relationshipType": "DESCRIBES"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.xterm-6.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.addon-fit-0.11.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.addon-search-0.16.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-ssh2-2.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-pty-1.2.0-beta.19",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.5",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
@@ -346,7 +346,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-nerdsshell-1.4.5",
+      "spdxElementId": "SPDXRef-Package-nerdsshell-1.4.6",
       "relatedSpdxElement": "SPDXRef-Electron-Runtime-45.8.2-win32-x64",
       "relationshipType": "DEPENDS_ON"
     }

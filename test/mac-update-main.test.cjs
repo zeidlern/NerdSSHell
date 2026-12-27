@@ -43,7 +43,7 @@ function findUpdateItem(items = []) {
 async function fixture(t, settings = {}) {
   const directory = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'nerdsshell-mac-update-main-'));
   const image = path.join(directory, `NerdSSHell-${release.version}-arm64.dmg`);
-  const boot = deferred(), handlers = new Map(), events = [], opened = [], checks = [], controllers = [], errors = [];
+  const boot = deferred(), handlers = new Map(), events = [], opened = [], checks = [], controllers = [], errors = [], timers = [];
   let window, menu;
 
   const app = new EventEmitter();
@@ -145,6 +145,7 @@ async function fixture(t, settings = {}) {
   vm.runInNewContext(source, {
     require: name => {
       if (name === 'electron') return electron;
+      if (name === 'node:timers') return { setInterval(fn, ms) { const timer = { fn, ms, active: true, unref() { this.unrefed = true; } }; timers.push(timer); return timer; }, clearInterval(timer) { timer.active = false; } };
       if (name === './mac-preview-updater.cjs') return { MacPreviewUpdater };
       return actual(name);
     },
@@ -166,7 +167,7 @@ async function fixture(t, settings = {}) {
   }, ...args);
 
   return {
-    app, window, checks, controllers, errors, events, handlers, image, opened, invoke,
+    app, window, checks, controllers, errors, events, handlers, image, opened, invoke, timers,
     updateItem: () => findUpdateItem(menu?.items),
     async finishLoad() {
       window.webContents.emit('did-finish-load');
@@ -208,6 +209,7 @@ test('source, Intel, debug, foreign executable and other platforms expose no Mac
     assert.equal(f.updateItem(), undefined);
     assert.deepEqual(f.controllers, []);
     assert.deepEqual(f.checks, []);
+    assert.deepEqual(f.timers, []);
   }
 });
 
@@ -339,4 +341,12 @@ test('an update cannot interrupt a pending Scratchpad quit confirmation', async 
   f.updateItem().click();
   await waitFor(() => f.checks.length === 2);
   assert.equal(f.checks[1].manual, true);
+});
+
+test('eligible Mac main polls hourly while open, skips reload, and clears timer on quit', async t => {
+ const f = await fixture(t); await f.finishLoad(); assert.equal(f.timers.length, 1); const timer = f.timers[0];
+ assert.equal(timer.ms, 3600000); assert.equal(timer.unrefed, true); await f.checks[0].done;
+ timer.fn(); await waitFor(() => f.checks.length === 2); assert.equal(f.checks[1].manual, false);
+ f.window.webContents.emit('did-start-loading'); timer.fn(); assert.equal(f.checks.length, 2);
+ f.window.webContents.emit('did-finish-load'); timer.fn(); await waitFor(() => f.checks.length === 3); f.app.emit('will-quit'); assert.equal(timer.active, false);
 });

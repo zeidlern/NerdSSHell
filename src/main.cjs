@@ -8,6 +8,8 @@ const { UI_URL, assetPath } = require('./app-protocol.cjs');
 const { PRODUCT_NAME, APP_ID, WINDOW_ICON } = require('./branding.cjs');
 const { selectUserDataDirectory } = require('./application-identity.cjs');
 const { randomUUID } = require('node:crypto');
+const { setInterval, clearInterval } = require('node:timers');
+const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 const { OutputBuffer } = require('./output-buffer.cjs');
 const { StateStore, Archive, publishExport } = require('./storage.cjs');
 const { PasswordStore } = require('./password-store.cjs');
@@ -26,7 +28,8 @@ const { armUpdate } = require('./update-handoff.cjs');
 const { installSessionCommands } = require('./session-commands.cjs');
 const { createSessionNotifications } = require('./session-notifications.cjs');
 const { configureScratchpadSpelling, installScratchpadSpelling } = require('./scratchpad-spelling.cjs');
-let workbench, sessionCommands, sessionNotifications, startupUpdater, macPreviewUpdater;
+let workbench, sessionCommands, sessionNotifications, startupUpdater, macPreviewUpdater, updateCheckTimer;
+function stopUpdateChecks() { if (updateCheckTimer) { clearInterval(updateCheckTimer); updateCheckTimer = undefined; } }
 const { profile, integer, pasteText } = require('./core.cjs');
 const { parseAddress } = require('./quick-connect.cjs');
 const { MAX_OPEN_VIEWS, ViewBudget, resourceLimitError } = require('./session-limits.cjs');
@@ -579,26 +582,26 @@ else {
       }, onActivate: key => emit('attention-activate', { key }), onAudio: data => emit('attention-audio', data) });
     window.on('close', event => { if (!quitting && (standardCount() || app.nerdsshellScratchpadDirty)) { event.preventDefault(); app.quit(); } });
     const currentVersion = app.getVersion(), debugging = !!app.commandLine?.getSwitchValue?.('remote-debugging-port');
-    const macUpdateReady = () => rendererHasLoaded && !rendererReloading && !quitting && !quitPending && !window.isDestroyed() && !window.webContents.isDestroyed?.();
+    const updateReady = () => rendererHasLoaded && !rendererReloading && !quitting && !quitPending && !window.isDestroyed() && !window.webContents.isDestroyed?.();
     if (app.isPackaged && process.platform === 'darwin' && process.arch === 'arm64' && path.basename(process.execPath) === PRODUCT_NAME && !debugging) {
       macPreviewUpdater = new MacPreviewUpdater({ currentVersion, fetch: createReleaseFetch(net),
         offer: async (release, signal) => {
-          const valid = () => !signal.aborted && macUpdateReady();
+          const valid = () => !signal.aborted && updateReady();
           if (!valid()) return false;
           const choice = await queuePrompt({ kind: 'confirmation', title: 'NerdSSHell update ready', message: `NerdSSHell ${release.version} is ready to open.`,
             detail: 'The Apple Silicon preview passed its published checksum and macOS disk image checks. Save your notes and finish any local or Standard SSH work, then quit NerdSSHell before replacing it in Applications.',
             buttons: ['Open Disk Image', 'Not Now'], cancelId: 1, defaultId: 1, signal, valid });
           return choice === 'choice:0' && valid();
-        }, notice: message => { if (macUpdateReady()) emit('notice', { message }); },
+        }, notice: message => { if (updateReady()) emit('notice', { message }); },
         openImage: (imagePath, signal) => {
-          if (signal.aborted || !macUpdateReady()) throw new Error('The update window is no longer available.');
+          if (signal.aborted || !updateReady()) throw new Error('The update window is no longer available.');
           return shell.openPath(imagePath);
         } });
     }
     const macMenu = process.platform === 'darwin' && Menu.buildFromTemplate?.([
       macPreviewUpdater ? { role: 'appMenu', submenu: [
         { role: 'about' },
-        { label: 'Check for Updates…', click: () => { if (macUpdateReady()) macPreviewUpdater.check({ manual: true }).catch(() => {}); } },
+        { label: 'Check for Updates…', click: () => { if (updateReady()) macPreviewUpdater.check({ manual: true }).catch(() => {}); } },
         { type: 'separator' }, { role: 'services' }, { type: 'separator' },
         { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' }
       ] } : { role: 'appMenu' },
@@ -616,22 +619,39 @@ else {
     };
     window.webContents.on('did-start-loading', () => { rendererLoadGeneration++; finishGenericOpenWaits(new Error('The app view started a new navigation. Try opening this shell again.')); rendererReloading = rendererHasLoaded; if (rendererHasLoaded && !quitting) { prepareGenericRendererReload(); cancelUpdates(); } cancelPendingQuick(); cancelAllPrompts(); });
     window.webContents.on('did-finish-load', () => { rendererHasLoaded = true; rendererReloading = false; finishGenericOpenWaits(); });
-    window.webContents.on('destroyed', () => { finishGenericOpenWaits(new Error('The app view was destroyed.')); if (!quitting) cancelUpdates(); cancelPendingQuick(); cancelAllPrompts(); });
+    window.webContents.on('destroyed', () => { stopUpdateChecks(); finishGenericOpenWaits(new Error('The app view was destroyed.')); if (!quitting) cancelUpdates(); cancelPendingQuick(); cancelAllPrompts(); });
     window.webContents.on('render-process-gone', () => { finishGenericOpenWaits(new Error('The app view process exited.')); rendererReloading = true; if (!quitting) { prepareGenericRendererReload(); cancelUpdates(); } cancelPendingQuick(); cancelAllPrompts(); });
     return window.loadURL(uiURL).then(() => {
-      if (macPreviewUpdater && macUpdateReady()) macPreviewUpdater.check().catch(() => {});
-      if (!eligibleStartup({ packaged: app.isPackaged, platform: process.platform, arch: process.arch, executablePath: process.execPath, debugging, currentVersion })) return;
-      startupUpdater = new StartupUpdater({ currentVersion, fetch: createReleaseFetch(net),
-        offer: async (release, signal) => {
-          const choice = await queuePrompt({ kind: 'confirmation', title: 'NerdSSHell update available', message: 'NerdSSHell ' + release.version + ' is available. Upgrade now?',
-            detail: 'Published on the official GitHub repository. The Windows installer will be downloaded and checked against its published checksum. It may be unsigned; Windows security and permission prompts still apply. The app will restart, preserving saved connections and Persistent work. Standard/local consoles and unsaved notes receive their normal quit confirmations.',
-            buttons: ['Upgrade', 'Not now'], cancelId: 1, defaultId: 1, signal, valid: () => !signal.aborted });
-          return choice === 'choice:0';
-        }, notice: message => emit('notice', { message }), requestQuit: () => app.quit(), armUpdate,
-        executablePath: process.execPath, userDataDirectory: app.commandLine?.getSwitchValue?.('user-data-dir') || undefined });
-      startupUpdater.start().catch(() => {});
+      const windowsEligible = eligibleStartup({ packaged: app.isPackaged, platform: process.platform, arch: process.arch, executablePath: process.execPath, debugging, currentVersion });
+      if (!windowsEligible && !macPreviewUpdater) return;
+      let windowsCheckActive = false, firstWindowsCheck = true;
+      const offeredVersions = new Set();
+      const check = () => {
+        if (!updateReady()) return;
+        if (macPreviewUpdater) { macPreviewUpdater.check().catch(() => {}); return; }
+        // A check is single-flight, including consent, download and installer handoff.
+        if (windowsCheckActive || startupUpdater?.ready || startupUpdater?.handoff || startupUpdater?.committed) return;
+        windowsCheckActive = true;
+        startupUpdater = new StartupUpdater({ currentVersion, fetch: createReleaseFetch(net), quietCheckFailure: !firstWindowsCheck,
+          offer: async (release, signal) => {
+            if (!updateReady() || offeredVersions.has(release.version) || signal.aborted) return false;
+            const choice = await queuePrompt({ kind: 'confirmation', title: 'NerdSSHell update available', message: 'NerdSSHell ' + release.version + ' is available. Upgrade now?',
+              detail: 'Published on the official GitHub repository. The Windows installer will be downloaded and checked against its published checksum. It may be unsigned; Windows security and permission prompts still apply. The app will restart, preserving saved connections and Persistent work. Standard/local consoles and unsaved notes receive their normal quit confirmations.',
+              buttons: ['Upgrade', 'Not now'], cancelId: 1, defaultId: 1, signal, valid: () => !signal.aborted && updateReady() });
+            // The real cancel button returns null; a live dismissal still counts.
+            if (!signal.aborted && updateReady()) offeredVersions.add(release.version);
+            return choice === 'choice:0' && !signal.aborted && updateReady();
+          }, notice: message => emit('notice', { message }), requestQuit: () => app.quit(), armUpdate,
+          executablePath: process.execPath, userDataDirectory: app.commandLine?.getSwitchValue?.('user-data-dir') || undefined });
+        firstWindowsCheck = false;
+        startupUpdater.start().catch(() => {}).finally(() => { windowsCheckActive = false; });
+      };
+      check();
+      updateCheckTimer = setInterval(check, UPDATE_CHECK_INTERVAL_MS);
+      updateCheckTimer.unref?.();
     });
   }).catch(e => { console.error('NerdSSHell startup failed:', e); dialog.showErrorBox('NerdSSHell could not start', e.message); app.exit(1); });
+  app.on('will-quit', stopUpdateChecks);
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', event => {
     if (quitting) return;

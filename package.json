@@ -1,6 +1,6 @@
 {
   "name": "nerdsshell",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "private": true,
   "publishMacArm64": "preview",
   "description": "NerdSSHell — Built for Windows nerds with Linux problems",

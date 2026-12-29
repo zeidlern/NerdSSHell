@@ -6,23 +6,45 @@
 
 # NerdSSHell
 
-**Built for Windows nerds with Linux problems.**
+**A better SSH workspace for AI work.**
 
-NerdSSHell is an SSH workspace for Windows and Apple Silicon Macs. Keep your servers, split terminals, file transfers and notes together. Open local PowerShell or Command Prompt on Windows, or Zsh on macOS.
+NerdSSHell brings your remote AI servers, home lab, split terminals, SFTP transfers and shared notes into one workspace on Windows and Apple Silicon Macs. A persistent tmux session keeps remote work running when you close the client, so you can reconnect later. Open local PowerShell or Command Prompt on Windows, or Zsh on macOS.
 
-[User manual](https://github.com/zeidlern/NerdSSHell/wiki) · [Downloads](https://github.com/zeidlern/NerdSSHell/releases) · [Report a bug](https://github.com/zeidlern/NerdSSHell/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/zeidlern/NerdSSHell/issues/new?template=feature_request.yml)
+[User manual](https://github.com/zeidlern/NerdSSHell/wiki) · [Download latest release](https://github.com/zeidlern/NerdSSHell/releases/latest) · [Report a bug](https://github.com/zeidlern/NerdSSHell/issues/new?template=bug_report.yml) · [Request a feature](https://github.com/zeidlern/NerdSSHell/issues/new?template=feature_request.yml)
+
+## Get NerdSSHell
+
+[**Download the latest stable version**](https://github.com/zeidlern/NerdSSHell/releases/latest) · [Product and download page](https://www.burningtokens.net/category/nerdsshell.html) · [Release history](https://github.com/zeidlern/NerdSSHell/releases)
+
+- **Windows 11 x64:** choose the Windows Setup executable in the latest release's Assets.
+- **Apple Silicon macOS:** choose the arm64 preview DMG. See the release's signing and notarization status before installation.
+- **iPad:** planned, not available yet.
 
 ## Screenshots
 
-NerdSSHell 1.0.2 in dark mode, using disposable demo connections and sample terminal output. Click an image to view it at full size.
+The screenshots below use the actual **NerdSSHell 1.4.6** application interface, rendered with Windows or macOS platform settings and synthetic demonstration sessions, folders and terminal output. They do not show private servers or measured performance. Click any image to view it at full size.
 
-**Two terminals with a shared scratchpad** — watch server health and build output side by side while keeping notes in view.
+### Windows — remote AI workspaces, local PowerShell and Command Prompt
 
-![NerdSSHell in dark mode with two SSH terminals, saved connections and a shared scratchpad](docs/screenshots/two-panes-scratchpad-dark.png)
+Monitor a model server and service logs side by side, with a syntax-highlighted shared scratchpad and Quick Connect available from the sidebar.
 
-**One terminal with a scratchpad** — give the active session more room while keeping commands and a checklist nearby.
+![NerdSSHell 1.4.6 Windows interface showing two remote SSH terminals, Quick Connect, PowerShell and Command Prompt launchers, and the shared scratchpad](docs/screenshots/v1.4.6-windows-workspace-dark.png)
 
-![NerdSSHell in dark mode with one SSH terminal and a scratchpad containing commands and a deployment checklist](docs/screenshots/single-pane-scratchpad-dark.png)
+### macOS — remote sessions and a native local Zsh option
+
+The Mac interface replaces Windows-specific console launchers with Zsh. The same SSH layouts, connection list, commands and notes remain available.
+
+![NerdSSHell 1.4.6 Mac interface showing remote terminals, the Zsh launcher and the shared scratchpad](docs/screenshots/v1.4.6-mac-workspace-dark.png)
+
+Switch to a single local Zsh shell while retaining remote sessions in the other tabs.
+
+![NerdSSHell 1.4.6 Mac interface with a local Zsh terminal, remote session tabs and Markdown notes](docs/screenshots/v1.4.6-mac-zsh-dark.png)
+
+<details><summary>Single-terminal layout on Windows</summary>
+
+![NerdSSHell 1.4.6 Windows interface with one selected SSH terminal and scratchpad](docs/screenshots/v1.4.6-windows-single-dark.png)
+
+</details>
 
 ## Why NerdSSHell?
 
@@ -46,13 +68,17 @@ Desktop builds target **Windows 11 x64** and **Apple Silicon macOS**. Packaged b
 
 Packaged Windows builds offer a verified upgrade when a newer stable GitHub release is published. Starting with 1.4.6, NerdSSHell checks at launch and every hour while open; choosing **Not now** dismisses that version for the current session, but a newer version can still be offered. Upgrade is optional; quitting still confirms unsaved notes and nonpersistent work.
 
+<details><summary>Upgrading from older 1.2.x releases</summary>
+
 Versions through 1.2.3 require a manual installer download to receive the updater repair in 1.2.4. Once installed, later upgrades use the corrected download path.
 
 Versions 1.2.4–1.2.6 can also cancel an approved upgrade during app shutdown. If the app closes without completing the upgrade or restarting, manually install the latest official installer once to receive the handoff repair introduced in 1.2.7.
 
 Versions 1.2.10 and 1.2.11 can finish downloading an update, then report “Windows update helper could not be prepared.” Quit normally and install 1.2.12 or later manually once. The fix applies to updates started by the new version.
 
-Download Windows installers from [GitHub Releases](https://github.com/zeidlern/NerdSSHell/releases). Each release identifies available assets, checksums, signing status and known limitations. If a release contains only source archives, use the source-build instructions below. Check the exact asset's checksum and publisher status before installing; an unsigned build has no verified publisher identity. See [installation, upgrades and removal](docs/wiki/Installation.md).
+</details>
+
+Download the latest Windows installer from [GitHub Releases](https://github.com/zeidlern/NerdSSHell/releases/latest). Each release identifies available assets, checksums, signing status and known limitations. If a release contains only source archives, use the source-build instructions below. Check the exact asset's checksum and publisher status before installing; an unsigned build has no verified publisher identity. See [installation, upgrades and removal](docs/wiki/Installation.md).
 
 The Apple Silicon preview checks for updates at launch and, starting with 1.4.6, every hour while open. It downloads the matching disk image in the background and does not repeatedly offer a dismissed version. Use **NerdSSHell → Check for Updates…** to check on demand. After verification, choose **Open Disk Image**, then quit NerdSSHell and replace it in Applications. Install 1.4.0 manually once to enable these checks if you're on 1.3.0. See [macOS installation and source builds](docs/wiki/Installation.md#macos-apple-silicon).
 

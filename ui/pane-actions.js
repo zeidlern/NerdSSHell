@@ -4,7 +4,7 @@
   let config = null, selected = null, editorDirty = false, blocked = false, storing = false;
   let serial = 0, editing = 0, actionLoad = 0, favoriteLoad = 0, entries = [], favoriteEntries = [];
   const templates = new Map();
-  const defaultFavorites = () => config.defaults || ['system.info', 'system.disk', 'updates.check'];
+  const defaultFavorites = () => config.defaults ?? [];
   const current = v => views.get(v.pane.key) === v && v.ready;
   const configure = (category = 'actions') => window.NerdSSHellPreferences.open(category);
 

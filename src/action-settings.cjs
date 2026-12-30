@@ -22,7 +22,7 @@ function validateSettings(value = {}) {
   });
   const favorites = {};
   for (const [os, ids] of Object.entries(favoritesByOS)) {
-    if (!OS_TYPES.includes(os) || !Array.isArray(ids) || ids.length > 32 || ids.some(id => !actions.some(a => a.id === id) && !checked.some(a => a.id === id && (a.os === os || a.os === 'Linux' && ['Ubuntu','Debian','Fedora','Arch'].includes(os))))) throw new Error('Choose up to 32 applicable favorites for each OS.');
+    if (!OS_TYPES.includes(os) || !Array.isArray(ids) || ids.length > 32 || Array.from(ids).some(id => !actions.some(a => a.id === id) && !checked.some(a => a.id === id && (a.os === os || a.os === 'Linux' && ['Ubuntu','Debian','Fedora','Arch'].includes(os))))) throw new Error('Choose up to 32 applicable favorites for each OS.');
     favorites[os] = [...new Set(ids)];
   }
   return { custom: checked, favoritesByOS: favorites };
@@ -47,8 +47,29 @@ function previewFacts(os, shell = 'powershell') {
   if (!['powershell', 'cmd'].includes(shell)) throw new Error('Choose PowerShell or Command Prompt.');
   return { system: os === 'Windows' ? 'Windows' : os === 'macOS' ? 'Darwin' : 'Linux', ...(os === 'Windows' ? { shell } : {}), id: ({ Ubuntu: 'ubuntu', Debian: 'debian', Fedora: 'fedora', Arch: 'arch' })[os] || '', caps: ['free', 'ip', 'ss', 'systemctl', 'systemd', 'journalctl', 'sudo', 'shutdown', 'docker', ...(os === 'Arch' ? ['pacman','checkupdates'] : os === 'Fedora' ? ['dnf'] : os === 'macOS' ? ['softwareupdate'] : ['apt'])] };
 }
-const DEFAULT_FAVORITES = Object.freeze(['system.info', 'system.disk', 'updates.check']);
-function favoriteIds(settings, os, legacy = DEFAULT_FAVORITES) {
-  return Object.hasOwn(settings.favoritesByOS, os) ? [...settings.favoritesByOS[os]] : [...legacy];
+const DEFAULT_FAVORITES = Object.freeze([
+  'system.info', 'system.disk', 'updates.check', 'updates.install', 'system.reboot', 'system.shutdown'
+]);
+const LEGACY_LIMIT = 3;
+function workbenchPreferences(value = {}, { forStorage = false, readLegacy = false } = {}) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Quick Actions preferences.');
+  const ids = value.favorites === undefined ? DEFAULT_FAVORITES : value.favorites;
+  const valid = id => actions.some(a => a.id === id) ||
+    ((readLegacy || forStorage) && typeof id === 'string' && id.length <= 64 && /^[a-z]+\.[a-z]+$/.test(id));
+  if (!Array.isArray(ids) || ids.length > DEFAULT_FAVORITES.length || Array.from(ids).some(id => !valid(id))) {
+    throw new Error('Invalid Quick Actions favorites.');
+  }
+  // Older clients automatically saved the first three in this order and
+  // reject longer global lists. Only the exact defaults use that encoding.
+  if ((ids.length === LEGACY_LIMIT || ids.length === DEFAULT_FAVORITES.length) &&
+      ids.every((id, index) => id === DEFAULT_FAVORITES[index])) {
+    return { favorites: forStorage ? DEFAULT_FAVORITES.slice(0, LEGACY_LIMIT) : [...DEFAULT_FAVORITES] };
+  }
+  if (ids.length > LEGACY_LIMIT) throw new Error('Choose up to three built-in favorite actions.');
+  return { favorites: [...new Set(ids)] };
 }
-module.exports = { OS_TYPES, osType, validateSettings, configuredActions, compileConfigured, previewFacts, favoriteIds, DEFAULT_FAVORITES, newActionId: () => 'custom.' + randomUUID() };
+function favoriteIds(settings, os, legacy) {
+  if (Object.hasOwn(settings.favoritesByOS, os)) return [...settings.favoritesByOS[os]];
+  return workbenchPreferences({ favorites: legacy }, { readLegacy: true }).favorites;
+}
+module.exports = { OS_TYPES, osType, validateSettings, configuredActions, compileConfigured, previewFacts, favoriteIds, workbenchPreferences, DEFAULT_FAVORITES, newActionId: () => 'custom.' + randomUUID() };

@@ -64,6 +64,48 @@ test('macOS local launch and review are bound to the built-in Zsh installation',
   assert.deepEqual(h.calls, []);
 });
 
+test('legacy global preferences only allow longer lists for the exact built-in defaults', () => {
+  const defaults = preferences().favorites;
+  assert.equal(defaults.length, 6);
+  assert.deepEqual(preferences({ favorites: defaults }).favorites, defaults);
+  for (const favorites of [Array(1), defaults.slice(0, 5), [...defaults].reverse(), [...defaults, 'system.memory'], ['not.catalog']]) {
+    assert.throws(() => preferences({ favorites }));
+  }
+});
+
+test('Windows power actions require the exact local hostname and cancellation cannot launch a console', async t => {
+  t.mock.method(os, 'hostname', () => 'Fixture-PC');
+  for (const shell of [fixtureShell, { id: 'local:cmd', name: 'Command Prompt', executable: 'fixture-cmd' }]) {
+    const h = harness({ shell });
+    const list = h.handlers.workbenchActions(shell.id);
+    assert.equal(list.actions.find(a => a.id === 'updates.install').enabled, false);
+    assert.equal(list.actions.find(a => a.id === 'updates.check').enabled, true);
+    for (const actionId of ['system.reboot', 'system.shutdown']) {
+      const { code } = h.handlers.workbenchTemplate(shell.id, actionId);
+      const review = () => h.handlers.workbenchReview(shell.id, { actionId, code });
+      for (const word of ['', 'fixture-pc']) {
+        const rejected = review();
+        assert.equal(rejected.confirmWord, 'Fixture-PC');
+        await assert.rejects(h.handlers.workbenchRun(rejected.token, word), /exact local hostname/);
+      }
+      assert.equal(h.messages.length, 0);
+      let confirmations = 0;
+      h.setConfirmation(async options => {
+        confirmations++;
+        assert.equal(options.buttons[options.defaultId], 'Cancel');
+        assert.equal(options.buttons[options.cancelId], 'Cancel');
+        return { response: options.cancelId };
+      });
+      const cancelled = review();
+      assert.equal(await h.handlers.workbenchRun(cancelled.token, 'Fixture-PC'), null);
+      assert.equal(confirmations, 1);
+      await assert.rejects(h.handlers.workbenchRun(cancelled.token, 'Fixture-PC'), /already used/);
+      assert.equal(h.connections.has(shell.id), false);
+      assert.deepEqual(h.calls, []);
+    }
+  }
+});
+
 test('disruptive Mac workbench actions bind confirmation to the local hostname', { skip: process.platform !== 'darwin' }, async () => {
   const h = harness({ shell: macShell });
   const action = h.handlers.workbenchTemplate(macShell.id, 'system.reboot');

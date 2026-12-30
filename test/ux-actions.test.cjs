@@ -5,6 +5,9 @@ const { validateSettings, configuredActions, compileConfigured, previewFacts, fa
 const customId = 'custom.01234567-1234-1234-1234-0123456789ab';
 const custom = { id: customId, os: 'Ubuntu', title: 'Inspect test marker', code: 'printf original' };
 const vm = require('node:vm'), fs = require('node:fs');
+const os = require('node:os'), path = require('node:path');
+const { StateStore } = require('../src/storage.cjs');
+const expectedDefaults = ['system.info', 'system.disk', 'updates.check', 'updates.install', 'system.reboot', 'system.shutdown'];
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function deferred() { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; }
 function fixture() {
@@ -35,6 +38,58 @@ test('per-OS configuration strips unrelated payloads and preserves explicit empt
   assert.deepEqual(favoriteIds(checked, 'Ubuntu'), []);
   assert.deepEqual(favoriteIds(checked, 'Debian', ['system.disk']), ['system.disk']);
 });
+test('fresh and old automatic favorites agree across panes, configuration and workbench without running commands', async () => {
+  for (const workbench of [undefined, { favorites: expectedDefaults.slice(0, 3) }]) {
+    const h = fixture();
+    h.store.data.workbench = workbench;
+    const draft = h.handlers.actionConfiguration();
+    assert.deepEqual(draft.defaults, expectedDefaults);
+    draft.defaults.reverse();
+    assert.deepEqual(h.handlers.workbenchContext().preferences.favorites, expectedDefaults);
+    const unknown = h.handlers.paneActions('a/persistent');
+    assert.ok(unknown.actions.every(action => !action.enabled));
+    await h.handlers.workbenchDetect('a', 'a/persistent');
+    const found = h.handlers.paneActions('a/persistent');
+    assert.deepEqual(found.favorites, expectedDefaults);
+    assert.deepEqual(h.handlers.workbenchActions('a').favorites, expectedDefaults);
+    assert.equal(found.actions.find(action => action.id === 'system.shutdown').enabled, false);
+    assert.deepEqual(h.calls, []);
+  }
+});
+test('legacy favorites migrate only on exact match and retain explicit OS choices across a save', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nerdsshell-favorites-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const fresh = new StateStore(root);
+  assert.deepEqual(fresh.data.workbench.favorites, expectedDefaults);
+  const old = expectedDefaults.slice(0, 3);
+  const overrides = { Ubuntu: [customId], Debian: [], Windows: old };
+  for (const favorites of [old, [...old].reverse(), [], ['system.memory']]) {
+    for (const actionConfiguration of [undefined, { custom: [custom], favoritesByOS: overrides }]) {
+      const bytes = JSON.stringify({ version: 1, profiles: [], pins: {}, workbench: { favorites }, actionConfiguration });
+      fs.writeFileSync(fresh.file, bytes);
+      const store = new StateStore(root);
+      assert.equal(fs.readFileSync(fresh.file, 'utf8'), bytes, 'loading does not rewrite settings');
+      const expected = favorites === old ? expectedDefaults : favorites;
+      assert.deepEqual(store.data.workbench.favorites, expected);
+      store.save();
+      assert.deepEqual(JSON.parse(fs.readFileSync(fresh.file, 'utf8')).workbench.favorites, favorites);
+      const restored = new StateStore(root).data;
+      assert.deepEqual(restored.workbench.favorites, expected);
+      assert.deepEqual(favoriteIds(restored.actionConfiguration, 'Fedora', restored.workbench.favorites), expected);
+      if (actionConfiguration) assert.deepEqual(restored.actionConfiguration, actionConfiguration);
+    }
+  }
+  const bad = JSON.stringify({ version: 1, profiles: [], pins: {}, workbench: { favorites: ['not.catalog'] } });
+  fs.writeFileSync(fresh.file, bad);
+  assert.throws(() => new StateStore(root), /applicable favorites/);
+  assert.equal(fs.readFileSync(fresh.file, 'utf8'), bad);
+  const withConfig = { ...JSON.parse(bad), actionConfiguration: { custom: [], favoritesByOS: {} } };
+  fs.writeFileSync(fresh.file, JSON.stringify(withConfig));
+  const legacy = new StateStore(root);
+  assert.deepEqual(legacy.data.workbench.favorites, ['not.catalog']);
+  legacy.save();
+  assert.deepEqual(JSON.parse(fs.readFileSync(fresh.file, 'utf8')).workbench.favorites, ['not.catalog']);
+});
 test('custom action validation rejects controls, identity confusion, oversize bodies and cross-OS favorites', () => {
   for (const changed of [ { id: 'custom.' + '-'.repeat(36) }, { title: 'hidden\u202e' }, { code: 'x'.repeat(8193) }, { code: 'echo\x1b[31m' }, { os: 'unknown' } ]) {
     assert.throws(() => validateSettings({ custom: [{ ...custom, ...changed }] }));
@@ -42,6 +97,7 @@ test('custom action validation rejects controls, identity confusion, oversize bo
   assert.throws(() => validateSettings({ custom: [custom, custom] }));
   assert.throws(() => validateSettings({ custom: [custom], favoritesByOS: { Windows: [customId] } }));
   assert.throws(() => validateSettings({ favoritesByOS: { Ubuntu: Array(33).fill('system.disk') } }));
+  assert.throws(() => validateSettings({ favoritesByOS: { Ubuntu: Array(1) } }));
   assert.throws(() => validateSettings({ favoritesByOS: JSON.parse('{"__proto__":[]}') }));
 });
 test('generic Linux custom actions apply to distributions without leaking Windows or Ubuntu-only actions', () => {

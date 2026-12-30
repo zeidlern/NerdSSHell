@@ -105,7 +105,7 @@ Quick connections use plain SSH network-device mode without automatic Linux/tmux
 
 **Persistent Close/Disconnect leaves remote work running.** **End** terminates it after confirmation. A server reboot or server-side termination still stops that work. Standard SSH and local consoles cannot be reattached after closure and their work may stop.
 
-**Actions and Favorites send a command plus Enter into the current terminal context.** Check the host, account, program and partial input line before clicking. The separate workbench provides command review for a new console.
+**Actions and Favorites send a command plus Enter into the current terminal context.** Built-in updates, restart, shutdown, and service or container restarts ask for native confirmation before sending input. Check the host, account, program and partial input line before clicking. The separate workbench provides command review for a new console.
 
 Disk recording is off by default. Archives, exports, saved notes and backups are plaintext. Copy-on-selection is on by default and can put terminal text into Windows clipboard history. Read [security and privacy](docs/wiki/Security-and-Privacy.md).
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add Install system updates, Restart this computer and Shut down this computer to the default desktop Favorites, where available. Keep custom Favorites and the existing settings format.
+- Show the destination and command in a native confirmation before a disruptive built-in sends terminal input. The confirmation cancels when the pane, connection, input state or approved command changes.
+
 ## 1.5.0 - Signed Mac distribution and native iPad source
 
 ### Changes since 1.4.6

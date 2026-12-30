@@ -102,6 +102,16 @@ function compileAction(id, facts, argument = '') {
       'services.list': 'Get-Service | Sort-Object Status, DisplayName'
     };
     code = localCommands[id];
+    if (id === 'updates.install') throw new Error('Open Windows Update settings to choose and install updates.');
+    if (id === 'system.reboot' || id === 'system.shutdown') {
+      const reboot = id === 'system.reboot';
+      // A positive Windows timeout implies /f. Zero and no /f let apps block
+      // the request to ask about unsaved work. Never name another computer.
+      const shutdown = cmd ? '"%SystemRoot%\\System32\\shutdown.exe"' : '& "$env:SystemRoot\\System32\\shutdown.exe"';
+      code = shutdown + (reboot ? ' /r /t 0' : ' /s /t 0');
+      description = reboot ? 'Reboot this Windows PC. Local sessions and jobs may stop.' : 'Shut down this Windows PC. Local sessions and jobs may stop.';
+      note = 'This affects all users and processes on this PC. Save your work before continuing. Windows permissions and system policy apply.';
+    }
     if (cmd && id === 'system.disk') note = 'Shows the current directory and free bytes on its drive. Change drive or directory in this session to inspect another location.';
     if (cmd && id === 'system.memory') note = 'System Information includes physical and virtual memory along with other operating-system details.';
     if (cmd && id === 'system.processes') note = 'Lists process IDs and memory use. It does not rank processes by current CPU usage.';

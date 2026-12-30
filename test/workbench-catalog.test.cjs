@@ -78,7 +78,12 @@ test('administrator and power actions require their tools, without fallback priv
   assert.throws(()=>compileAction('admin.authenticate',{system:'Linux',caps:[]}),/sudo/);
   assert.throws(()=>compileAction('system.reboot',{system:'Linux',caps:['sudo']}),/shutdown/);
   assert.throws(()=>compileAction('services.restart',{system:'Linux',caps:['systemctl','systemd']},'example'),/sudo/);
-  assert.throws(()=>compileAction('system.shutdown',{system:'Windows'}));
+  const windows = {system:'Windows'};
+  const shutdown = compileAction('system.shutdown', windows);
+  assert.equal(shutdown.risk, 'disruptive');
+  assert.match(shutdown.code, /System32.*shutdown\.exe" \/s \/t 0$/);
+  assert.doesNotMatch(shutdown.code, /(?:\/f|\/m|runas)/i);
+  assert.throws(()=>compileAction('updates.install', windows), /Windows Update settings/);
 });
 test('all package installs are disruptive and keep prompts, without forced updates or reboot',()=>{
   const facts=[{system:'Linux',id:'ubuntu',caps:['apt','sudo']},{system:'Linux',id:'fedora',caps:['dnf','sudo']},

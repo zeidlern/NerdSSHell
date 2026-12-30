@@ -37,6 +37,26 @@ Using the canonical temporary path keeps the existing fixture symlink checks in 
 
 Run live Keychain acceptance from an interactive Apple Silicon Mac with a disposable macOS account, a test app profile and a disposable SSH server with a synthetic password. Open the Developer ID–signed build from the verified DMG, opt in to remembering that password, quit and relaunch, and reconnect. Repeat after upgrading between two builds signed by the same Developer ID. Use Forget password and confirm the next sign-in prompts again. Record the source and DMG digests and whether those operations passed.
 
+## Unsigned Mac App Store staging
+
+Use the Apple Silicon toolchain and canonical temporary directory above. After the locked install and source tests, run these commands in a clean worktree with no existing stage for this version.
+
+```sh
+npm run stage:mas
+npm run verify:stage:mas
+```
+
+The separate command creates `dist/mas-unsigned-<version>/mas-arm64/NerdSSHell.app` and a local `unsigned-staging.json` receipt one directory above `mas-arm64`. It refuses to replace an existing stage. The receipt identifies the bundle by hashing a sorted inventory of file paths, modes, SHA-256 digests and symlink targets. It also records the ASAR and template hashes. **Unsigned, untrusted, for inspection only.** No app signing, installer creation, notarization or submission occurs. The upstream executable can still show its original linker ad hoc signature. A strict bundle signature check is expected to fail.
+
+The builder verifies the [official Electron MAS arm64 archive](https://github.com/electron/electron/releases/download/v45.8.2/SHASUMS256.txt), framework before and after the reviewed fuses, ASAR integrity, packaged SSH source, MAS FFmpeg library and runtime notices. The offline license viewer reads the same two fixed documents as the direct build. The FFmpeg binary has its own MAS hash. Preserve the matching runtime source and MAS provenance addendum for distribution review. In [Electron’s MAS runtime](https://www.electronjs.org/docs/latest/api/process#processmas-readonly), the main process disables GitHub updates, the Releases shortcut and all local shell destinations, including the launch folder picker. The bundle omits the desktop update modules, feed, native PTY provider, sample app and login helper. Remote SSH, workbench review, pane Actions and Favorites retain their existing identity checks. Mac preview and Developer ID packages use their own build commands.
+
+### Remaining store acceptance
+
+- Follow [Electron’s MAS guide](https://www.electronjs.org/docs/latest/tutorial/mac-app-store-submission-guide) and [Apple’s App Sandbox guidance](https://developer.apple.com/documentation/security/app-sandbox). Confirm the registered bundle ID and group, then bind the team ID, application and group entitlements and `ElectronTeamID` to the correct profile. The templates in `scripts/mas` are unapplied. Test a separate Apple Development build with the appropriate profile before preparing an Apple Distribution build and Mac Installer Distribution package.
+- In an isolated sandbox with synthetic accounts, test network permission granted and denied, host pin persistence, changed and revoked host keys, agent and Keychain access, private key selection after relaunch, tmux reattachment, SFTP, downloads, Scratchpad and archive export. Container settings and known_hosts can differ from direct installations. An unreadable trust store must block the connection. Never bypass a denied file or host check.
+- [User-selected file access](https://developer.apple.com/documentation/security/accessing-files-from-the-macos-app-sandbox) may require reselecting keys after relaunch. No persistent security-scoped bookmarks are implemented. Test writes that use adjacent temporary files under a native save-panel grant.
+- Review [privacy disclosures](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files), including bundled SDKs, before relying on the draft manifest. Confirm current SDK acceptance, encryption export answers, license and corresponding-source obligations, store metadata and [Mac App Review requirements](https://developer.apple.com/app-store/review/guidelines/#hardware-compatibility). Replace the unsigned staging label only in a separately validated distribution build. No owner release or submission is implied.
+
 ## Windows build and packaged acceptance
 
 ```powershell

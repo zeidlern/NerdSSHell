@@ -42,6 +42,8 @@ function prepare(args) {
   assert.equal(run('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: root }).trim(), sourceSha, 'Checkout differs from reviewed source');
   assert.equal(run('/usr/bin/git', ['status', '--porcelain', '--untracked-files=no'], { cwd: root }).trim(), '', 'Checkout has modified tracked files');
   const original = describe(dmgPath);
+  const archive = path.join(appPath, 'Contents', 'Resources', 'app.asar');
+  const asarSha256 = describe(archive).sha256;
   run(process.execPath, [path.join(__dirname, 'Verify-Mac.cjs')], { cwd: root, stdio: 'inherit', timeout: 180_000 });
   const target = path.join(outDir, 'mac-release');
   assert.ok(!fs.existsSync(target), 'mac-release already exists');
@@ -57,7 +59,8 @@ function prepare(args) {
     const windowsInventory = require('../docs/SBOM-runtime.spdx.json');
     fs.writeFileSync(sbom, `${JSON.stringify(macRuntimeInventory(windowsInventory, metadata), null, 2)}\n`, { flag: 'wx' });
     const receipt = { sourceSha, version: metadata.version, platform: 'darwin', arch: 'arm64',
-      artifact, runtimeSbom: describe(sbom), signing: { kind: 'ad-hoc', notarized: false } };
+      asarSha256, artifact, runtimeSbom: describe(sbom), signing: { kind: 'ad-hoc', notarized: false } };
+    assert.equal(describe(archive).sha256, asarSha256, 'Application archive changed during preview verification');
     fs.writeFileSync(path.join(stage, 'mac-release.json'), `${JSON.stringify(receipt, null, 2)}\n`, { flag: 'wx' });
     fs.renameSync(stage, target);
     console.log(`Verified macOS release assets at ${target}`);

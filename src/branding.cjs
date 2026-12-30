@@ -2,7 +2,7 @@
 
 // Current product identity is separate from the legacy saved-data directory.
 const PRODUCT_NAME = 'NerdSSHell';
-const TAGLINE = 'Built for Windows nerds with Linux problems';
+const TAGLINE = 'Built for nerds with server problems';
 const APP_ID = 'app.nerdsshell.desktop';
 const PACKAGE_NAME = 'nerdsshell';
 // Explicitly pinned to the original installer's identity for in-place upgrades.

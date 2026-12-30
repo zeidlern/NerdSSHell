@@ -35,9 +35,9 @@ Create a fresh version tag from the reviewed `main` commit. Never move or reuse 
 
 ### Automated publication after owner authorization
 
-The owner creates the protected tag after the exact source's `main` push workflows pass. **Validate and build NerdSSHell**, **Dependency security audit**, and **CodeQL JavaScript and Actions** must all succeed. Release assets come from the accepted main build. A dual-platform release also requires the macOS job to complete successfully.
+The owner creates the protected tag after the exact source's `main` push workflows pass. **Validate and build NerdSSHell**, **Dependency security audit**, and **CodeQL JavaScript and Actions** must all succeed. Windows assets come from the accepted main build. A dual-platform release also requires the macOS job to complete successfully. Developer ID releases additionally require the owner’s signed Mac package and digest approval below.
 
-The `Publish validated release` workflow runs when an owner-created `v*` tag is pushed. It verifies the tagged source and copies the Windows installer from the exact accepted build. The publisher checks the lockfile, versioned inventories and installer SHA-256. For a source version configured to include the Mac preview, it also verifies the Mac artifact's receipt and runtime inventory from that same build. The published checksum manifest covers both platform downloads. Release notes derive from the corresponding CHANGELOG section and state each platform's signing status.
+The `Publish validated release` workflow runs when an owner-created `v*` tag is pushed. It verifies the tagged source and copies the Windows installer from the exact accepted build. The publisher checks the lockfile, versioned inventories and installer SHA-256. For either Mac mode, it verifies the Mac CI artifact's receipt and runtime inventory from that same build. The published checksum manifest covers both platform downloads. Release notes derive from the corresponding CHANGELOG section and state each platform's signing status.
 
 The workflow's bot **does not create tags**. GitHub creates a missing tag when publishing a release, so publication must never depend on that implicit operation: the creation ruleset permits only the owner. The separate tag update/deletion protections remain in force for every actor.
 
@@ -53,16 +53,38 @@ Attach only intended consumer assets: installer when approved, SHA-256 manifest,
 
 Verify the published asset names/checksums/signatures and links from README and Help. Test downloads as a visitor, publish matching [Wiki pages](wiki/Publishing-the-Wiki.md), and retain private recovery/diagnostic records outside the tracked repository. Review alerts and security reports throughout the supported release line; upgrades require explicit user approval.
 
-## macOS preview and signing
+## macOS validation and signing
 
-Protected main CI publishes the Apple Silicon preview as `NerdSSHell-<version>-arm64-Preview.dmg`. The app is ad hoc signed. The disk image has no publisher signature or notarization, and Gatekeeper may block it. The preview uses the verified CI artifact after packaged SSH, tmux and SFTP checks pass. Starting with 1.4.0, the Mac preview updater discovers this exact asset on the latest stable release and uses GitHub's asset SHA-256 and size before offering the validated disk image for manual installation.
+The protected main workflow builds and tests an ad hoc Mac package without access to a signing key. Its receipt records the source commit, application archive SHA-256, runtime inventory and image hash. Historical releases configured with `publishMacArm64` set to `preview` publish that original CI image. It lacks Developer ID signing and notarization.
 
-To build a Developer ID–signed candidate separately, use an unlocked Developer ID Application certificate and a configured Apple `notarytool` keychain profile. Set `NERDSSHELL_MAC_SIGNING_IDENTITY` to the full certificate name and `NERDSSHELL_MAC_NOTARY_PROFILE` to the profile name, then run:
+From 1.5.0 the setting is `developer-id`. This requires the separate Developer ID package and keeps the `-arm64-Preview.dmg` filename for compatibility with older updaters. The ad hoc image never substitutes for the signed one. No signing credentials are provided to a hosted job.
+
+Start from a clean build directory. The signed workflow refuses to replace an existing disk image or app directory. To build a Developer ID–signed candidate separately, use an unlocked Developer ID Application certificate and a configured Apple `notarytool` keychain profile. Set `NERDSSHELL_MAC_SIGNING_IDENTITY` to the full certificate name and `NERDSSHELL_MAC_NOTARY_PROFILE` to the profile name, then run:
 
 ```sh
 npm run dist:mac:signed
 npm run verify:package:mac -- --signed
+node scripts/Verify-Notices.cjs
+node scripts/Signed-Mac-Update-Smoke.cjs
+node scripts/Packaged-Mac-Smoke.cjs
 shasum -a 256 dist/NerdSSHell-*-arm64.dmg
 ```
 
-The signed build signs the bundle and disk image and submits the disk image for notarization. The preview publication workflow verifies the preview signing status against the release notes. A future Developer ID release must use a new version with matching signed Mac acceptance.
+The signed build checks the publisher, timestamps and hardened runtime, submits the signed app as a ZIP, staples the app, and creates a signed disk image containing that app. It separately submits and staples the image. Verification includes Gatekeeper, both tickets, the mounted app and packaged resources. Keep the version-specific private evidence directory under dist out of source control. For an interrupted wait with a saved submission receipt, keep the original bytes in place and use `npm run dist:mac:signed -- --resume <evidence-directory>`. If an upload may have finished without a receipt, reconcile the submission history before retrying.
+
+The updater smoke exercises the digest-pinned 1.4.6 client against the actual signed disk image with simulated release transport, approval and Finder handoff. Verify the signed image, the app copied into a clean Applications folder and Gatekeeper independently. Do not publish if signing, notarization, provenance or acceptance is incomplete.
+
+### Owner preparation for a Developer ID release
+
+1. Check out the exact approved main commit in a clean worktree on the signing Mac. Use the lockfile, supported Node version and checksum-pinned Electron SDK. Keep the Developer ID identity and stored notary profile local. Run the validation above. Confirm all protected main jobs completed for that commit before any tag is created.
+2. Download the complete `NerdSSHell-macOS-arm64-preview` artifact from that main push run into a new private directory. Prepare and review source supplements for the pinned Electron runtime. Include the FFmpeg, Blink and MPL source archives named by `scripts/lib/signed-release.cjs`, plus `SOURCE-ACCESS.md`. Check the exact revisions, patches, build instructions and absence of private material. Do not include credentials, screenshots of personal sessions, QA helper builds or Store archives.
+3. Run the following command with the commit, downloaded CI folder, reviewed supplements and a new private output folder. It verifies the signed package and its notices, compares the signed app's ASAR with the accepted preview and writes just the approved files under `payload/`. The sibling `tag-message.txt` binds the commit, ASAR, filenames, sizes and hashes to the protected annotated tag.
+
+```sh
+node scripts/Prepare-Signed-Mac-Release.cjs "$COMMIT" "$MAC_CI" "$SOURCES" "$STAGE"
+```
+
+4. Review that message and every payload. With explicit release approval, create a fresh annotated owner tag from the exact validated main revision using the generated message. Push only that tag. Confirm the tag and commit on GitHub, then create a draft release for that existing tag with the full commit as target. Upload the five approved files. The push job waits up to four minutes for the uploads. If interrupted, fill only missing files with identical bytes and rerun the workflow using its existing-tag recovery input.
+5. The publisher independently resolves the tag object, pinned commit, main push checks, CI Mac digest, Windows installer and approved files. It refuses a lightweight tag, a conflicting draft, changed IDs or digests, or the original ad hoc image in Developer ID mode. It generates the remaining consumer assets and verifies the draft and public downloads. This is an integrity check against the owner's immutable authorization. Apple signature and ticket validation takes place on the Mac.
+
+Do not release an iPad binary, a Mac App Store staging build or a developer provisioning profile through this workflow. See the [iPad source guide](../iPad/README.md) for local development.

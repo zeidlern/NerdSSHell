@@ -22,7 +22,7 @@ PRODUCTION = ROOT / "assets/branding/nerdsshell/production"
 UI = ROOT / "ui/branding"
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256, 512)
 ICO_SIZES = tuple(size for size in SIZES if size <= 256)
-TAGLINE = "Built for Windows nerds with Linux problems"
+TAGLINE = "Built for nerds with server problems"
 
 
 def read_master(name: str) -> Image.Image:
@@ -106,7 +106,8 @@ def main() -> None:
     manifest = {
         "productName": "NerdSSHell",
         "tagline": TAGLINE,
-        "sourceCommit": "69f86f1fc5444263fe805791054461a238cfbec3",
+        "design": "Three panes and a penguin",
+        "referenceCommit": "3a6f9de9a26cdef24215efac7f0ac2d3cf183852",
         "pngSizes": SIZES,
         "icoSizes": ICO_SIZES,
         "microSizes": [16, 20, 24],

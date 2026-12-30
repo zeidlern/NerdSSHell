@@ -2,13 +2,13 @@
 
 The product name is **NerdSSHell**. Preserve its capitalization, especially `SSH`.
 
-The tagline is **Built for Windows nerds with Linux problems**. The application renders the name prominently and the tagline as subordinate text. The tagline is not a button or navigation item.
+The tagline is **Built for nerds with server problems**. The application renders the name prominently and the tagline as subordinate text. The tagline is not a button or navigation item.
 
 ## Established identity
 
-The original concept set entered the repository in commit `69f86f1fc5444263fe805791054461a238cfbec3`. Its recognizable idea is a nerd face whose glasses bridge Windows and Linux: a cyan four-pane mark in the left lens, a Tux/penguin figure in the right lens, and a terminal-shaped lower face with a cyan `>_` prompt. The production set retains this concept.
+The current mascot has three cyan terminal panes in its left lens, a seated penguin in its right lens and a terminal prompt on its lower face. The updated icon first appears in 1.4.8. The original PNG concepts under `assets/branding/nerdsshell/light/` and `dark/` are historical material. Use the transparent production set for all new surfaces.
 
-Original PNGs live in `assets/branding/nerdsshell/light/` and `dark/`. Their original Git blob hashes and sizes are recorded in `assets/branding/nerdsshell/source-manifest.json`. They are presentation/concept images with opaque backgrounds and substantial margins. Use the transparent production assets for application surfaces.
+Tux was created by Larry Ewing (lewing@isc.tamu.edu) using GIMP. The stylized adaptation does not imply affiliation or endorsement. Keep this credit in the distribution notices.
 
 ## Canonical files
 
@@ -57,7 +57,7 @@ The exporter requires Python 3.11 or newer and Pillow 13.0.0, which includes the
 
 Generated SVGs and their manifest use canonical UTF-8/LF bytes. The exporter writes LF explicitly on every platform, and the narrow `.gitattributes` rules preserve these files during Windows checkout even with `core.autocrlf=true`. Do not normalize line endings inside the hash verifier: a changed asset must still fail verification.
 
-Inspect the intended physical sizes against both charcoal and light backgrounds after changing a master. Check the Windows and penguin lenses, `>_` prompt, outer edges, small-size silhouette and tagline spelling. Regenerate all exports together so the manifest, desktop icon and interface images stay synchronized.
+Inspect the intended physical sizes against both charcoal and light backgrounds after changing a master. Check the three terminal panes and the penguin, `>_` prompt, outer edges, small-size silhouette and tagline spelling. Regenerate all exports together so the manifest, desktop icon and interface images stay synchronized.
 
 ## Windows packaging and verification
 
@@ -88,6 +88,6 @@ The following lockup works for GitHub theme selection:
 ```html
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/branding/nerdsshell/production/wordmark-dark-tagline.svg">
-  <img alt="NerdSSHell — Built for Windows nerds with Linux problems" src="assets/branding/nerdsshell/production/wordmark-light-tagline.svg" width="760">
+  <img alt="NerdSSHell — Built for nerds with server problems" src="assets/branding/nerdsshell/production/wordmark-light-tagline.svg" width="760">
 </picture>
 ```

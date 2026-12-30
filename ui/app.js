@@ -20,6 +20,10 @@ function configurePlatform(state) {
   for (const node of document.querySelectorAll('[data-mac-only]')) node.hidden = false;
   for (const node of document.querySelectorAll('[data-mac-text]')) node.textContent = node.dataset.macText;
   for (const node of document.querySelectorAll('[data-mac-title]')) node.title = node.dataset.macTitle;
+  if (state.macAppStore) {
+    for (const node of document.querySelectorAll('[data-hide-mas]')) node.hidden = true;
+    for (const node of document.querySelectorAll('[data-mas-text]')) node.textContent = node.dataset.masText;
+  }
 }
 function localComputerName() { return isMac ? 'This Mac' : 'This PC'; }
 function localShellName(family) { return family === 'posix' ? 'Zsh' : family === 'cmd' ? 'Command Prompt' : 'PowerShell'; }
@@ -855,6 +859,13 @@ $('cancelPreferences').onclick = closePreferences;
 $('preferencesDialog').addEventListener('cancel', e => { e.preventDefault(); closePreferences(); });
 $('preferencesDialog').addEventListener('close', () => { if (!$('preferencesDialog').open) { preferenceGeneration++; preferenceLoaded = false; window.NerdSSHellPanes.cancelConfiguration(); applyAppearance(appearance); } });
 $('help').onclick = () => $('helpDialog').showModal(); $('closeHelp').onclick = () => $('helpDialog').close();
+$('licensePanel').addEventListener('toggle', async () => {
+  const panel = $('licensePanel'), content = $('licenseText');
+  if (!panel.open || content.textContent) return;
+  content.textContent = 'Loading licenses…';
+  try { content.textContent = await api.licenseNotices(); }
+  catch { content.textContent = 'Unable to read bundled licenses. See LICENSE and docs/THIRD-PARTY-NOTICES.md in the source repository.'; }
+});
 for (const link of $('helpDialog').querySelectorAll('[data-public-link]')) link.addEventListener('click', () => run(api.publicLink(link.dataset.publicLink)));
 $('findNext').onclick = () => views.get(active)?.search.findNext($('searchText').value); $('findPrev').onclick = () => views.get(active)?.search.findPrevious($('searchText').value);
 $('searchText').onkeydown = e => { if (e.key === 'Enter') { if (e.shiftKey) $('findPrev').click(); else $('findNext').click(); } };

@@ -9,6 +9,7 @@ const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { runtimePackage, validateRuntime } = require('./lib/electron-inventory.cjs');
 const { lockedPackages } = require('./lib/lock-packages.cjs');
+const signed = require('./lib/signed-release.cjs');
 const REPO = 'zeidlern/NerdSSHell';
 const BASE = `/repos/${REPO}`;
 const STABLE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -38,12 +39,13 @@ function compareVersions(a, b) {
   for (let i = 0; i < 3; i++) if (left[i] !== right[i]) return left[i] > right[i] ? 1 : -1;
   return 0;
 }
-function macImageName(version) { return `NerdSSHell-${version}-arm64-Preview.dmg`; }
-function expectedNames(version, publishMacArm64 = false) {
+const macImageName = signed.imageName;
+function expectedNames(version, publishMacArm64 = false, pkg = require('../package.json')) {
   assert.match(version, STABLE);
   const names = [`NerdSSHell-${version}-x64-Setup.exe`, `NerdSSHell-user-manual-${version}.zip`,
     'LICENSE.txt', 'SBOM.spdx.json', 'SBOM-runtime.spdx.json', 'THIRD-PARTY-NOTICES.md', 'SHA256SUMS.txt'];
   if (publishMacArm64) names.push(macImageName(version), MAC_INVENTORY);
+  if (publishMacArm64 === signed.mode) names.push(...signed.supplementNames(pkg));
   return names.sort();
 }
 function validateSource(pkg, lock, changelog, tag) {
@@ -52,7 +54,10 @@ function validateSource(pkg, lock, changelog, tag) {
   assert.equal(lock.name, pkg.name); assert.equal(lock.version, version);
   assert.equal(lock.packages?.['']?.name, pkg.name); assert.equal(lock.packages[''].version, version);
   runtimePackage(pkg);
-  if (Object.hasOwn(pkg, 'publishMacArm64')) assert.equal(pkg.publishMacArm64, 'preview', 'Invalid Mac release configuration');
+  if (Object.hasOwn(pkg, 'publishMacArm64')) {
+    assert.ok(['preview', signed.mode].includes(pkg.publishMacArm64), 'Invalid Mac release configuration');
+    if (pkg.publishMacArm64 === signed.mode) signed.supplementNames(pkg);
+  }
   if (pkg.publishMacArm64) assert.ok(runtimePackage(pkg, 'darwin-arm64'), 'Mac release needs pinned runtime provenance');
   const section = changelog.match(new RegExp(`^## ${version.replaceAll('.', '\\.')}((?=[ \\t\\r\\n]|$)[^\\n]*)\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
   assert.ok(section && section[2].trim(), `CHANGELOG.md needs a nonempty ${version} section`);
@@ -130,13 +135,14 @@ function validateInventory(bytes, version, lock, runtime, metadata = null, platf
   assert.deepEqual([...actual].sort(), [...wanted].sort(), `${runtime ? 'Runtime' : 'Full'} inventory differs from exact-source lockfile`);
 }
 function validateFiles(dir, source) {
-  const names = expectedNames(source.version, source.pkg?.publishMacArm64);
+  const names = expectedNames(source.version, source.pkg?.publishMacArm64, source.pkg);
   assert.deepEqual(fs.readdirSync(dir).sort(), names, 'Consumer directory must contain exactly the approved assets');
   const expected = names.map(name => {
     const stat = fs.lstatSync(path.join(dir, name));
     assert.ok(stat.isFile() && stat.size > 0 && stat.size <= MAX_BYTES, `Invalid consumer file ${name}`);
     return { name, size: stat.size, sha256: hash(path.join(dir, name)) };
   });
+  signed.checkEndorsedFiles(source, expected);
   const checksums = fs.readFileSync(path.join(dir, 'SHA256SUMS.txt'), 'utf8').trimEnd().split(/\r?\n/);
   const wanted = expected.filter(item => item.name !== 'SHA256SUMS.txt');
   assert.equal(checksums.length, wanted.length, 'Checksum manifest must cover all payload assets exactly once');
@@ -170,6 +176,9 @@ function validateMacCandidate(dir, source) {
   assert.equal(receipt.sourceSha, source.sha, 'Mac preview evidence is for a different source commit');
   assert.equal(receipt.version, source.version);
   assert.equal(receipt.platform, 'darwin'); assert.equal(receipt.arch, 'arm64');
+  if (source.pkg?.publishMacArm64 === signed.mode) {
+    assert.match(receipt.asarSha256, /^[0-9a-f]{64}$/, 'Missing CI Mac application digest');
+  }
   assert.deepEqual(receipt.signing, { kind: 'ad-hoc', notarized: false }, 'Mac disk image needs exact preview signing metadata');
   assert.deepEqual(receipt.artifact, checkedFile(installer, MAX_BYTES), 'Mac disk image differs from verified preview');
   assert.deepEqual(receipt.runtimeSbom, checkedFile(MAC_INVENTORY, 2 * 1024 * 1024), 'Mac runtime inventory differs from verified preview');
@@ -278,18 +287,27 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
     const commit = await client.request(`${BASE}/commits/${tag}`); assert.match(commit.sha, SHA);
     if (ref.object.type === 'commit') assert.equal(ref.object.sha, commit.sha);
     const sha = commit.sha;
-    if (env.GITHUB_EVENT_NAME === 'push') {
-      const event = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
-      assert.equal(event.after, ref.object.sha, 'Tag changed since its creation event');
-    }
     const main = await client.request(`${BASE}/git/ref/heads/main`); assert.match(main.object?.sha, SHA);
     const lineage = await client.request(`${BASE}/compare/${sha}...${main.object.sha}`);
     assert.ok(['identical', 'ahead'].includes(lineage.status) && lineage.merge_base_commit?.sha === sha,
       'Version tag must resolve to the validated protected-main history');
     const pkg = JSON.parse(readSource(sha, 'package.json')), lock = JSON.parse(readSource(sha, 'package-lock.json'));
     const { version, changes } = validateSource(pkg, lock, readSource(sha, 'CHANGELOG.md'), tag);
-    return { tag, sha, tagObject: ref.object.sha, version, changes, lock, pkg,
+    const source = { tag, sha, tagObject: ref.object.sha, version, changes, lock, pkg,
       license: readSource(sha, 'LICENSE'), notices: readSource(sha, 'docs/THIRD-PARTY-NOTICES.md') };
+    if (pkg.publishMacArm64 === signed.mode) {
+      assert.equal(ref.object.type, 'tag', 'Developer ID publication requires the annotated owner tag');
+      const annotation = await client.request(`${BASE}/git/tags/${ref.object.sha}`);
+      source.endorsement = signed.readEndorsement(annotation, source);
+    }
+    if (env.GITHUB_EVENT_NAME === 'push') {
+      const event = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
+      // Annotated push events can identify the peeled commit. Only accept it
+      // after resolving the protected annotation and its direct target.
+      assert.ok(event.after === ref.object.sha || (source.endorsement && event.after === sha),
+        'Tag changed since its creation event');
+    }
+    return source;
   }
   async function gates(source, prior) {
     const all = [];
@@ -331,7 +349,7 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
   }
   async function remoteFiles(release, source) {
     verifyTarget(release, source);
-    const names = expectedNames(source.version, source.pkg.publishMacArm64);
+    const names = expectedNames(source.version, source.pkg.publishMacArm64, source.pkg);
     assert.deepEqual(release.assets.map(item => item.name).sort(), names, 'Published asset set is immutable and must be complete');
     for (const item of release.assets) {
       assert.equal(item.state, 'uploaded'); assert.ok(Number.isSafeInteger(item.id) && item.id > 0);
@@ -344,11 +362,49 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
     }
     const expected = validateFiles(dir, source); validateAssets(release.assets, expected); return expected;
   }
+  function signedInputs(release, source) {
+    assert.ok(release?.draft && release.target_commitish === source.sha, 'Expected the exact-source Developer ID draft');
+    const expected = source.endorsement.assets;
+    const approved = release.assets.filter(asset => expected.some(entry => entry.name === asset.name));
+    validateAssets(approved, expected);
+    const ids = approved.map(a => a.id).sort((a, b) => a - b);
+    assert.equal(new Set(ids).size, ids.length, 'Duplicate signed release asset ID');
+    return { id: release.id, ids };
+  }
+
+  async function readSignedDraft(source, receipt) {
+    assert.equal(receipt.asarSha256, source.endorsement.asarSha256, 'Developer ID app differs from accepted Mac application');
+    const image = source.endorsement.assets.find(item => item.name === macImageName(source.version));
+    assert.notEqual(image.sha256, receipt.artifact.sha256, 'Refusing the ad hoc Mac preview as a Developer ID release');
+
+    // The owner uploads the approved files after creating the protected tag.
+    // A tag push can start this job before the final upload has completed.
+    const deadline = Date.now() + (env.GITHUB_ACTIONS === 'true' && env.GITHUB_EVENT_NAME === 'push' ? 240_000 : 0);
+    let draft;
+    for (;;) {
+      draft = await releaseFor(source);
+      if (draft && !draft.draft) throw new Error('A public release appeared while preparing signed files');
+      if (draft && source.endorsement.assets.every(file =>
+        draft.assets.some(asset => asset.name === file.name && asset.state === 'uploaded'))) break;
+      if (Date.now() >= deadline) throw new Error('Owner-supplied Developer ID draft is incomplete. Resume from the same tag.');
+      await new Promise(resolve => setTimeout(resolve, 5_000));
+    }
+    const identity = signedInputs(draft, source);
+    for (const item of source.endorsement.assets) {
+      const asset = draft.assets.find(a => a.name === item.name);
+      const bytes = await client.request(`${BASE}/releases/assets/${asset.id}`, { binary: true });
+      assert.equal(bytes.length, item.size, 'Owner-approved download size differs');
+      assert.equal(digest(bytes), item.sha256, 'Owner-approved download digest differs');
+      fs.writeFileSync(path.join(dir, item.name), bytes, { flag: 'wx' });
+    }
+    return { identity, draft };
+  }
+
   async function prepare() {
     const source = await context();
     fs.mkdirSync(dir); // A reused or contaminated staging directory fails closed.
-    const existing = await releaseFor(source);
-    let selected, accepted, mac, expected;
+    let existing = await releaseFor(source);
+    let selected, accepted, mac, expected, signedDraft;
     if (existing && !existing.draft) {
       expected = await remoteFiles(existing, source);
       log(`Published release verified without changes: ${existing.html_url}`);
@@ -374,10 +430,23 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
         const macBuild = path.join(env.RUNNER_TEMP, 'validated-mac-build');
         fs.mkdirSync(macBuild);
         await download(selected['build.yml'].id, macBuild, MAC_ARTIFACT);
-        validateMacCandidate(macBuild, source);
-        for (const name of [macImageName(source.version), MAC_INVENTORY]) fs.copyFileSync(path.join(macBuild, name), path.join(dir, name));
-        macNotes = `**Apple Silicon Mac preview.** ${macImageName(source.version)} is ad hoc signed and has no Apple notarization. ` +
-          `Gatekeeper may block the preview. SHA-256 verifies the download bytes. The disk image came from macOS acceptance artifact ${mac.id}.\n\n`;
+        const receipt = validateMacCandidate(macBuild, source);
+        fs.copyFileSync(path.join(macBuild, MAC_INVENTORY), path.join(dir, MAC_INVENTORY));
+        if (source.endorsement) {
+          const { identity, draft } = await readSignedDraft(source, receipt);
+          if (existing) assert.equal(existing.id, identity.id, 'The approved draft changed');
+          existing = draft;
+          signedDraft = identity;
+          macNotes = `**Apple silicon Mac.** ${macImageName(source.version)} is signed with Developer ID and notarized. ` +
+            'The Preview suffix preserves compatibility with earlier updaters. Open the disk image and drag NerdSSHell to Applications. ' +
+            `The owner verified both stapled tickets on macOS. The application archive matches Mac acceptance artifact ${mac.id}. ` +
+            'See SOURCE-ACCESS.md and the accompanying source archives for third-party components.\n\n';
+        } else {
+          const name = macImageName(source.version);
+          fs.copyFileSync(path.join(macBuild, name), path.join(dir, name));
+          macNotes = `**Apple Silicon Mac preview.** ${name} is ad hoc signed and has no Apple notarization. ` +
+            `Gatekeeper may block the preview. SHA-256 verifies the download bytes. The disk image came from macOS acceptance artifact ${mac.id}.\n\n`;
+        }
       }
       fs.writeFileSync(path.join(dir, 'LICENSE.txt'), source.license);
       git(['archive', '--format=zip', `--output=${path.join(dir, `NerdSSHell-user-manual-${source.version}.zip`)}`, source.sha, 'docs/wiki']);
@@ -397,7 +466,7 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
     }
     const again = await context(); assert.equal(again.sha, source.sha); assert.equal(again.tagObject, source.tagObject);
     fs.writeFileSync(manifestFile, JSON.stringify({ tag: source.tag, sha: source.sha, tagObject: source.tagObject,
-      runs: selected, artifact: accepted, mac, expected, notesSha256: selected ? hash(notesFile) : null,
+      runs: selected, artifact: accepted, mac, signedDraft, expected, notesSha256: selected ? hash(notesFile) : null,
       publishedId: existing && !existing.draft ? existing.id : null }, null, 2));
     log(JSON.stringify({ tag: source.tag, source: source.sha, buildRun: selected?.['build.yml'].id, assets: expected }, null, 2));
   }
@@ -445,6 +514,7 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
     const selected = await gates(source, manifest.runs); await artifact(selected['build.yml'], manifest.artifact);
     assert.equal(Boolean(manifest.mac), Boolean(source.pkg.publishMacArm64), 'Prepared Mac release evidence is missing or unexpected');
     if (manifest.mac) await artifact(selected['build.yml'], manifest.mac, MAC_ARTIFACT);
+    if (source.endorsement) assert.deepEqual(signedInputs(release, source), manifest.signedDraft, 'The approved draft changed');
     if (release) { verifyTarget(release, source); validateAssets(release.assets, expected, true); }
     else {
       // Check the protected tag immediately before creation. Never create a
@@ -469,6 +539,7 @@ function createPublisher({ client, env = process.env, git = args => execFileSync
     release = await releaseFor(source); assert.ok(release, 'Prepared draft disappeared; refuse replacement');
     assert.equal(release.id, releaseId); assert.equal(release.draft, true);
     await verifyRemote(release, expected);
+    if (source.endorsement) assert.deepEqual(signedInputs(release, source), manifest.signedDraft, 'Signed asset IDs changed');
     // Revalidate the exact run attempts, artifact and owner tag before publication.
     await gates(source, manifest.runs); await artifact(selected['build.yml'], manifest.artifact);
     if (manifest.mac) await artifact(selected['build.yml'], manifest.mac, MAC_ARTIFACT);

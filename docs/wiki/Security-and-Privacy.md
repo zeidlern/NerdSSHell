@@ -6,9 +6,9 @@ NerdSSHell is a terminal client: it intentionally gives commands access to your 
 
 ## Before trusting an installation
 
-Use an official release or a specifically reviewed source revision. Verify the exact asset's SHA-256 and Authenticode status. A version label, checksum on the same download page, green CI badge or source visibility is not an independent security certification. Unsigned builds do not authenticate a publisher.
+Use an official release or a specifically reviewed source revision. Check the exact asset’s SHA-256 and the signing requirements for its platform. A version label, checksum on the same download page, green CI badge or source visibility is not an independent security certification. Unsigned builds do not authenticate a publisher.
 
-Check the release notes for the artifact's signing status and known limitations. No test or code review can guarantee the absence of vulnerabilities.
+For 1.5.0, the Windows x64 installer is unsigned. The direct Apple silicon release requires a Developer ID signature and Apple notarization for both the app and disk image. Older Mac updaters expect the `Preview` filename. Keep Windows security checks and macOS Gatekeeper enabled. Check the release notes for each version’s signing status and known limitations. No test or code review can guarantee the absence of vulnerabilities.
 
 ## Authentication and terminal safety
 
@@ -22,7 +22,7 @@ Clipboard paste checks reject unwanted terminal control characters and request c
 
 Saved settings include connection addresses, usernames, key-file paths, local trust pins, preferences, layout, custom commands/Favorites and each connection's password-remembering preference. Plaintext passwords and key passphrases are not saved in settings. They are held in memory for active connections/recovery. Releasing references is not guaranteed secure memory erasure; paging, crash dumps and other software are outside that promise.
 
-**Remember password on this PC** is optional and off by default. A login password is stored only after host verification and successful authentication. NerdSSHell uses [Electron's Windows account encryption (DPAPI)](https://www.electronjs.org/docs/latest/api/safe-storage) and a separate `remembered-passwords.json` credential file in its per-user data directory. It refuses plaintext fallback when encryption is unavailable. This protection does not stop software running as the same Windows user from decrypting a password, and does not protect against a compromised OS. Private-key passphrases and keyboard-interactive challenge answers are not saved.
+Remembering a password is optional and off by default. NerdSSHell stores a login password only after host verification and successful authentication. It uses [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage) with Windows account encryption (DPAPI) or macOS Keychain protection. A separate `remembered-passwords.json` file holds encrypted credentials. If encryption is unavailable, the app refuses to save a password. Software running as the same user or a compromised OS can still pose a risk. Private-key passphrases and keyboard-interactive challenge answers are not saved.
 
 **Forget password** removes the saved credential and turns remembering off without disconnecting the active session. A rejected saved password is removed. Changing the server, port, username or authentication method, or removing the profile, also removes its saved credential. Forgetting cannot erase copies already retained by backup/profile software or guarantee physical erasure from disk.
 

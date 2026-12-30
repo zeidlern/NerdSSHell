@@ -35,6 +35,15 @@ async function fixture(t, RemoteClass) {
     event: () => ({ sender: window.webContents, senderFrame: window.webContents.mainFrame }) };
 }
 
+test('licenses are two fixed documents, with no renderer-selected paths or iframe access', async t => {
+  const h = await fixture(t), invoke = h.handlers.get('nerdsshell:licenseNotices');
+  const expected = ['LICENSE', 'docs/THIRD-PARTY-NOTICES.md'].map(file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+  assert.equal(await invoke(h.event()), expected.join('\n\n'));
+  await assert.rejects(invoke(h.event(), '../../private'), /no arguments/);
+  await assert.rejects(invoke({ ...h.event(), senderFrame: { ...h.event().senderFrame } }), /Untrusted/);
+  await assert.rejects(invoke({ ...h.event(), sender: {} }), /Untrusted/);
+});
+
 test('actual main IPC refuses new open/create resources at capacity and preserves an existing reconnect', async t => {
   const h = await fixture(t), calls = [], { MAX_OPEN_VIEWS } = require('../src/session-limits.cjs');
   const panes = Array.from({ length: MAX_OPEN_VIEWS + 1 }, (_, i) => ({ key: 'fixture/pane-' + i }));

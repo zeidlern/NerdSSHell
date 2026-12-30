@@ -21,10 +21,12 @@ const { createFileOperations } = require('./file-operations.cjs');
 const { installWorkbench } = require('./workbench.cjs');
 const { installDesktopTools } = require('./desktop-tools.cjs');
 const { installPublicLinks } = require('./public-links.cjs');
-const { StartupUpdater, eligibleStartup } = require('./release-updater.cjs');
-const { MacPreviewUpdater } = require('./mac-preview-updater.cjs');
-const { createReleaseFetch } = require('./release-transport.cjs');
-const { armUpdate } = require('./update-handoff.cjs');
+const macAppStore = process.mas === true;
+// The MAS archive omits all desktop update mechanisms.
+const { StartupUpdater, eligibleStartup } = macAppStore ? {} : require('./release-updater.cjs');
+const { MacPreviewUpdater } = macAppStore ? {} : require('./mac-preview-updater.cjs');
+const { createReleaseFetch } = macAppStore ? {} : require('./release-transport.cjs');
+const { armUpdate } = macAppStore ? {} : require('./update-handoff.cjs');
 const { installSessionCommands } = require('./session-commands.cjs');
 const { createSessionNotifications } = require('./session-notifications.cjs');
 const { configureScratchpadSpelling, installScratchpadSpelling } = require('./scratchpad-spelling.cjs');
@@ -490,7 +492,13 @@ function registerIPC() {
   passwords ||= new PasswordStore(app.getPath('userData'), safeStorage, { platform: process.platform });
   installDesktopTools({ handle, app, dialog, getWindow: () => window, confirm, adminLaunch: id => workbench.openAdministrator(id) });
   fileOperations.register(handle);
-  handle('state', () => ({ profiles: [...store.data.profiles.map(rendererProfile), ...[...quickEntries.values()].map(quickPublic)], quickConnect: store.data.quickConnect, workspace: store.data.workspace, appearance: store.data.appearance, notifications: store.data.notifications, sessionDefaults: store.data.sessionDefaults, sessionLimits: { maxOpenViews: MAX_OPEN_VIEWS }, version: app.getVersion(), dataDirectory: app.getPath('userData'), platform: process.platform, rememberPasswordAvailable: passwords.isAvailable() }));
+  handle('licenseNotices', async (...args) => {
+    if (args.length) throw new Error('License notices take no arguments.');
+    const documents = await Promise.all(['LICENSE', 'docs/THIRD-PARTY-NOTICES.md']
+      .map(file => fs.promises.readFile(path.join(__dirname, '..', file), 'utf8')));
+    return documents.join('\n\n');
+  });
+  handle('state', () => ({ profiles: [...store.data.profiles.map(rendererProfile), ...[...quickEntries.values()].map(quickPublic)], quickConnect: store.data.quickConnect, workspace: store.data.workspace, appearance: store.data.appearance, notifications: store.data.notifications, sessionDefaults: store.data.sessionDefaults, sessionLimits: { maxOpenViews: MAX_OPEN_VIEWS }, version: app.getVersion(), dataDirectory: app.getPath('userData'), platform: process.platform, macAppStore, rememberPasswordAvailable: passwords.isAvailable() }));
   handle('saveAppearance', value => store.setAppearance(value));
   handle('savePreferences', value => { const saved = store.setPreferences(value); sessionNotifications?.refreshPreferences(); return saved; });
   handle('sessionAttention', (key, state) => sessionNotifications?.update(key, state));
@@ -534,8 +542,11 @@ function registerIPC() {
     return r.filePath;
   });
   handle('dataFolder', () => shell.openPath(app.getPath('userData')));
-  installPublicLinks({ handle, shell });
-  workbench = installWorkbench({ handle, connections, getStore: () => store, app, dialog, getWindow: () => window, emit, queueOutput, discardOutput, output, forKey, actionTarget: key => sessionCommands.context(key), launchWithViewSlot, pendingPromptCount: () => prompts.size });
+  installPublicLinks({ handle, shell, allowReleases: !macAppStore });
+  workbench = installWorkbench({ handle, connections,
+    // The provider gates discovery, command review and direct local launches before any folder dialog.
+    shellProvider: macAppStore ? () => [] : undefined,
+    getStore: () => store, app, dialog, getWindow: () => window, emit, queueOutput, discardOutput, output, forKey, actionTarget: key => sessionCommands.context(key), launchWithViewSlot, pendingPromptCount: () => prompts.size });
   sessionCommands = installSessionCommands({ handle, connections, forKey, assertInput: key => workbench.assertInput(key), resolveAction: (key, id, argument) => workbench.resolvePaneAction(key, id, argument) });
 }
 // Resolve storage before the single-instance lock so upgrades share the same
@@ -583,7 +594,7 @@ else {
     window.on('close', event => { if (!quitting && (standardCount() || app.nerdsshellScratchpadDirty)) { event.preventDefault(); app.quit(); } });
     const currentVersion = app.getVersion(), debugging = !!app.commandLine?.getSwitchValue?.('remote-debugging-port');
     const updateReady = () => rendererHasLoaded && !rendererReloading && !quitting && !quitPending && !window.isDestroyed() && !window.webContents.isDestroyed?.();
-    if (app.isPackaged && process.platform === 'darwin' && process.arch === 'arm64' && path.basename(process.execPath) === PRODUCT_NAME && !debugging) {
+    if (!macAppStore && app.isPackaged && process.platform === 'darwin' && process.arch === 'arm64' && path.basename(process.execPath) === PRODUCT_NAME && !debugging) {
       macPreviewUpdater = new MacPreviewUpdater({ currentVersion, fetch: createReleaseFetch(net),
         offer: async (release, signal) => {
           const valid = () => !signal.aborted && updateReady();
@@ -622,7 +633,7 @@ else {
     window.webContents.on('destroyed', () => { stopUpdateChecks(); finishGenericOpenWaits(new Error('The app view was destroyed.')); if (!quitting) cancelUpdates(); cancelPendingQuick(); cancelAllPrompts(); });
     window.webContents.on('render-process-gone', () => { finishGenericOpenWaits(new Error('The app view process exited.')); rendererReloading = true; if (!quitting) { prepareGenericRendererReload(); cancelUpdates(); } cancelPendingQuick(); cancelAllPrompts(); });
     return window.loadURL(uiURL).then(() => {
-      const windowsEligible = eligibleStartup({ packaged: app.isPackaged, platform: process.platform, arch: process.arch, executablePath: process.execPath, debugging, currentVersion });
+      const windowsEligible = !macAppStore && eligibleStartup({ packaged: app.isPackaged, platform: process.platform, arch: process.arch, executablePath: process.execPath, debugging, currentVersion });
       if (!windowsEligible && !macPreviewUpdater) return;
       let windowsCheckActive = false, firstWindowsCheck = true;
       const offeredVersions = new Set();

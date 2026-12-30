@@ -1,3 +1,3 @@
-NerdSSHell · Built for Windows nerds with Linux problems.
+NerdSSHell · Built for nerds with server problems.
 
 This manual covers 1.x. Check Help/About and the exact release notes. [Security and privacy](Security-and-Privacy.md) · [Manual home](Home.md)

@@ -2,24 +2,24 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "nerdsshell@1.4.6",
-  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.4.6-9ff1d106-146b-4971-b03c-c9285013d2a8",
+  "name": "nerdsshell@1.5.0",
+  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.5.0-4c28b6d1-9fae-4945-8d95-7ce1ee11cdcc",
   "creationInfo": {
-    "created": "2026-12-27T01:39:16.315Z",
+    "created": "2026-12-29T20:33:14.473Z",
     "creators": [
       "Tool: npm/cli-12.2.3"
     ]
   },
   "documentDescribes": [
-    "SPDXRef-Package-nerdsshell-1.4.6"
+    "SPDXRef-Package-nerdsshell-1.5.0"
   ],
   "packages": [
     {
       "name": "nerdsshell",
-      "SPDXID": "SPDXRef-Package-nerdsshell-1.4.6",
-      "versionInfo": "1.4.6",
+      "SPDXID": "SPDXRef-Package-nerdsshell-1.5.0",
+      "versionInfo": "1.5.0",
       "packageFileName": "",
-      "description": "NerdSSHell — Built for Windows nerds with Linux problems",
+      "description": "NerdSSHell — Built for nerds with server problems",
       "primaryPackagePurpose": "APPLICATION",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
@@ -29,7 +29,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/nerdsshell@1.4.6"
+          "referenceLocator": "pkg:npm/nerdsshell@1.5.0"
         }
       ]
     },
@@ -6257,72 +6257,72 @@
   "relationships": [
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DESCRIBES"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.xterm-6.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.addon-fit-0.11.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-xterm.addon-search-0.16.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-ssh2-2.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-node-pty-1.2.0-beta.19",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-electron.asar-4.3.4",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-electron.fuses-2.1.3",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-electron-45.8.2",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-electron-builder-26.18.1",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-resedit-3.1.1",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-nerdsshell.build-rimraf-1.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-nerdsshell.build-tar-1.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
       "spdxElementId": "SPDXRef-Package-nerdsshell.node-gyp-glob-1.0.0",
-      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.4.6",
+      "relatedSpdxElement": "SPDXRef-Package-nerdsshell-1.5.0",
       "relationshipType": "DEV_DEPENDENCY_OF"
     },
     {
@@ -8406,7 +8406,7 @@
       "relationshipType": "DEPENDENCY_OF"
     },
     {
-      "spdxElementId": "SPDXRef-Package-nerdsshell-1.4.6",
+      "spdxElementId": "SPDXRef-Package-nerdsshell-1.5.0",
       "relatedSpdxElement": "SPDXRef-Electron-Runtime-45.8.2-win32-x64",
       "relationshipType": "DEPENDS_ON"
     }

@@ -6,7 +6,8 @@ const { Arch, Platform, build } = require('electron-builder');
 const { signAsync } = require('@electron/osx-sign');
 const { PRODUCT_NAME } = require('../src/branding.cjs');
 const { verifiedArchive } = require('./lib/electron-sdk.cjs');
-const { outDir, appPath, dmgPath, ptyFiles, run, verifyNativeInputs, verifyMacApplication, verifyMacImage } = require('./Verify-Mac.cjs');
+const { outDir, appPath, dmgPath, ptyFiles, run, verifyNativeInputs, verifyMacApplication, verifyMacImage, verifyMountedImage } = require('./Verify-Mac.cjs');
+const { signingFilter, signingTeam, verifyDeveloperId, verifyTicket, notarize } = require('./lib/mac-notary.cjs');
 const root = path.resolve(__dirname, '..');
 
 function makeIcon(stage) {
@@ -34,6 +35,8 @@ async function signApplication(signed, identity) {
     app: appPath, platform: 'darwin', identity, identityValidation: false,
     preAutoEntitlements: false, preEmbedProvisioningProfile: false,
     binaries,
+    // The locked osx-sign normalizes one function to an array but discards array inputs.
+    ignore: signed ? signingFilter(appPath) : undefined,
     optionsForFile: file => ({
       entitlements: file.endsWith('.app') ? ['com.apple.security.cs.allow-jit'] : [],
       hardenedRuntime: signed,
@@ -42,42 +45,50 @@ async function signApplication(signed, identity) {
   });
 }
 
-function makeImage(signed, identity, notaryProfile) {
+function createImage(stage, image) {
+  const contents = path.join(stage, 'contents');
+  fs.mkdirSync(contents);
+  run('/usr/bin/ditto', [appPath, path.join(contents, path.basename(appPath))]);
+  fs.symlinkSync('/Applications', path.join(contents, 'Applications'));
+  run('/usr/bin/hdiutil', ['create', '-volname', PRODUCT_NAME, '-srcfolder', contents,
+    '-fs', 'HFS+', '-format', 'UDZO', image], { timeout: 180_000 });
+}
+
+async function makeImage(options, evidence, profile) {
   const stage = fs.mkdtempSync(path.join(outDir, '.mac-image-'));
   try {
-    const contents = path.join(stage, 'contents');
-    fs.mkdirSync(contents);
-    run('/usr/bin/ditto', [appPath, path.join(contents, path.basename(appPath))]);
-    fs.symlinkSync('/Applications', path.join(contents, 'Applications'));
     const image = path.join(stage, path.basename(dmgPath));
-    run('/usr/bin/hdiutil', ['create', '-volname', PRODUCT_NAME, '-srcfolder', contents,
-      '-fs', 'HFS+', '-format', 'UDZO', image], { timeout: 180_000 });
-    if (signed) {
-      run('/usr/bin/codesign', ['--sign', identity, '--timestamp', image]);
-      run('/usr/bin/xcrun', ['notarytool', 'submit', image, '--keychain-profile', notaryProfile, '--wait'],
-        { timeout: 30 * 60_000, stdio: 'inherit' });
+    if (options.signed) {
+      // Keep the exact upload separate from the copy that stapler modifies.
+      const upload = path.join(evidence, path.basename(dmgPath));
+      const resume = fs.existsSync(upload + '.submission.json');
+      if (!resume) {
+        assert.ok(!fs.existsSync(upload), 'Inspect the existing disk image before retrying a possibly interrupted upload');
+        createImage(stage, upload);
+        run('/usr/bin/codesign', ['--sign', options.identity, '--timestamp', upload]);
+      }
+      const cdHash = verifyDeveloperId(upload, options.identity);
+      notarize(upload, cdHash, profile, { resume });
+      fs.copyFileSync(upload, image, fs.constants.COPYFILE_EXCL);
       run('/usr/bin/xcrun', ['stapler', 'staple', image]);
+    } else {
+      createImage(stage, image);
     }
-    verifyMacImage(image, { signed });
-    fs.renameSync(image, dmgPath);
+    verifyMacImage(image, options);
+    if (options.signed) await verifyMountedImage(image, options);
+    if (options.signed) {
+      // The staging directory lives beside the deliverable. Link atomically
+      // without replacing another process's existing candidate.
+      fs.linkSync(image, dmgPath);
+    } else {
+      fs.renameSync(image, dmgPath);
+    }
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
   }
 }
 
-async function main(args) {
-  assert.equal(process.platform, 'darwin', 'Build the Mac package on macOS');
-  assert.equal(process.arch, 'arm64', 'Use native arm64 Node on Apple Silicon');
-  assert.ok(args.length === 0 || (args.length === 1 && args[0] === '--signed'), 'Use only --signed for Developer ID distribution');
-  const signed = args[0] === '--signed';
-  const identity = signed ? process.env.NERDSSHELL_MAC_SIGNING_IDENTITY : '-';
-  const notaryProfile = process.env.NERDSSHELL_MAC_NOTARY_PROFILE;
-  if (signed) {
-    assert.match(identity || '', /^Developer ID Application: [^\r\n]+ \([A-Z0-9]{10}\)$/,
-      'Set NERDSSHELL_MAC_SIGNING_IDENTITY to the full Developer ID Application certificate name');
-    assert.ok(notaryProfile, 'Set NERDSSHELL_MAC_NOTARY_PROFILE to a stored notarytool keychain profile');
-  }
-  verifyNativeInputs();
+async function buildApplication({ signed, identity }) {
   const electronDist = await verifiedArchive();
   fs.mkdirSync(outDir, { recursive: true });
   const stage = fs.mkdtempSync(path.join(outDir, '.mac-build-'));
@@ -86,14 +97,61 @@ async function main(args) {
       projectDir: root,
       targets: Platform.MAC.createTarget(['dir'], Arch.arm64),
       publish: 'never',
-      config: { extends: './scripts/electron-builder-mac.cjs', electronDist, mac: { icon: makeIcon(stage) } }
+      config: {
+        extends: './scripts/electron-builder-mac.cjs', electronDist, mac: { icon: makeIcon(stage) },
+        // Exclude the SDK demo before Builder calculates the final ASAR integrity map.
+        afterExtract: ({ appOutDir }) => {
+          const demo = path.join(appOutDir, 'Electron.app', 'Contents', 'Resources', 'default_app.asar');
+          if (fs.existsSync(demo)) fs.renameSync(demo, path.join(stage, 'default_app.asar'));
+        }
+      }
     });
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });
   }
   await signApplication(signed, identity);
-  await verifyMacApplication(appPath, { signed });
-  makeImage(signed, identity, notaryProfile);
+}
+
+async function main(args) {
+  assert.equal(process.platform, 'darwin', 'Build the Mac package on macOS');
+  assert.equal(process.arch, 'arm64', 'Use native arm64 Node on Apple Silicon');
+  const signed = args[0] === '--signed';
+  const resume = signed && args.length === 3 && args[1] === '--resume';
+  assert.ok(!args.length || (signed && args.length === 1) || resume, 'Use --signed [--resume <evidence-directory>]');
+  const identity = signed ? process.env.NERDSSHELL_MAC_SIGNING_IDENTITY : '-';
+  const profile = process.env.NERDSSHELL_MAC_NOTARY_PROFILE;
+  const options = { signed, identity };
+  if (signed) {
+    signingTeam(identity);
+    const exists = file => fs.lstatSync(file, { throwIfNoEntry: false }) !== undefined;
+    assert.ok(!exists(dmgPath), 'A disk image already exists. Use a clean build directory.');
+    assert.ok(resume || !exists(path.dirname(appPath)), 'A Mac bundle directory already exists. Use a clean build directory.');
+    assert.ok(profile?.trim() && !/^[\s-]|[\r\n\0]/.test(profile), 'Set NERDSSHELL_MAC_NOTARY_PROFILE to a stored notarytool keychain profile');
+  }
+  verifyNativeInputs();
+  if (!resume) await buildApplication(options);
+  const cdHash = await verifyMacApplication(appPath, { ...options, requireTicket: false });
+  let evidence;
+  if (signed) {
+    const prefix = path.join(outDir, '.mac-notary-' + path.basename(dmgPath) + '-');
+    evidence = resume ? path.resolve(args[2]) : fs.mkdtempSync(prefix);
+    assert.ok(evidence.startsWith(prefix) && /^[a-zA-Z0-9]{6}$/.test(evidence.slice(prefix.length)),
+      'Use this version’s original notary evidence directory');
+    const stat = fs.lstatSync(evidence);
+    assert.ok(stat.isDirectory() && stat.uid === process.getuid() && !(stat.mode & 0o077), 'Expected private notary staging');
+    console.log('Notarization evidence: ' + path.relative(root, evidence));
+    const zip = path.join(evidence, path.basename(appPath) + '.zip');
+    if (!resume) run('/usr/bin/ditto', ['-c', '-k', '--keepParent', '--sequesterRsrc', appPath, zip], { timeout: 180_000 });
+    notarize(zip, cdHash, profile, { resume });
+    run('/usr/bin/xcrun', ['stapler', 'staple', appPath]);
+    assert.equal(verifyDeveloperId(appPath, identity), cdHash, 'Signed app changed during notarization');
+    verifyTicket(appPath);
+  }
+  await makeImage(options, evidence, profile);
+  if (signed) {
+    fs.unlinkSync(path.join(evidence, path.basename(appPath) + '.zip'));
+    fs.unlinkSync(path.join(evidence, path.basename(dmgPath)));
+  }
   console.log(`Built ${appPath}\nBuilt ${dmgPath}`);
 }
 

@@ -38,12 +38,26 @@ Recording is off by default and size-limited. Output can contain echoed secrets.
 
 Copy-on-selection is enabled by default. Windows clipboard history/synchronization can retain copied data; the app does not control those OS features. Output-sharing previews require review and do not automatically redact secrets.
 
+## Native iPad client
+
+The [iPad project](iPad/README.md) targets iPadOS 18 or later. Its SwiftUI client makes SSH connections to servers you select. A new fingerprint stops the initial handshake before authentication. Check the fingerprint independently before approving a new connection. A changed fingerprint blocks sign-in. Confirm any rotation with the administrator before forgetting a pin.
+
+Saved connections, approved fingerprints and Ed25519 private keys use device-only Keychain items. Login passwords and key import passphrases are transient. Import leaves the original file in place. Removing a saved connection leaves the associated pin and key. Delete those separately in Settings if appropriate. Removing a local key cannot revoke access on the server.
+
+Terminal history and Scratchpad text stay in memory for the workspace. Copies made through Files, the clipboard or screenshots can outlive it. Servers can retain activity. Suspension or network loss can end a Standard shell. Persistent work runs on the server under tmux. The [acceptance record](iPad/ACCEPTANCE.md) distinguishes simulator checks, hardware testing and local StoreKit fixtures.
+
 ## Distribution
 
-Use official [Releases](https://github.com/zeidlern/NerdSSHell/releases) and inspect each artifact's documented signing status. An unsigned artifact has no Authenticode-verified publisher identity; a checksum verifies bytes, rather than publisher identity. Starting with 1.1.0, packaged Windows x64 launches check the official public GitHub latest-release endpoint. Updates require explicit Upgrade approval, a strict stable version/asset identity and verified size/SHA-256. Requests omit credentials; profiles, host pins and terminal data are not sent. Existing normal quit confirmations remain required, and new installers/uninstallers never force-close running apps. A checksum from the authenticated official release verifies bytes; it is not Authenticode publisher signing. No background installation occurs after refusal or canceled quitting.
+Use official [Releases](https://github.com/zeidlern/NerdSSHell/releases) and inspect the signing status of the exact version. Compare manual downloads with `SHA256SUMS.txt`. A matching digest identifies the bytes. Publisher authenticity requires a separate signature check. Stop if a checksum differs, a required signature is missing or a system security check fails.
 
-Starting with 1.4.0, packaged Apple Silicon previews use the same official endpoint to check for and download a newer preview disk image. NerdSSHell verifies its published size and SHA-256, applies download quarantine, and validates the disk image with macOS. Opening requires approval and a fresh integrity check. The preview is ad hoc signed and installation is manual.
+**Windows 11 x64.** The 1.5.0 installer is unsigned and has no Authenticode-verified publisher. Packaged versions from 1.1.0 check GitHub at startup. The updater requires explicit **Upgrade** approval before downloading and verifies the stable version, installer identity, size and SHA-256. Normal quit confirmations still apply. Refusing the offer or canceling quit prevents installation. The installer and uninstaller refuse to force-close a running app.
 
-Supported builds use `npm ci --omit=optional`. Dependency validation distinguishes that installed graph from the complete lockfile; see [dependency maintenance](docs/DEPENDENCIES.md). Electron fuse and ASAR-integrity checks, native-provider verification, secret scanning and adversarial regressions are part of validation, but cannot prove absence of vulnerabilities.
+**Apple silicon direct download.** From 1.4.0, packaged builds can download a newer disk image in the background. NerdSSHell verifies the release asset, size and SHA-256, applies quarantine and checks the image with macOS. Opening it requires approval and a fresh integrity check. The user replaces the app manually. For 1.5.0, require Developer ID signatures and Apple notarization for both the app and image. The legacy `-arm64-Preview.dmg` suffix keeps older updaters working. Earlier previews such as 1.4.6 used an ad hoc app signature and an unsigned, unnotarized disk image. Check the [installation guide](docs/wiki/Installation.md#macos-apple-silicon) for the direct release procedure.
+
+Both desktop updaters check the official public GitHub release endpoint at launch and, starting with 1.4.6, hourly while open. GitHub and its download providers receive network information. Requests identify the app version and omit credentials, profiles, host pins and terminal content.
+
+**Store development.** GitHub 1.5.0 covers iPad source only. The standard iPad build has full access. Local StoreKit simulations and the separate Store configuration do not authorize public installation, billing or distribution. The developer-only Mac App Store stage excludes local shells and external updates. Treat the unsigned stage as an inspection artifact.
+
+Desktop builds use `npm ci --omit=optional`. [Dependency validation](docs/DEPENDENCIES.md) checks that installed graph and the complete lockfile separately. Electron fuse and ASAR-integrity checks, native-provider verification, secret scanning and adversarial regressions are part of validation, but cannot prove absence of vulnerabilities.
 
 See [security architecture and regression coverage](docs/SECURITY-REVIEW.md), [release validation](docs/PUBLIC-RELEASE.md) and [current validation results](docs/VALIDATION.md).

@@ -1,0 +1,175 @@
+name: NerdSSHell
+options:
+  minimumXcodeGenVersion: 2.49.1
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: false
+  generateEmptyDirectories: false
+  groupSortPosition: top
+configs:
+  Debug: debug
+  Release: release
+  StorePreview: debug
+  AppStore: release
+packages:
+  Citadel:
+    url: https://github.com/orlandos-nl/Citadel.git
+    exactVersion: 0.12.1
+  SwiftTerm:
+    path: Packages/SwiftTerm
+  swift-nio:
+    url: https://github.com/apple/swift-nio.git
+    exactVersion: 2.106.1
+  swift-nio-ssh:
+    url: https://github.com/Wellz26/swift-nio-ssh.git
+    exactVersion: 0.3.8
+  swift-crypto:
+    url: https://github.com/apple/swift-crypto.git
+    exactVersion: 3.15.1
+  swift-log:
+    url: https://github.com/apple/swift-log.git
+    exactVersion: 1.18.0
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_EMIT_LOC_STRINGS: YES
+    TARGETED_DEVICE_FAMILY: "2"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    CLANG_ENABLE_MODULES: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    GENERATE_INFOPLIST_FILE: YES
+    CURRENT_PROJECT_VERSION: 4
+  configs:
+    StorePreview:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG NERD_STORE_PREVIEW"
+    AppStore:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) NERD_APP_STORE"
+configFiles:
+  AppStore: Version.xcconfig
+  StorePreview: Version.xcconfig
+  Debug: Version.xcconfig
+  Release: Version.xcconfig
+targets:
+  NerdSSHell:
+    type: application
+    platform: iOS
+    sources:
+      - path: NerdSSHell
+      - path: ../ui/branding/app-dark-256.png
+        group: Shared
+        buildPhase: resources
+      - path: ../LICENSE
+        group: Shared
+        buildPhase: resources
+    dependencies:
+      - package: Citadel
+      - package: SwiftTerm
+      - package: swift-nio
+        product: NIO
+      - package: swift-nio
+        product: NIOCore
+      - package: swift-nio
+        product: NIOPosix
+      - package: swift-nio-ssh
+        product: NIOSSH
+      - package: swift-crypto
+        product: Crypto
+      - package: swift-log
+        product: Logging
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "2"
+        PRODUCT_BUNDLE_IDENTIFIER: app.nerdsshell.ipad
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: NerdSSHell
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Connect to SSH and SFTP servers you choose on your local network."
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 Nicholas Zeidler"
+  NerdSSHellTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NerdSSHellTests
+      - path: StoreKit/NerdSSHell.storekit
+        buildPhase: resources
+    dependencies:
+      - target: NerdSSHell
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "2"
+        PRODUCT_BUNDLE_IDENTIFIER: app.nerdsshell.ipad.tests
+  NerdSSHellUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: NerdSSHellUITests
+      - path: StoreKit/NerdSSHell.storekit
+        buildPhase: resources
+    dependencies:
+      - target: NerdSSHell
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "2"
+        PRODUCT_BUNDLE_IDENTIFIER: app.nerdsshell.ipad.uitests
+        TEST_TARGET_NAME: NerdSSHell
+schemes:
+  NerdSSHell App Store:
+    build:
+      targets:
+        NerdSSHell: all
+    run:
+      config: AppStore
+    test:
+      config: AppStore
+      targets:
+        - name: NerdSSHellUITests
+          parallelizable: false
+    profile:
+      config: AppStore
+    analyze:
+      config: AppStore
+    archive:
+      config: AppStore
+  NerdSSHell:
+    build:
+      targets:
+        NerdSSHell: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - name: NerdSSHellTests
+          parallelizable: false
+        - name: NerdSSHellUITests
+          parallelizable: false
+    archive:
+      config: Release
+  NerdSSHell Store Preview:
+    build:
+      targets:
+        NerdSSHell: all
+    run:
+      config: StorePreview
+      storeKitConfiguration: StoreKit/NerdSSHell.storekit
+      environmentVariables:
+        NERD_STORE_PREVIEW: "1"
+    test:
+      config: StorePreview
+      environmentVariables:
+        NERD_STORE_PREVIEW: "0"
+      targets:
+        - name: NerdSSHellTests
+          parallelizable: false
+        - name: NerdSSHellUITests
+          parallelizable: false
+    archive:
+      config: Release

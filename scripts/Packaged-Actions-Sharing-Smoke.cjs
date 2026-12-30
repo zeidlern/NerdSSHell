@@ -10,7 +10,19 @@ async function actionsSharingSmoke({evaluate,wait,check,screenshot}) {
     await evaluate(`$('wbSearch').value='task manager cpu'; $('wbSearch').dispatchEvent(new Event('input',{bubbles:true})); true`);
     check('Quick Actions finds Windows terminology without running anything',await evaluate(`$('wbActionList').querySelectorAll('.wb-action').length===1 && $('wbActionList').textContent.includes('Running processes') && views.size===4 && $('wbRun').disabled`));
     await evaluate(`$('wbSearch').value=''; $('wbSearch').dispatchEvent(new Event('input',{bubbles:true})); true`);
-    check('Unsupported local administrative actions have visible reasons',await evaluate(`${findRow('Restart this computer')}?.querySelector('.wb-action').disabled && ${findRow('Restart this computer')}.textContent.includes('Unavailable:')`));
+    const installUpdates = findRow('Install system updates');
+    check('Installing Windows updates is directed to Settings', await evaluate(`(() => { const action = ${installUpdates}?.querySelector('.wb-action'); return !!action && action.disabled && action.textContent.includes('Windows Update settings'); })()`));
+    for (const [title, flag] of [['Restart this computer', '/r'], ['Shut down this computer', '/s']]) {
+      const row = findRow(title);
+      const command = JSON.stringify(`& "$env:SystemRoot\\System32\\shutdown.exe" ${flag} /t 0`);
+      check(`${title} is available and marked as disruptive`, await evaluate(`(() => { const action = ${row}?.querySelector('.wb-action'); return !!action && !action.disabled && action.textContent.includes('interrupts work'); })()`));
+      await evaluate(`${row}.querySelector('.wb-action').click(); true`);
+      await wait(`$('wbCode').value === ${command} && $('wbRun').disabled`, `${title} did not stage the exact System32 command for review.`);
+      await evaluate(`$('wbReview').click(); true`);
+      await wait(`!$('wbReviewDetails').hidden && !$('wbHostLabel').hidden && $('wbHostPrompt').textContent.includes('to confirm this disruptive action') && $('wbReviewText').textContent.includes('LOCAL') && $('wbReviewText').textContent.endsWith(${command})`, `${title} did not require confirmation of the local hostname.`);
+      await evaluate(`$('wbClear').click(); true`);
+      check(`${title} review clears without opening another console`, await evaluate(`$('wbReviewDetails').hidden && $('wbRun').disabled && views.size === 4`));
+    }
     await evaluate(`${findRow('System information')}.querySelector('.wb-pin').click(); true`);
     await wait(`$('preferencesDialog').open&&!$('preferences-favorites').hidden&&!$('savePreferences').disabled&&!$('workbenchDialog').open`, 'Workbench favorite did not open Favorites in Preferences.');
     await evaluate(`$('favoriteOS').value='Windows'; $('favoriteOS').dispatchEvent(new Event('change',{bubbles:true})); true`);

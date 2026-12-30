@@ -39,23 +39,21 @@ The 16, 20 and 24px exports use a dedicated micro master with larger glasses, he
 
 The Windows icon remains constant across app theme changes. Its bright/keylined treatment is readable in typical taskbars and desktop contexts. In-app PNGs switch theme with the interface. This avoids claiming that Windows changes executable resources when the application's palette changes.
 
-## Reproduce the exports
+## Verify the artwork or prepare a new export
 
-Normal app and installer builds consume the committed assets. They do not call an image service or require Python.
+Desktop builds use the committed artwork. After installing the locked dependencies, run `node scripts/Verify-Branding.cjs` to check the existing assets without regenerating them. The [generation record](../assets/branding/nerdsshell/production/GENERATION.md) documents the approved design.
 
-For an intentional artwork update, retain the original concepts and save a new approved full-size master before changing any generated output. The built-in imagegen prompts used for this set are recorded in `assets/branding/nerdsshell/production/GENERATION.md`. Image-model regeneration is not deterministic; the committed master bytes are the approved source of truth.
+For an intentional re-export on Windows x64 or Apple silicon macOS, run these commands from the repository root. Use a new output directory under an existing parent. SDK preparation creates `.local`.
 
-Use only the approved repository masters. The optional Pillow dependency has an open [ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). The exporter uses Image and does not evaluate ImageMath expressions. See the [dependency review](DEPENDENCIES.md) before refreshing the artwork.
-
-Re-export from the repository root:
-
-```powershell
-python -m pip install -r scripts/Generate-Branding.requirements.txt
-python scripts/Generate-Branding.py
-node scripts/Verify-Branding.cjs
+```sh
+npm ci --omit=optional
+node scripts/Prepare-Electron-SDK.cjs
+node scripts/Generate-Branding.cjs .local/branding-review
 ```
 
-The exporter requires Python 3.11 or newer and Pillow 13.0.0, which includes the October 2026 image-processing security fixes. It resizes directly from the large masters with Lanczos sampling, preserves alpha, writes PNG files, packages the selected PNG frames into ICO, and composes exact SVG wordmark text. It does not repaint artwork, crop the source, change colors, or chain resizes. `production/manifest.json` records SHA-256 values for the masters and all 25 generated outputs. Ordinary app and installer builds use the committed assets and do not install or execute Pillow.
+The exporter uses the project’s verified Electron SDK and `nativeImage` to resize each icon directly from the approved light, dark or micro master. It checks the three masters against the SHA-256 values in `production/manifest.json`, copies them and verifies the new set of 20 PNGs, four SVG wordmarks, one nine-frame ICO and their manifest in the review directory.
+
+The committed artwork and manifest remain unchanged. Resampling and PNG encoding can differ from earlier exports. Compare the fresh files with the approved set before adopting any artwork changes. A valid new manifest establishes internal consistency only.
 
 Generated SVGs and their manifest use canonical UTF-8/LF bytes. The exporter writes LF explicitly on every platform, and the narrow `.gitattributes` rules preserve these files during Windows checkout even with `core.autocrlf=true`. Do not normalize line endings inside the hash verifier: a changed asset must still fail verification.
 
@@ -65,7 +63,7 @@ Inspect the intended physical sizes against both charcoal and light backgrounds 
 
 Use `ui/branding/nerdsshell.ico` for Electron's native window icon, `build.win.icon`, and the NSIS installer/uninstaller icons. The native BrowserWindow icon is separate from the icon embedded into the built executable; configure both.
 
-The pinned electron-builder 26.15.3 separates executable resource editing from Authenticode signing. `win.signExecutable: false` permits icon/name/version resource editing during an unsigned test build. `win.signAndEditExecutable: false` skips both resource editing and signing, leaving Electron's default icon and version metadata; it must not be retained for the branded package. The existing signed-build helper explicitly re-enables signing under its established certificate and verification gates.
+The pinned electron-builder 26.18.1 separates executable resource editing from Authenticode signing. `win.signExecutable: false` permits icon/name/version resource editing during an unsigned test build. `win.signAndEditExecutable: false` skips both resource editing and signing, leaving Electron's default icon and version metadata. Keep this option out of the branded package. The existing signed-build helper explicitly re-enables signing under its established certificate and verification gates.
 
 Do not add a resource mutation after signing. Keep the existing Electron fuse and embedded ASAR-integrity checks. `scripts/Verify-Branding.cjs` additionally compares the actual executable's primary icon resources byte-for-byte with the canonical ICO frames and checks its product name, file description and file/product versions against `package.json`.
 

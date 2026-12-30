@@ -20,7 +20,7 @@ The current glasses show three cyan terminal panes and a penguin. The original `
 
 All production raster icons use real alpha transparency. Light variants use dark hair/frames; dark variants use bright hair and keylines. The 16, 20 and 24px files use the same more prominent glasses treatment in both themes to retain contrast at tiny sizes. Larger images use their matching light/dark master. The Windows icon has nine frames from 16 through 256px; 512px is provided separately as PNG.
 
-Regenerate production exports with `python scripts/Generate-Branding.py` from the repository root after installing the optional Pillow requirement in `scripts/Generate-Branding.requirements.txt`. Normal app builds use the committed outputs and do not require Python or image generation. Verify them with `node scripts/Verify-Branding.cjs`.
+Normal builds use the committed files. Check them with `node scripts/Verify-Branding.cjs`. For a fresh export, [prepare the verified Electron SDK](../../../docs/BRANDING.md#verify-the-artwork-or-prepare-a-new-export) and run `node scripts/Generate-Branding.cjs .local/branding-review` from the repository root. Choose an unused directory and compare the output with the approved set before replacing any assets.
 
 ## Core visual idea
 

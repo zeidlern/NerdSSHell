@@ -10,12 +10,18 @@ async function actionsSharingSmoke({evaluate,wait,check,screenshot}) {
     await evaluate(`$('wbSearch').value='task manager cpu'; $('wbSearch').dispatchEvent(new Event('input',{bubbles:true})); true`);
     check('Quick Actions finds Windows terminology without running anything',await evaluate(`$('wbActionList').querySelectorAll('.wb-action').length===1 && $('wbActionList').textContent.includes('Running processes') && views.size===4 && $('wbRun').disabled`));
     await evaluate(`$('wbSearch').value=''; $('wbSearch').dispatchEvent(new Event('input',{bubbles:true})); true`);
-    const installUpdates = findRow('Install system updates');
-    check('Installing Windows updates is directed to Settings', await evaluate(`(() => { const action = ${installUpdates}?.querySelector('.wb-action'); return !!action && action.disabled && action.textContent.includes('Windows Update settings'); })()`));
+    const localActions = await evaluate(`Array.from($('wbActionList').querySelectorAll('.wb-action'), action => ({
+      title: action.firstChild.textContent,
+      enabled: !action.disabled,
+      status: action.querySelector('small').textContent
+    }))`);
+    const installUpdates = localActions.find(action => action.title === 'Install system updates');
+    check('Installing Windows updates is directed to Settings', !!installUpdates && !installUpdates.enabled && installUpdates.status.includes('Windows Update settings'));
     for (const [title, flag] of [['Restart this computer', '/r'], ['Shut down this computer', '/s']]) {
       const row = findRow(title);
       const command = JSON.stringify(`& "$env:SystemRoot\\System32\\shutdown.exe" ${flag} /t 0`);
-      check(`${title} is available and marked as disruptive`, await evaluate(`(() => { const action = ${row}?.querySelector('.wb-action'); return !!action && !action.disabled && action.textContent.includes('interrupts work'); })()`));
+      const action = localActions.find(action => action.title === title);
+      check(`${title} is available and marked as disruptive`, !!action && action.enabled && action.status.includes('interrupts work'));
       await evaluate(`${row}.querySelector('.wb-action').click(); true`);
       await wait(`$('wbCode').value === ${command} && $('wbRun').disabled`, `${title} did not stage the exact System32 command for review.`);
       await evaluate(`$('wbReview').click(); true`);

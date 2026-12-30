@@ -6,7 +6,7 @@
 
 For Windows 11 x64, use the Setup executable. For an Apple silicon Mac, use the direct disk image. Both include their runtime and work without Node.js, Git or Codex.
 
-The [iPadOS 18+ project](https://github.com/zeidlern/NerdSSHell/blob/main/iPad/README.md) is available as source only in 1.5.0. There is no public iPad installer, TestFlight invitation, App Store download or trial offer. The Mac App Store staging target is developer-only.
+The [iPadOS 18+ project](https://github.com/zeidlern/NerdSSHell/blob/main/iPad/README.md) is available as source only in 1.6.0. There is no public iPad installer, TestFlight invitation, App Store download or trial offer. The Mac App Store staging target is developer-only.
 
 Desktop source builds require Git, Node.js/npm and network access for dependencies and packaging tools.
 
@@ -16,7 +16,7 @@ Check [Releases](https://github.com/zeidlern/NerdSSHell/releases) for available 
 
 ## macOS (Apple Silicon)
 
-Use an Apple silicon Mac with [macOS 13 Ventura or later](https://www.electronjs.org/blog/electron-44-0#removed-macos-12-support). The 1.5.0 direct download requires Developer ID signing and Apple notarization of both the app and disk image. The exact filename `NerdSSHell-1.5.0-arm64-Preview.dmg` lets older versions recognize the update. Some update prompts still say “preview.” Earlier previews such as 1.4.6 used an ad hoc app signature and an unsigned, unnotarized disk image.
+Use an Apple silicon Mac with [macOS 13 Ventura or later](https://www.electronjs.org/blog/electron-44-0#removed-macos-12-support). The 1.6.0 direct download requires Developer ID signing and Apple notarization of both the app and disk image. The exact filename `NerdSSHell-1.6.0-arm64-Preview.dmg` lets older versions recognize the update. Some update prompts still say “preview.” Earlier previews such as 1.4.6 used an ad hoc app signature and an unsigned, unnotarized disk image.
 
 ### Install or replace the app
 
@@ -54,7 +54,7 @@ Do not expose a home server's SSH port to the internet just to use NerdSSHell; a
 
 ## Route A: an official installer
 
-The 1.5.0 Windows asset is `NerdSSHell-1.5.0-x64-Setup.exe`. It has no Authenticode signature. Verify the file against `SHA256SUMS.txt` and follow your normal security policy.
+The 1.6.0 Windows asset is `NerdSSHell-1.6.0-x64-Setup.exe`. It has no Authenticode signature. Verify the file against `SHA256SUMS.txt` and follow your normal security policy.
 
 **Upgrading from 1.2.10 or 1.2.11:** these versions can finish downloading an update and then report “Windows update helper could not be prepared.” Their helper expects a DLL absent from the official Electron 45 package. Save your notes, finish local or Standard SSH work, quit normally, and install 1.2.12 or later once using the steps below. Persistent sessions stay on the server and can be reattached after startup.
 

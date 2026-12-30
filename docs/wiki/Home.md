@@ -2,7 +2,7 @@
 
 **Built for nerds with server problems.**
 
-NerdSSHell brings SSH connections, persistent remote terminals, local shells, file transfers and notes into one desktop workspace. This manual covers the **1.x** desktop interface. Check **Help and about** for your version. Open **Licenses and third-party notices** there to read the bundled credits offline in 1.5.0.
+NerdSSHell brings SSH connections, persistent remote terminals, local shells, file transfers and notes into one desktop workspace. This manual covers the **1.x** desktop interface. Check **Help and about** for your version. Open **Licenses and third-party notices** there to read the bundled credits offline in 1.6.0.
 
 ## Start here
 

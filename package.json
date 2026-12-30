@@ -1,6 +1,6 @@
 {
   "name": "nerdsshell",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "publishMacArm64": "developer-id",
   "description": "NerdSSHell — Built for nerds with server problems",

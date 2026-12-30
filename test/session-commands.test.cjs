@@ -194,7 +194,8 @@ test('approval requires the same plan on a fresh main-process resolution', async
 test('one confirmation at a time distinguishes actions in different panes on the same host', async () => {
   const h = confirmingFixture();
   const first = h.run('system.shutdown');
-  const pane = { ...h.pane, key: 'fixture/sibling', paneId: '%9' };
+  const sibling = 'fixture/sibling';
+  const pane = { ...h.pane, key: sibling, paneId: '%9' };
   h.remote.panes.push(pane); h.remote.views.set(pane.key, { ...h.view, pane });
   const request = h.request({ target: h.commands.context(pane.key), actionId: 'system.shutdown' });
   await assert.rejects(h.handlers.paneActionRun(pane.key, request), /already open/);

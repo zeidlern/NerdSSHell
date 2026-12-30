@@ -1,2 +1,5 @@
 # Synthetic legacy tmux session ID in the original Mac smoke fixture.
 34f7da06d6609313a7b2127333702855a006ab24:scripts/Packaged-Mac-Smoke.cjs:generic-api-key:145
+
+# A synthetic pane route in the original multiple-Favorites test.
+330471464729fc0b0961fc56fa08b9b20fc8e8ba:test/session-commands.test.cjs:generic-api-key:197

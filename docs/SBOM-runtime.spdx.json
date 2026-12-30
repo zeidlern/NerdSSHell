@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "nerdsshell@1.5.0",
-  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.5.0-10161a06-9894-439c-b777-097b3f9d9daf",
+  "documentNamespace": "http://spdx.org/spdxdocs/nerdsshell-1.5.0-8aa95f98-6a6d-4b29-9df0-f1b208b8d599",
   "creationInfo": {
-    "created": "2026-12-29T20:33:14.657Z",
+    "created": "2026-12-30T02:21:05.861Z",
     "creators": [
       "Tool: npm/cli-12.2.3"
     ]
@@ -265,10 +265,10 @@
     },
     {
       "name": "Electron Windows x64 runtime",
-      "SPDXID": "SPDXRef-Electron-Runtime-45.8.2-win32-x64",
-      "versionInfo": "45.8.2",
-      "packageFileName": "electron-v45.8.2-win32-x64.zip",
-      "downloadLocation": "https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip",
+      "SPDXID": "SPDXRef-Electron-Runtime-45.8.3-win32-x64",
+      "versionInfo": "45.8.3",
+      "packageFileName": "electron-v45.8.3-win32-x64.zip",
+      "downloadLocation": "https://github.com/electron/electron/releases/download/v45.8.3/electron-v45.8.3-win32-x64.zip",
       "filesAnalyzed": false,
       "primaryPackagePurpose": "APPLICATION",
       "licenseDeclared": "NOASSERTION",
@@ -276,17 +276,17 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3"
+          "checksumValue": "ecd177071a451c969516cc945187ea1c9dcd5c95804c852081e8d36a994c7600"
         }
       ],
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:generic/electron@45.8.2?arch=x64&os=windows"
+          "referenceLocator": "pkg:generic/electron@45.8.3?arch=x64&os=windows"
         }
       ],
-      "sourceInfo": "Official Electron distribution: Node.js 24.24.0, Chromium 156.0.8078.159; electron.exe SHA-256 6c5e608d5ad6aabc47d95d1ff1769187f511c8d25a3c825ea8c06f47a2063391. npm electron@45.8.2 is the separate launcher/download wrapper."
+      "sourceInfo": "Official Electron distribution: Node.js 24.24.0, Chromium 156.0.8078.159; electron.exe SHA-256 46d2eafac2b29fd423d87a4c63f017a90fd1b2e45cca274fd6d8c85af6247ec5. npm electron@45.8.3 is the separate launcher/download wrapper."
     }
   ],
   "relationships": [
@@ -347,7 +347,7 @@
     },
     {
       "spdxElementId": "SPDXRef-Package-nerdsshell-1.5.0",
-      "relatedSpdxElement": "SPDXRef-Electron-Runtime-45.8.2-win32-x64",
+      "relatedSpdxElement": "SPDXRef-Electron-Runtime-45.8.3-win32-x64",
       "relationshipType": "DEPENDS_ON"
     }
   ]

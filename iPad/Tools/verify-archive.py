@@ -11,8 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RESOURCES = ROOT / "iPad/NerdSSHell/Resources"
 IDENTIFIER = "app.nerdsshell.ipad"
+# Swift Crypto 5.2.0 on iOS. The compatibility target _CryptoExtras
+# forwards to CryptoExtras and no longer owns a resource bundle.
 SDKS = {"swift-crypto_" + name for name in (
-    "CCryptoBoringSSL", "CCryptoBoringSSLShims", "Crypto", "CryptoBoringWrapper", "_CryptoExtras"
+    "CCryptoBoringSSL", "Crypto", "CryptoBoringWrapper", "CryptoExtras"
 )} | {"swift-nio_NIOPosix"}
 MEDIA = re.compile(r"readKittyFileData|readKittySharedMemory|isKittyTrustedTemporaryPath")
 PREVIEW = (b"app.nerdsshell.ipad.preview.", b"NERD_STORE_PREVIEW", b"StoreKitTest", b"SKTestSession")
@@ -116,7 +118,8 @@ def branding(app, info):
 
 def privacy(app, platform):
     expected = {"PrivacyInfo.xcprivacy"} | {f"{sdk}.bundle/PrivacyInfo.xcprivacy" for sdk in SDKS}
-    require({str(p.relative_to(app)) for p in app.rglob("*.xcprivacy")} == expected,
+    manifests = {str(p.relative_to(app)) for p in app.rglob("*") if p.suffix.lower() == ".xcprivacy"}
+    require(manifests == expected,
             "Missing or unexpected privacy manifest")
     for sdk in SDKS:
         bundle = app / (sdk + ".bundle")
@@ -220,9 +223,9 @@ def verify(target, obj=None, link_map=None, *, store=False):
             "Application identity or version mismatch")
     require(info["UIDeviceFamily"] == [2] and info["CFBundleSupportedPlatforms"] == [platform]
             and info["DTPlatformName"] == platform.lower(), "Expected an iPad-only product on the correct platform")
+    privacy(app, platform)
     for file in [ROOT / "LICENSE", RESOURCES / "ThirdParty.txt", RESOURCES / "PrivacyInfo.xcprivacy"]:
         require(file.read_bytes() == (app / file.name).read_bytes(), f"Packaged {file.name} differs from source")
-    privacy(app, platform)
     headers = macho(app / "NerdSSHell", simulator, "EXECUTE")
     check_store(app, store)
     status = signing(app, simulator, headers)
@@ -231,7 +234,7 @@ def verify(target, obj=None, link_map=None, *, store=False):
         terminal(obj, link_map)
     variant = "store staging" if store else "standard"
     return (f"NerdSSHell {version} ({build[0]}) · iPad {platform} arm64 · {status} · {variant} · "
-            f"7 privacy manifests · SwiftTerm object and link map {'checked' if obj else 'not supplied'}")
+            f"{len(SDKS) + 1} privacy manifests · SwiftTerm object and link map {'checked' if obj else 'not supplied'}")
 
 
 if __name__ == "__main__":

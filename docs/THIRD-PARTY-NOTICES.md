@@ -4,23 +4,23 @@
 
 NerdSSHell uses libraries from [FFmpeg](https://ffmpeg.org/) under the GNU Lesser General Public License version 2.1 or later. Copyright belongs to the FFmpeg developers and other contributors. The full FFmpeg notices and LGPL text appear below.
 
-For the source bundle, look for NerdSSHell-Electron-45.8.2-FFmpeg-source.tar.gz in the distribution materials or contact the [NerdSSHell maintainer](https://github.com/zeidlern/NerdSSHell/blob/main/SUPPORT.md). The upstream sources and changes are identified here.
+For the source bundle, look for NerdSSHell-Electron-45.8.3-FFmpeg-source.tar.gz in the distribution materials or contact the [NerdSSHell maintainer](https://github.com/zeidlern/NerdSSHell/blob/main/SUPPORT.md). The upstream sources and changes are identified here.
 
-- [Electron 45.8.2 dependencies](https://github.com/electron/electron/blob/v45.8.2/DEPS) select Chromium 156.0.8078.159.
+- [Electron 45.8.3 dependencies](https://github.com/electron/electron/blob/v45.8.3/DEPS) select Chromium 156.0.8078.159.
 - [Chromium dependencies](https://github.com/chromium/chromium/blob/156.0.8078.159/DEPS) select [Chromium’s FFmpeg fork at 9db86ce5b5b454dfc96c435f9f0723012980c37f](https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/9db86ce5b5b454dfc96c435f9f0723012980c37f/).
 - [FFmpeg build rules](https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/9db86ce5b5b454dfc96c435f9f0723012980c37f/BUILD.gn) and [platform configurations](https://chromium.googlesource.com/chromium/third_party/ffmpeg/+/9db86ce5b5b454dfc96c435f9f0723012980c37f/chromium/config/)
 
-Electron applies these [FFmpeg patches](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/.patches) in order.
+Electron applies these [FFmpeg patches](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/.patches) in order.
 
-- [link_with_loader_path.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/link_with_loader_path.patch)
-- [cherry-pick-f4bee18dadeb.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/cherry-pick-f4bee18dadeb.patch)
-- [cherry-pick-5eed87f44b0a.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/cherry-pick-5eed87f44b0a.patch)
-- [cherry-pick-fb424c4f78d1.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/cherry-pick-fb424c4f78d1.patch)
-- [cherry-pick-42a2a7a2b2ce.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/cherry-pick-42a2a7a2b2ce.patch)
-- [cherry-pick-53a707254426.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/cherry-pick-53a707254426.patch)
-- [cherry-pick-14908894b769.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/cherry-pick-14908894b769.patch)
-- [cherry-pick-878e4c23c639.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/cherry-pick-878e4c23c639.patch)
-- [cherry-pick-69fcec9338cd.patch](https://github.com/electron/electron/blob/v45.8.2/patches/ffmpeg/cherry-pick-69fcec9338cd.patch)
+- [link_with_loader_path.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/link_with_loader_path.patch)
+- [cherry-pick-f4bee18dadeb.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/cherry-pick-f4bee18dadeb.patch)
+- [cherry-pick-5eed87f44b0a.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/cherry-pick-5eed87f44b0a.patch)
+- [cherry-pick-fb424c4f78d1.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/cherry-pick-fb424c4f78d1.patch)
+- [cherry-pick-42a2a7a2b2ce.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/cherry-pick-42a2a7a2b2ce.patch)
+- [cherry-pick-53a707254426.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/cherry-pick-53a707254426.patch)
+- [cherry-pick-14908894b769.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/cherry-pick-14908894b769.patch)
+- [cherry-pick-878e4c23c639.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/cherry-pick-878e4c23c639.patch)
+- [cherry-pick-69fcec9338cd.patch](https://github.com/electron/electron/blob/v45.8.3/patches/ffmpeg/cherry-pick-69fcec9338cd.patch)
 
 ## Artwork
 
@@ -79,7 +79,7 @@ SOFTWARE.
 
 See LICENSE.electron.txt and LICENSES.chromium.html for the runtime and bundled components, including Node.js. Find both files in Contents/Resources inside the Mac application bundle or alongside the Windows executable.
 
-### [Electron 45.8.2](https://github.com/electron/electron/blob/v45.8.2/LICENSE)
+### [Electron 45.8.3](https://github.com/electron/electron/blob/v45.8.3/LICENSE)
 
 ```text
 Copyright (c) Electron contributors

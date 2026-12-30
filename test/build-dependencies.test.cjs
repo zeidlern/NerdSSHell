@@ -134,7 +134,7 @@ test('the patched tar build dependency supports builder extraction and streamed 
   for (const consumer of [builderRequire, nodeGypRequire]) {
     assert.equal(consumer('tar/package.json').name, '@nerdsshell/build-tar');
     const archiveRequire = createRequire(consumer.resolve('tar'));
-    assert.ok(gte(archiveRequire('node-tar/package.json').version, '8.0.2'), 'Build tar must include the archive fixes');
+    assert.ok(gte(archiveRequire('node-tar/package.json').version, '8.2.2'), 'Build tar must include the archive fixes');
   }
   writeFiles(source, {
     'headers/include/fixture.h': 'header fixture',
@@ -210,6 +210,8 @@ test('ASAR, builder and universal retain matching, negation, braces and Windows 
     ['//server/share/project/native/conpty.node', '//server/share/project/**/*.node', { platform: 'win32' }, true]
   ];
   for (const [name, consumer] of [['asar', asarRequire], ['builder', builderRequire], ['universal', universalRequire]]) {
+    const { gte } = require('semver');
+    assert.ok(gte(consumer('minimatch/package.json').version, '11.0.25'), name + ' must use patched minimatch');
     const { minimatch, Minimatch } = consumer('minimatch');
     for (const [filename, pattern, options, expected] of cases) {
       assert.equal(minimatch(filename, pattern, options), expected, `${name}: ${filename} / ${pattern}`);

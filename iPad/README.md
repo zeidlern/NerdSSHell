@@ -4,7 +4,7 @@ NerdSSHell is a native SwiftUI SSH client for **iPadOS 18 or later**. Use it to 
 
 **GitHub provides the iPad source only.** [Build it in Xcode](#build-from-a-clean-checkout) with the **NerdSSHell** scheme for full access in Debug and Release. No iPad installer is included. There has been no TestFlight or App Store release.
 
-On a 13-inch iPad Pro M4 running iPadOS 27.3.1, the separate Debug QA app passed 62 of 62 tests. The unrestricted Release build of 1.5.0 (4), signed with Apple Development, upgraded build 3 in place and displayed the saved connection and **Full access**. See the [acceptance record](ACCEPTANCE.md) for the test scope and remaining checks.
+On a 13-inch iPad Pro M4 running iPadOS 27.3.1, the separate Debug QA app passed 62 of 62 tests. The unrestricted Release build of 1.5.0 (5), signed with Apple Development, upgraded build 4 in place and displayed the saved connection and **Full access**. See the [acceptance record](ACCEPTANCE.md) for the test scope and remaining checks.
 
 The [StoreKit preview](#storekit-preview) runs only in the simulator. The [dedicated Store candidate](#dedicated-store-candidate) uses a separate build configuration. Neither is needed for the unrestricted source build.
 
@@ -79,6 +79,8 @@ python3 iPad/Tools/notices.py --check "$DD/SourcePackages/checkouts"
 ```
 
 The [lockfile](NerdSSHell.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) pins **10 remote packages**. SwiftTerm is the **one local package**. [project.yml](project.yml) defines the targets and schemes. After changing it or the root package version, use `sh iPad/Tools/generate.sh` with XcodeGen 2.49.1+ and Node.js. It prepares SwiftTerm, derives `Version.xcconfig` from [package.json](../package.json) and regenerates the project. Review dependency changes before regenerating [bundled notices](NerdSSHell/Resources/ThirdParty.txt) with `python3 iPad/Tools/notices.py "$DD/SourcePackages/checkouts"`.
+
+Swift Crypto uses Apple's [5.2.0 release commit](https://github.com/apple/swift-crypto/releases/tag/5.2.0) in the project and the lockfile. The root revision overrides the older version ranges declared by Citadel 0.12.1 and swift-nio-ssh 0.3.8. Swift Crypto 5.4.0 failed to compile those Citadel bindings. The pinned 5.2.0 release includes both [reviewed fixes](../docs/DEPENDENCIES.md#150-release-review) and works without patching the SSH libraries. Keep strict resolution enabled. Repeat the SSH, Keychain, SFTP and archive tests when updating this dependency.
 
 ## Run isolated acceptance
 

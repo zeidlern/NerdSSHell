@@ -45,6 +45,8 @@ Normal app and installer builds consume the committed assets. They do not call a
 
 For an intentional artwork update, retain the original concepts and save a new approved full-size master before changing any generated output. The built-in imagegen prompts used for this set are recorded in `assets/branding/nerdsshell/production/GENERATION.md`. Image-model regeneration is not deterministic; the committed master bytes are the approved source of truth.
 
+Use only the approved repository masters. The optional Pillow dependency has an open [ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). The exporter uses Image and does not evaluate ImageMath expressions. See the [dependency review](DEPENDENCIES.md) before refreshing the artwork.
+
 Re-export from the repository root:
 
 ```powershell

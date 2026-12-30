@@ -11,6 +11,8 @@ const metadata = require('../package.json');
 
 test('the npm launcher cannot silently select an older packaged or test runtime', () => {
   const spec = runtimeSpec();
+  assert.ok(require('semver').gte(spec.version, '45.8.3'), 'Electron must include the December Chromium backports');
+  assert.equal(require('electron/package.json').version, spec.version);
   const versions = { electron: spec.version, node: spec.node, chrome: spec.chrome };
   assertVersions(versions, spec);
   assertRuntime(versions, metadata.electronRuntime);

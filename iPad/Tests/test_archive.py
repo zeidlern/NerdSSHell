@@ -13,6 +13,13 @@ spec = importlib.util.spec_from_file_location("archive", Path(__file__).resolve(
 archive = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(archive)
 
+# Independent of archive.SDKS so an outdated checker fails against the
+# resource bundles produced for iOS by Swift Crypto 5.2.0 and SwiftNIO.
+SDK_BUNDLES = (
+    "swift-crypto_CCryptoBoringSSL", "swift-crypto_Crypto", "swift-crypto_CryptoBoringWrapper",
+    "swift-crypto_CryptoExtras", "swift-nio_NIOPosix",
+)
+
 
 def save(path, value):
     path.write_bytes(plistlib.dumps(value, fmt=plistlib.FMT_BINARY))
@@ -49,13 +56,13 @@ class ArchiveTests(unittest.TestCase):
         self.resources = self.root / "resources"
         self.resources.mkdir()
         (self.root / "iPad").mkdir()
-        (self.root / "iPad/project.yml").write_text("    CURRENT_PROJECT_VERSION: 4\n")
+        (self.root / "iPad/project.yml").write_text("    CURRENT_PROJECT_VERSION: 5\n")
         (self.root / "package.json").write_text('{"version":"1.8.3"}')
         for f in [self.root / "LICENSE", self.resources / "ThirdParty.txt", self.resources / "PrivacyInfo.xcprivacy"]:
             f.write_bytes(plistlib.dumps({"fixture": f.name}))
             (self.app / f.name).write_bytes(f.read_bytes())
         (self.app / "NerdSSHell").write_bytes(b"fixture")
-        identity = dict(CFBundleIdentifier="app.nerdsshell.ipad", CFBundleShortVersionString="1.8.3", CFBundleVersion="4")
+        identity = dict(CFBundleIdentifier="app.nerdsshell.ipad", CFBundleShortVersionString="1.8.3", CFBundleVersion="5")
         self.properties = dict(identity, ApplicationPath="Applications/NerdSSHell.app", Architectures=["arm64"])
         save(self.archive / "Info.plist", {"ApplicationProperties": self.properties, "SchemeName": "NerdSSHell"})
         self.info = dict(identity, CFBundlePackageType="APPL", CFBundleExecutable="NerdSSHell",
@@ -86,11 +93,11 @@ class ArchiveTests(unittest.TestCase):
         context.start()
         self.addCleanup(context.stop)
 
-    def product(self, platform):
+    def product(self, platform, bundles=SDK_BUNDLES):
         self.platform = "IOS" if platform == "iPhoneOS" else "IOSSIMULATOR"
         self.info.update(CFBundleSupportedPlatforms=[platform], DTPlatformName=platform.lower())
         save(self.app / "Info.plist", self.info)
-        for name in archive.SDKS:
+        for name in bundles:
             bundle = self.app / (name + ".bundle")
             bundle.mkdir(exist_ok=True)
             package, target = name.split("_", 1)
@@ -130,7 +137,9 @@ class ArchiveTests(unittest.TestCase):
 
     def test_realistic_version_and_unsigned_status(self):
         before = {p: p.read_bytes() for p in self.archive.rglob("*") if p.is_file()}
-        self.assertIn("1.8.3 (4) · iPad iPhoneOS arm64 · unsigned", archive.verify(self.archive))
+        result = archive.verify(self.archive)
+        self.assertIn("1.8.3 (5) · iPad iPhoneOS arm64 · unsigned", result)
+        self.assertIn("6 privacy manifests", result)
         self.assertEqual(before, {p: p.read_bytes() for p in self.archive.rglob("*") if p.is_file()})
 
     def test_simulator_and_unexpected_identity(self):
@@ -153,7 +162,7 @@ class ArchiveTests(unittest.TestCase):
 
     def test_wrong_metadata_or_executable(self):
         for key, value in (("UIDeviceFamily", [1, 2]), ("CFBundleIdentifier", "wrong"),
-                           ("CFBundleVersion", "5"), ("CFBundleShortVersionString", "0.1.1")):
+                           ("CFBundleVersion", "4"), ("CFBundleShortVersionString", "0.1.1")):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 save(self.app / "Info.plist", dict(self.info, **{key: value}))
                 archive.verify(self.archive)
@@ -274,6 +283,44 @@ class ArchiveTests(unittest.TestCase):
             archive.verify(self.archive)
         nio.unlink()
         with self.assertRaisesRegex(ValueError, "privacy manifest"):
+            archive.verify(self.archive)
+
+    def test_legacy_swift_crypto_layout_rejected_on_current_build(self):
+        extras = self.app / "swift-crypto_CryptoExtras.bundle"
+        extras.rename(self.app / "swift-crypto__CryptoExtras.bundle")
+        self.product("iPhoneOS", ("swift-crypto__CryptoExtras", "swift-crypto_CCryptoBoringSSLShims"))
+        with self.assertRaisesRegex(ValueError, "privacy manifest"):
+            archive.verify(self.archive)
+
+    def test_each_required_manifest_and_unexpected_manifest(self):
+        self.store_candidate()
+        bundles = [self.app / (name + ".bundle") for name in SDK_BUNDLES]
+        for bundle in [self.app, *bundles]:
+            item = bundle / "PrivacyInfo.xcprivacy"
+            original = item.read_bytes()
+            item.unlink()
+            with self.subTest(missing=bundle.name), self.assertRaisesRegex(ValueError, "privacy manifest"):
+                archive.verify(self.archive, store=True)
+            item.write_bytes(original)
+        extras = self.app / "swift-crypto_CryptoExtras.bundle"
+        for name in ("Other.xcprivacy", "Other.XCPRIVACY"):
+            item = extras / name
+            item.write_bytes((extras / "PrivacyInfo.xcprivacy").read_bytes())
+            with self.subTest(unexpected=name), self.assertRaisesRegex(ValueError, "privacy manifest"):
+                archive.verify(self.archive, store=True)
+            item.unlink()
+
+    def test_crypto_extras_requires_correct_metadata_and_declarations(self):
+        bundle = self.app / "swift-crypto_CryptoExtras.bundle"
+        info = bundle / "Info.plist"
+        original = info.read_bytes()
+        save(info, dict(archive.plist(info), CFBundleIdentifier="swift-crypto.-CryptoExtras.resources"))
+        with self.assertRaisesRegex(ValueError, "SDK bundle metadata"):
+            archive.verify(self.archive)
+        info.write_bytes(original)
+        manifest = bundle / "PrivacyInfo.xcprivacy"
+        save(manifest, dict(archive.plist(manifest), NSPrivacyTracking=True))
+        with self.assertRaisesRegex(ValueError, "declarations"):
             archive.verify(self.archive)
 
     def test_wrong_artwork(self):

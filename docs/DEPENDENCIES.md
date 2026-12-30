@@ -1,5 +1,14 @@
 # Dependency maintenance
 
+## 1.5.0 release review
+
+- The desktop launcher, build configuration and runtime checks use [Electron 45.8.3](https://github.com/electron/electron/releases/tag/v45.8.3), including [seven Chromium backports](https://github.com/electron/electron/pull/56479). The Windows x64, Apple silicon and developer-only Mac App Store builds each verify a separate official archive. The embedded Node and Chromium version strings are unchanged from 45.8.2, so verify the Electron version and binary hashes as well.
+- The ASAR packer, builder and universal packager resolve [minimatch 11.0.31](https://github.com/advisories/GHSA-p9q2-3w37-w9wr). The local build adapter for node-gyp and the installer builder resolves [tar 8.2.3](https://github.com/advisories/GHSA-h4px-73qx-fmc4) through the `node-tar` alias. Both packages are build tools. The regression tests resolve them from the actual consumers and exercise matching, filtering and extraction.
+- The iPad project pins [Swift Crypto 5.2.0](https://github.com/apple/swift-crypto/releases/tag/5.2.0) by its full release commit. It includes Apple's [RSA public-key parsing fix](https://github.com/apple/swift-crypto/security/advisories/GHSA-8q93-f6xh-4f6f) and [VOPRF input-length fix](https://github.com/apple/swift-crypto/security/advisories/GHSA-jwv7-rv4f-rff2). Citadel and the SSH transport still declare older version ranges. Recheck their compatibility with each change. See [iPad acceptance](../iPad/ACCEPTANCE.md).
+- [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) affects the optional Pillow 13.0.0 artwork tool. As of December 29, GitHub listed no fixed release. The exporter imports `PIL.Image`, reads two approved local masters and never calls ImageMath. Desktop and iPad builds use the finished assets. The dependency remains flagged. Review the next published fix before regenerating artwork.
+
+When checking a release, compare both npm audits with independent advisory data for the exact registry package names and versions. Include packages reached through aliases. Check the Git revisions of Swift packages and SwiftTerm alongside version numbers. The December 29 npm audit and repository alerts did not yet include all of the records above.
+
 ## 1.4.5 dependency refresh
 
 Electron 45.8.2 advances the actual packaged Windows and Apple Silicon runtimes, not just the npm launcher. The official archives and executable hashes are pinned for both platforms; the Windows SDK reports Node 24.24.0 and Chromium 156.0.8078.159. Use Node 22.24.0 or 24.24.0 (or newer in the respective LTS line) for source builds and CI. [December Node security releases](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases).

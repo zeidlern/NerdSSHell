@@ -32,7 +32,7 @@ function prepareRuntime({ appOutDir, electronPlatformName }, temporary) {
   assert.equal(appOutDir, path.dirname(appPath));
   const contents = path.join(appOutDir, 'Electron.app/Contents');
   const framework = path.join(contents, 'Frameworks/Electron Framework.framework/Versions/A/Electron Framework');
-  assert.equal(sha256(fs.readFileSync(framework)), '384c12ab4e34845fc8364ca09ce4ffdfa22628f427d8beb12682140fb92299c8',
+  assert.equal(sha256(fs.readFileSync(framework)), 'e4c83a89945329db9879b87992e1d2ad52996cfbe1062ed0cdbab7683e1d1d90',
     'Unexpected MAS runtime before setting fuses');
   // Custom Electron archives retain the example ASAR. Exclude it before Builder computes integrity.
   fs.renameSync(path.join(contents, 'Resources/default_app.asar'), path.join(temporary, 'default_app.asar'));

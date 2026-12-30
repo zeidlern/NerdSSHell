@@ -9,7 +9,7 @@ module.exports = {
   publish: null, // Also suppress the default GitHub app-update.yml in MAS resources.
   directories: { output: `dist/mas-unsigned-${version}` },
   electronDownload: { checksums: {
-    'electron-v45.8.2-mas-arm64.zip': '816591a70063b1fb114c9eb9d76b3082d0e0b1586700119f4f559bf1922ccc2a'
+    'electron-v45.8.3-mas-arm64.zip': '757276a4716a7fbdae61b533bb5f6608eb67b82827a8a5c3953f80a8fdb80db0'
   } },
   files: [
     ...mac.files,

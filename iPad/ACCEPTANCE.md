@@ -1,5 +1,29 @@
 # iPad acceptance
 
+## Build 5
+
+NerdSSHell 1.5.0 build 5, December 29, 2026, Central Time. The [dependency review](../docs/DEPENDENCIES.md#150-release-review) covers the move to Swift Crypto 5.2.0. The full commit pin resolved in a fresh build with the original nine other package revisions. Citadel and swift-nio-ssh use their unchanged upstream sources. The 5.4.0 candidate did not compile with Citadel.
+
+### Hardware and upgrade
+
+- On the physical 13-inch iPad Pro M4 with iPadOS 27.3.1, the separate Debug QA app passed 62 of 62 tests with zero failures and zero skips. The run intentionally excluded the seven Mac loopback tests. QA was removed afterward.
+- The unrestricted Apple Development client upgraded build 4 in place. Verification confirmed version 1.5.0 (5), the same application identifier, a single running client, **Full access**, the saved connection label and the absence of the QA app.
+- No external SSH login, Apple sandbox purchase or charge was made in this hardware run. Build 2 remains the external Ed25519 login baseline.
+
+### Simulator and archive checks
+
+| Target | Passed | Coverage |
+| --- | ---: | --- |
+| 13-inch iPad Pro simulator | 73 of 73 | 70 code and integration tests and three UI tests |
+| Fresh iPad mini A17 Pro simulator | 73 of 73 | The same suite, including keyboard routing and local terminal search |
+| StorePreview simulator | 35 of 35 | Local StoreKit transactions, workspace, files and UI |
+| AppStore simulator with testability enabled | 33 of 33 | Store policy, workspace, files and UI |
+| Archive checker | 22 of 22 | Includes missing, unexpected and obsolete SDK privacy bundles |
+
+Each simulator ran iPadOS 27.3. These suites overlap. The two main suites used isolated SSH servers to exercise changed-key rejection, Keychain login, two shells, tmux identity and SFTP collisions. A previous mini instance repeatedly delayed XCTest while waiting for animation notifications in Find. A fresh instance completed the same unmodified tests.
+
+Both the standard and Store arm64 device archives passed the unsigned archive checks with six privacy manifests and the verified SwiftTerm object and link map. The ad hoc simulator ZIP was unpacked, verified, installed and launched on both sizes. The installed executables and notices matched the ZIP. The archives do not establish distribution signing or Store approval.
+
 ## Build 4
 
 NerdSSHell 1.5.0 build 4, December 29, 2026, Central Time. The hardware checks used the unrestricted client. The Store configurations were tested separately.

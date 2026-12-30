@@ -25,7 +25,9 @@ packages:
     exactVersion: 0.3.8
   swift-crypto:
     url: https://github.com/apple/swift-crypto.git
-    exactVersion: 3.15.1
+    # Swift Crypto 5.2.0. Pin the release commit because both SSH packages
+    # declare older semver ranges. The locked state is revision-only.
+    revision: b0b1963823fe828065ef49c09c8c9489f43cf7be
   swift-log:
     url: https://github.com/apple/swift-log.git
     exactVersion: 1.18.0
@@ -40,7 +42,7 @@ settings:
     CLANG_ENABLE_MODULES: YES
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     GENERATE_INFOPLIST_FILE: YES
-    CURRENT_PROJECT_VERSION: 4
+    CURRENT_PROJECT_VERSION: 5
   configs:
     StorePreview:
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG NERD_STORE_PREVIEW"

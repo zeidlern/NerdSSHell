@@ -80,12 +80,17 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder."""
 
-BORINGSSL = """BoringSSL (CCryptoBoringSSL in Swift Crypto)
+# SwiftPM omits the version when the project pins the 5.2.0 release by commit.
+CRYPTO_REVISION = "b0b1963823fe828065ef49c09c8c9489f43cf7be"
+CRYPTO_VERSION = "5.2.0"
+BORINGSSL_REVISION = "0226f30467f540a3f62ef48d453f93927da199b6"
+
+BORINGSSL = f"""BoringSSL (CCryptoBoringSSL in Swift Crypto)
 Apache License, Version 2.0, reproduced above for Swift Crypto
-https://github.com/google/boringssl/blob/0226f30467f540a3f62ef48d453f93927da199b6/LICENSE
+https://github.com/google/boringssl/blob/{BORINGSSL_REVISION}/LICENSE
 
 Fiat-Crypto, included in BoringSSL
-https://github.com/google/boringssl/blob/0226f30467f540a3f62ef48d453f93927da199b6/third_party/fiat/LICENSE
+https://github.com/google/boringssl/blob/{BORINGSSL_REVISION}/third_party/fiat/LICENSE
 
 The Apache License, Version 2.0 (Apache-2.0)
 
@@ -103,9 +108,31 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License."""
 
+XKCP = f"""The eXtended Keccak Code Package (XKCP)
+Vendored in Swift Crypto for non-Darwin platforms. These targets are excluded on iPad.
+https://github.com/apple/swift-crypto/tree/{CRYPTO_REVISION}/Sources/CXKCP
+
+Keccak and Keccak-p by Guido Bertoni, Joan Daemen, Michaël Peeters and Gilles Van Assche.
+The XKCP source files bearing the CC0 dedication credit the designers,
+Gilles Van Assche and Ronny Van Keer.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Separate terms for FIPS202-opt64/brg_endian.h"""
+
+
+def crypto_notices(folder):
+    sources = folder / "Sources"
+    if not (sources / "CCryptoBoringSSL/hash.txt").read_text().strip().endswith("revision " + BORINGSSL_REVISION):
+        raise SystemExit("Review the vendored BoringSSL and Fiat-Crypto notices.")
+    header = (sources / "CXKCP/FIPS202-opt64/brg_endian.h").read_text()
+    terms = re.match(r"/\*.*?\*/", header, re.S)
+    if not terms or "Brian Gladman" not in terms[0] or "DISCLAIMER" not in terms[0]:
+        raise SystemExit("Missing XKCP endian header terms.")
+    return [BORINGSSL, XKCP, terms[0]]
+
+
 # These attributions depend on the vendored sources in each reviewed revision.
 embedded = {
-    "swift-crypto": ("95ba0316a9b733e92bb6b071255ff46263bbe7dc", [BORINGSSL]),
     "swift-nio": ("ba59188d8fe2b3ae302e70d8836c62a0d50fc38d", [USHET, MIT]),
     "swiftterm": ("2ac12e98beadedc67cd56e622285a38f369075b8", [LIBSIXEL, MIT, UNICODE]),
 }
@@ -133,7 +160,15 @@ https://github.com/openbsd/src/blob/832bedbc19acba9d33aa4d33e3d47fe2719559fb/lib
 
 root = Path(__file__).resolve().parents[1]
 lock = root / "NerdSSHell.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
-pins = {item["identity"]: item for item in json.loads(lock.read_text())["pins"]}
+entries = json.loads(lock.read_text())["pins"]
+pins = {item["identity"]: item for item in entries}
+if len(pins) != len(entries) or "swift-crypto" not in pins:
+    raise SystemExit("Expected unique package identities including swift-crypto.")
+crypto = pins["swift-crypto"]
+if (crypto["kind"] != "remoteSourceControl" or crypto["location"] != "https://github.com/apple/swift-crypto.git"
+        or crypto["state"] not in ({"revision": CRYPTO_REVISION},
+                                   {"revision": CRYPTO_REVISION, "version": CRYPTO_VERSION})):
+    raise SystemExit("Review Swift Crypto release provenance and embedded notices before changing its pin.")
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("checkout", type=Path, nargs="?", default=root.parent / ".local/xcode/SourcePackages/checkouts")
 parser.add_argument("--check", action="store_true", help="Compare with the bundled text without changing it")
@@ -155,9 +190,14 @@ for identity, pin in sorted(pins.items()):
                       path.stem.lower() in {"license", "notice", "copying"})
     if not any(path.stem.lower() in {"license", "copying"} for path in licenses):
         raise SystemExit(f"Missing license for {identity}")
-    sections.append(f"{folder.name} {pin['state']['version']}\n{pin['location']}\n{revision}")
+    version = CRYPTO_VERSION if identity == "swift-crypto" else pin["state"].get("version")
+    if not version:
+        raise SystemExit(f"Unreviewed revision-only pin for {identity}")
+    sections.append(f"{folder.name} {version}\n{pin['location']}\n{revision}")
     for path in licenses:
         sections.append(path.read_text().strip())
+    if identity == "swift-crypto":
+        sections.extend(crypto_notices(folder))
     if identity in embedded:
         reviewed_revision, notices = embedded[identity]
         if revision != reviewed_revision:

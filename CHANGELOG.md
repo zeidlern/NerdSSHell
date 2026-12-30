@@ -4,6 +4,7 @@
 
 ### Changes since 1.4.6
 
+- Update the desktop runtime to Electron 45.8.3 with seven Chromium security backports. Update the build tools minimatch and tar, and pin the iPad app to Apple Swift Crypto 5.2.0. See the [dependency review](https://github.com/zeidlern/NerdSSHell/blob/v1.5.0/docs/DEPENDENCIES.md) for coverage and the separate artwork-tool advisory.
 - Refresh the desktop icons and wordmarks. Open **Help and about → Licenses and third-party notices** to read the bundled license texts and credits offline. Packaging checks cover native dependencies and runtime notices.
 - Keep the existing Windows x64 installer identity, saved settings, SSH behavior and update flow. Exclude unused native binaries from the desktop packages.
 - Add Developer ID signing, separate Apple notarization and stapled-ticket checks for the Apple silicon app and disk image. Remove the Electron example app from the Mac package and explain local network access for connections to servers you select.
@@ -19,7 +20,7 @@ Save notes and finish local or Standard SSH work before quitting. Closing a Pers
 
 ### iPad validation and limits
 
-Build 4 passed 73 tests on each of two iPad simulator sizes, 35 StorePreview checks, 33 AppStore simulator checks and 19 archive-checker tests. The isolated hardware test host passed 62 of 62 tests under a separate identifier. The regular full-access development build upgraded build 3 in place on a physical iPad and retained the saved connection. The earlier external Ed25519 login and remote terminal check used build 2. Build 3 passed 69 tests per simulator, 59 hardware tests and nine local StoreKit checks. These suites overlap.
+Build 5 passed 73 tests on each of two iPad simulator sizes, 35 StorePreview checks, 33 AppStore simulator checks and 22 archive-checker tests. The isolated hardware test host passed 62 of 62 tests under a separate identifier. The regular full-access development build upgraded build 4 in place on a physical iPad and retained the saved connection. The earlier external Ed25519 login and remote terminal check used build 2. Build 3 passed 69 tests per simulator, 59 hardware tests and nine local StoreKit checks. These suites overlap.
 
 See [iPad acceptance](https://github.com/zeidlern/NerdSSHell/blob/v1.5.0/iPad/ACCEPTANCE.md) for coverage. Local StoreKit simulations do not establish Apple sandbox purchases, live billing or App Store approval.
 

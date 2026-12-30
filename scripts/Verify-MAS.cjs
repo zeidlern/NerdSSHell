@@ -62,10 +62,10 @@ async function verifyStage() {
   const { plist, resources, archive, packaged, executable } = await verifyMacResources(appPath);
   assert.equal(plist.NSLocalNetworkUsageDescription, config.mac.extendInfo.NSLocalNetworkUsageDescription);
   for (const key of removedKeys) assert.ok(!(key in plist), 'Unexpected usage description or transport override: ' + key);
-  assert.equal(digest(executable), '418f1913cc316b1f678c8c138a4a389ef9bfbed8401fb8731e1ae40341e84937',
+  assert.equal(digest(executable), '60a8fe2aa7d393c42b58c908a987c80f6c35657c5fea80e02a12f1f5ceb67373',
     'The launcher differs from the pinned MAS arm64 archive');
   const framework = path.join(appPath, 'Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework');
-  assert.equal(digest(framework), '25d8561161db7935f2d8a4b21555a20cce51870caaba7dd0aee88c2897bb758c',
+  assert.equal(digest(framework), '8a108b0d5eb8a9e762bf69e68b469f70fe364d7b30da313c1c96dc623938d2f1',
     'The Electron framework differs from the pinned MAS build with the reviewed fuses');
   for (const name of ['Contents/Resources/app.asar.unpacked', 'Contents/embedded.provisionprofile',
     'Contents/_CodeSignature']) {
@@ -73,7 +73,7 @@ async function verifyStage() {
   }
   const ffmpeg = path.join(path.dirname(framework), 'Libraries/libffmpeg.dylib');
   const ffmpegSha256 = digest(ffmpeg);
-  assert.equal(ffmpegSha256, '8a9495e2fa2010ab0146a76182aec476078a0a639ae04e3310f8eba33b91aa17',
+  assert.equal(ffmpegSha256, '6ea01aeedeee500eff5625c5d528ce8ff23723653f6c84b39e1d3188c368a9f0',
     'The library differs from the pinned MAS FFmpeg build');
   const extras = fs.readdirSync(resources).filter(file => !file.endsWith('.lproj')).sort();
   assert.deepEqual(extras, ['LICENSE.electron.txt', 'LICENSES.chromium.html', 'PrivacyInfo.xcprivacy', 'app.asar', 'icon.icns'],

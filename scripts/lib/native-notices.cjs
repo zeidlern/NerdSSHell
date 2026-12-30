@@ -7,7 +7,7 @@ const path = require('node:path');
 
 // The runtime pins also bind the Chromium fork, applied patches and platform
 // credits. Recheck these against all official SDK archives on every update.
-const electron = '45.8.2';
+const electron = '45.8.3';
 const chromium = '156.0.8078.159';
 const nodePty = '1.2.0-beta.19';
 const ffmpeg = '9db86ce5b5b454dfc96c435f9f0723012980c37f';

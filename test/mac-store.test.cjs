@@ -29,8 +29,8 @@ test('MAS staging pins a separate archive, opts out of signing, and retains desk
   assert.deepEqual(config.asar, { smartUnpack: false });
   assert.deepEqual(config.asarUnpack, []);
   assert.equal(spec.version, metadata.electronRuntime.version);
-  assert.equal(spec.filename, 'electron-v45.8.2-mas-arm64.zip');
-  assert.equal(spec.checksum, '816591a70063b1fb114c9eb9d76b3082d0e0b1586700119f4f559bf1922ccc2a');
+  assert.equal(spec.filename, 'electron-v45.8.3-mas-arm64.zip');
+  assert.equal(spec.checksum, '757276a4716a7fbdae61b533bb5f6608eb67b82827a8a5c3953f80a8fdb80db0');
   assert.equal(mac.electronDownload.checksums[spec.filename], undefined);
   assert.equal(mac.mas, undefined);
   assert.deepEqual(mac.directories, { output: 'dist' });

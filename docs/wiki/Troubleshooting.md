@@ -2,13 +2,13 @@
 
 [Manual home](Home.md) · [Security](Security-and-Privacy.md)
 
-Record the About version, full source SHA for source builds, Windows version, session type and exact redacted error before changing anything. Diagnose with a disposable session rather than a real job. A passed test suite narrows uncertainty but does not prove every interaction is correct on your computer.
+Record the About version, full source SHA for source builds, operating system and version, session type and exact redacted error before changing anything. Diagnose with a disposable session rather than a real job. A passed test suite narrows uncertainty but does not prove every interaction is correct on your computer.
 
 ## Installation and build problems
 
 **“Windows update helper could not be prepared” on 1.2.10 or 1.2.11:** the installed helper expects an older Electron file layout. A retry on the same installation can stop at the same point. Quit normally and use the official 1.2.12 or newer Windows installer once. [Installation instructions](Installation.md)
 
-**A release/download is not found:** use the official [repository](https://github.com/zeidlern/NerdSSHell) and [Releases](https://github.com/zeidlern/NerdSSHell/releases). Check whether the intended version includes a Windows installer or source only. Avoid random forks and download mirrors.
+**A release/download is not found:** use the official [repository](https://github.com/zeidlern/NerdSSHell) and [Releases](https://github.com/zeidlern/NerdSSHell/releases). Check the assets for your platform and version. Avoid random forks and download mirrors.
 
 **Node/npm is missing:** install the documented Node 22 x64 toolchain and open a new terminal. Use `npm.cmd` in Windows PowerShell where its script shim is blocked. Do not bypass organizational policy.
 
@@ -17,6 +17,10 @@ Record the About version, full source SHA for source builds, Windows version, se
 **A check/test fails:** stop before installing. Report the first failed command and test; skipped downstream tests are not passes. Linux/WSL passing cannot replace Windows native/packaging acceptance.
 
 **Windows flags the executable:** check the exact source, hash, signature and release notes. Unsigned builds can have unknown-publisher warnings. Do not disable security software or add broad exclusions.
+
+**The Mac download says “Preview.”** Version 1.5.0 retains the `-arm64-Preview.dmg` suffix for older updaters. Check the [installation guide](Installation.md#macos-apple-silicon) and the exact release notes for the expected signature. If verification fails or Gatekeeper blocks the app, stop and report the version and redacted warning. Keep Gatekeeper enabled.
+
+**The old Mac version still opens.** Opening the disk image does not replace the app. After saving notes and finishing local and Standard work, quit normally, copy the verified app into Applications, eject the disk image and reopen the installed copy. Check **Help and about**.
 
 ## SSH and authentication problems
 
@@ -72,4 +76,4 @@ Security vulnerabilities and credentials belong in a verified private reporting 
 
 ## Deliberate limitations
 
-Desktop downloads cover Windows 11 x64 and an Apple Silicon Mac preview. Windows ARM64, Intel Mac and Linux desktop builds are unavailable. No full OpenSSH configuration parity, ProxyJump, forwarding UI, automatic cloud sync or unattended updater. No recursive/resumable folder transfer. No encrypted archive vault or universal session resurrection. No guarantee that every Linux/macOS recipe works on every release. Native UAC/alternate-account consent, OS pickers, new-user upgrades, notification delivery and accessibility/IME/multimonitor combinations require their own exact-build testing.
+Desktop downloads cover Windows 11 x64 and Apple silicon Macs. The [native iPad project](https://github.com/zeidlern/NerdSSHell/blob/main/iPad/README.md) is source only. Windows ARM64, Intel Mac and Linux desktop builds are unavailable. No full OpenSSH configuration parity, ProxyJump, forwarding UI, automatic cloud sync or unattended updater. No recursive/resumable folder transfer. No encrypted archive vault or universal session resurrection. No guarantee that every Linux/macOS recipe works on every release. Native UAC/alternate-account consent, OS pickers, new-user upgrades, notification delivery and accessibility/IME/multimonitor combinations require their own exact-build testing.

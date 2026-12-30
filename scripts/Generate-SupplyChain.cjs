@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { addRuntime } = require('./lib/electron-inventory.cjs');
 const { lockedPackages } = require('./lib/lock-packages.cjs');
+const { nativeNotices } = require('./lib/native-notices.cjs');
 
 const root = path.resolve(__dirname, '..');
 const docs = path.join(root, 'docs');
@@ -38,12 +39,13 @@ function sbom(name, omitted) {
   return doc.packages.length;
 }
 
+let notices = nativeNotices(root, metadata);
 const allCount = sbom('SBOM.spdx.json', []);
 const runtimeCount = sbom('SBOM-runtime.spdx.json', ['--omit=dev', '--omit=optional']);
 
 const runtime = lockedPackages(lock, true);
-let notices = '# Third-party notices for packaged JavaScript dependencies\n\n';
-notices += 'Generated from the committed lockfile and installed package license files with `node scripts/Generate-SupplyChain.cjs`. The production install omits optional packages. Electron and Chromium notices are distributed beside the application executable as `LICENSE.electron.txt` and `LICENSES.chromium.html`; their binary contents are not described by the npm SBOM.\n\n';
+notices += '## JavaScript dependencies\n\n';
+notices += 'Generated from the committed lockfile and installed license files by `node scripts/Generate-SupplyChain.cjs`. The production install omits optional packages. The npm SBOM does not inventory every component inside the Electron binaries.\n\n';
 for (const [name, entry] of runtime) {
   const dir = path.join(root, ...name.split('/'));
   const packageJson = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));

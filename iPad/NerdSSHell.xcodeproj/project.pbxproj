@@ -1,0 +1,1212 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		027828FCAA0C9DBFDFC94CB9 /* StoreAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF0BE9FA1602BCEAF50A4C0 /* StoreAccess.swift */; };
+		055B31BB7F8C604EFAB643AC /* SecureLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0D1AF0FD0B587AE2B4AB24 /* SecureLibrary.swift */; };
+		08C77CBFAE0634E59DFBACA1 /* LoopbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2733ACC738D6D8FB360F0F74 /* LoopbackTests.swift */; };
+		175EB41FC9A5ED0F0B64D628 /* TmuxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CAC895D22CE16D5B424570 /* TmuxTests.swift */; };
+		1814F3022D1C54A7889EF836 /* SFTPFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A740EF58DE4AEEAE4FAB31 /* SFTPFiles.swift */; };
+		1E0DB28B8F01B720889EDB7C /* NIOPosix in Frameworks */ = {isa = PBXBuildFile; productRef = 13CDCA11D5F7B0114B430DA2 /* NIOPosix */; };
+		20AB4C9EAABC2C51161FD99F /* WorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D384EAD522B4E4DD8FF9B99 /* WorkspaceView.swift */; };
+		30B419608CF89D54D24107AE /* NIOCore in Frameworks */ = {isa = PBXBuildFile; productRef = 220FC59ED0721CCD308248C7 /* NIOCore */; };
+		321AEAA01FB1CC8CDBBFE5BF /* PTYInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D206F32251C66B1E64D618 /* PTYInput.swift */; };
+		36C693D519B851B2998BB679 /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA38361DB03217BB6FE26D49 /* StoreTests.swift */; };
+		3AB95F88C3105E170455CB6D /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = C13379DC62FABB18DCAA4A3C /* Logging */; };
+		4398133A9CD3BFE0FDCB694F /* ThirdParty.txt in Resources */ = {isa = PBXBuildFile; fileRef = 99B65A02263351EEB55D884A /* ThirdParty.txt */; };
+		4413F9E10AA5E9BF889A8BFA /* PaneLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069A392246D0BB8969096482 /* PaneLayout.swift */; };
+		475DCA8700BE35D8008835FD /* NerdSSHellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C70E3E1C6CA43A7C3E89717 /* NerdSSHellApp.swift */; };
+		47B3B210F095C65E38DCB9B3 /* ConnectionEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7175445C85971BBC01D1B9E3 /* ConnectionEditor.swift */; };
+		4BC554FDCB5F11FF5DF90AE9 /* TabStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92734DE25AE7B1A3D44E2521 /* TabStrip.swift */; };
+		4BE6A5AAC3E112F4FF3FBEC4 /* PTYHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378C55CC8188684376A53BA0 /* PTYHandler.swift */; };
+		51CBCD44D425A4FE71848331 /* LibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 065BD7A4C9AFE706BC841553 /* LibraryTests.swift */; };
+		5E1555309FF1D055D458AB74 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5B20907D053393182482AFD /* Session.swift */; };
+		6380340C11BE1EBC6CCDB145 /* StorePreviewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1D87F6869BE5F5AFFA234CC /* StorePreviewUITests.swift */; };
+		68A5DC2D8141BC77476366F8 /* SFTPBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4035B367ECF57BDA058DCBD7 /* SFTPBrowser.swift */; };
+		6E0F3F2D9A41C67F58B16E32 /* Citadel in Frameworks */ = {isa = PBXBuildFile; productRef = 1CFB2703285A984B8D2CE1F9 /* Citadel */; };
+		70F9AB3D2254B60D9842BE42 /* SSHTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E7E030A63F82D8EED3F853 /* SSHTransport.swift */; };
+		71A6D79A8B7D2DBDC0EF03AD /* StoreOfferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5C75DADB4BA5324C289CF9 /* StoreOfferView.swift */; };
+		74EBBCF6F856527D26A05304 /* KeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58262CD3E56624DC4A685B19 /* KeysView.swift */; };
+		765C75B2F492489EA45ABFE8 /* TerminalCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09DCA75FBFD74A18D7EB97B5 /* TerminalCanvas.swift */; };
+		7CC212921C351116A839C793 /* Scratchpad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46F7A2636D0CDB6D016FB5AB /* Scratchpad.swift */; };
+		7CE3B06C757400C9E17BF060 /* FilesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10677AB838376707C3CE64CE /* FilesTests.swift */; };
+		84A8D97E0FFA1B03AE8B4835 /* NerdSSHell.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 7D9E3CCADE6AC4FD2C897D3F /* NerdSSHell.storekit */; };
+		95F9A69C5A65A16B4628FE53 /* TerminalCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86A3AF3F0884E76FB670D2B4 /* TerminalCommands.swift */; };
+		9A52A115C999B909AD0B2F75 /* SFTPBrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96969032BCCD7591F99674B5 /* SFTPBrowserModel.swift */; };
+		9D5E9852A95B20A07A1F1C00 /* NIO in Frameworks */ = {isa = PBXBuildFile; productRef = 41B64012CCDADE91E9351210 /* NIO */; };
+		A23238BCBDC140AC56AA24B0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E5645E574EFF783FA76C3209 /* PrivacyInfo.xcprivacy */; };
+		A23AB1B91B312DBECAED2E19 /* Crypto in Frameworks */ = {isa = PBXBuildFile; productRef = E712A9EAB1C73B9BDB0BE9A4 /* Crypto */; };
+		A3AC9EF7C13CA3FA93B570BC /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = B0D629F92E5C7BB290CA956A /* LICENSE */; };
+		AA7BC275A4825122051D64BD /* app-dark-256.png in Resources */ = {isa = PBXBuildFile; fileRef = FF13D8CEAA5E741C73330716 /* app-dark-256.png */; };
+		ADDE6E5B82BBBA8C4CF2EDEB /* WorkspaceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25E6A85B3FB450D7A6B38E1F /* WorkspaceUITests.swift */; };
+		B359B4CA78F61A45F3E0CE6B /* TerminalPaste.swift in Sources */ = {isa = PBXBuildFile; fileRef = C97161E17F10577449293E81 /* TerminalPaste.swift */; };
+		B37CED17F610B4DFEA3DA7D3 /* TerminalFind.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20C307D165535BC15BFFAE3 /* TerminalFind.swift */; };
+		B47DB4E3F6896B1FDA5C9E68 /* TerminalSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9139DADCDA2F1282A2EB95 /* TerminalSurface.swift */; };
+		B983C910FB7670B7A91618BB /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 0F133684F02BECFD47187DAD /* SwiftTerm */; };
+		C0B0E4EF03D29E08595D9B6A /* TmuxService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04EB2762C85EC58B53D4BF22 /* TmuxService.swift */; };
+		C1493ED2720DCF881E4857A7 /* Workspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6A54C08DAAC05B4E874CA7 /* Workspace.swift */; };
+		CD5E0CCDEADDEB9775185996 /* KeyboardRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D5DC2A9883514D9D8C2A328 /* KeyboardRow.swift */; };
+		D564392F4C534473BE7AF2F8 /* TransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C81D353DAC08A10C54BFC5A /* TransportTests.swift */; };
+		D7666A48A0A8A92C08DB57E1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 191F5742DB124DBEC5D6D0B5 /* Assets.xcassets */; };
+		D8248A7091B28C00D1D7D722 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82C17D44DA45A6F13E825DF8 /* Connection.swift */; };
+		E69602145271784AC62AFAB9 /* WorkspaceLocalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A5921B98573BD98A96F4D9E /* WorkspaceLocalTests.swift */; };
+		E7B5F5A944576C9AADD2C611 /* CompactWorkspaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50AF33A0EAAC492197DEB3D /* CompactWorkspaceTests.swift */; };
+		E8AC683DA2B8E7C47940A885 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBFABAC5E603A89989130270 /* Preferences.swift */; };
+		EA18EEA9782C3270365FC61C /* SFTPExchange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D3D4FBAB1EDDADF07B3EB7 /* SFTPExchange.swift */; };
+		EA19E14CA3FCECA91AB9E08E /* SSHAuthentication.swift in Sources */ = {isa = PBXBuildFile; fileRef = E701F72D9F37A3890907A87C /* SSHAuthentication.swift */; };
+		F662B0A5140E6AF5E64B7033 /* SSHSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 091F2EF4254000F7CEF026CE /* SSHSession.swift */; };
+		F70DBDA812FBB96B2F528A35 /* NerdSSHell.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 7D9E3CCADE6AC4FD2C897D3F /* NerdSSHell.storekit */; };
+		FA6C642EA74EEBEE272F4AD0 /* NIOSSH in Frameworks */ = {isa = PBXBuildFile; productRef = 3DC51A2E2828BEF13538FAC0 /* NIOSSH */; };
+		FD127A7277EF668F724AE9CA /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE9255065201F3AACF263295 /* Design.swift */; };
+		FD96D1BD29C6D90A47D81DF8 /* TerminalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C49629F880E9E0B4DB51F2 /* TerminalTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5993B384887610C5D50C1358 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4965249AEF78295E99D6DC4A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 327CBCB03FF6E17807661FCC;
+			remoteInfo = NerdSSHell;
+		};
+		C269CAFC7D617C6FBA2E42C5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4965249AEF78295E99D6DC4A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 327CBCB03FF6E17807661FCC;
+			remoteInfo = NerdSSHell;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		04EB2762C85EC58B53D4BF22 /* TmuxService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TmuxService.swift; sourceTree = "<group>"; };
+		065BD7A4C9AFE706BC841553 /* LibraryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryTests.swift; sourceTree = "<group>"; };
+		069A392246D0BB8969096482 /* PaneLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaneLayout.swift; sourceTree = "<group>"; };
+		091F2EF4254000F7CEF026CE /* SSHSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHSession.swift; sourceTree = "<group>"; };
+		09DCA75FBFD74A18D7EB97B5 /* TerminalCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalCanvas.swift; sourceTree = "<group>"; };
+		0C70E3E1C6CA43A7C3E89717 /* NerdSSHellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NerdSSHellApp.swift; sourceTree = "<group>"; };
+		10677AB838376707C3CE64CE /* FilesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesTests.swift; sourceTree = "<group>"; };
+		191F5742DB124DBEC5D6D0B5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1D384EAD522B4E4DD8FF9B99 /* WorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceView.swift; sourceTree = "<group>"; };
+		25E6A85B3FB450D7A6B38E1F /* WorkspaceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceUITests.swift; sourceTree = "<group>"; };
+		2733ACC738D6D8FB360F0F74 /* LoopbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopbackTests.swift; sourceTree = "<group>"; };
+		3501CB3415E20E50B8A43F7E /* NerdSSHellUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NerdSSHellUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		378C55CC8188684376A53BA0 /* PTYHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PTYHandler.swift; sourceTree = "<group>"; };
+		38CAC895D22CE16D5B424570 /* TmuxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TmuxTests.swift; sourceTree = "<group>"; };
+		4035B367ECF57BDA058DCBD7 /* SFTPBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPBrowser.swift; sourceTree = "<group>"; };
+		40A740EF58DE4AEEAE4FAB31 /* SFTPFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPFiles.swift; sourceTree = "<group>"; };
+		418F2FC2F17673F99E4934E6 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
+		46F7A2636D0CDB6D016FB5AB /* Scratchpad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scratchpad.swift; sourceTree = "<group>"; };
+		4A5921B98573BD98A96F4D9E /* WorkspaceLocalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceLocalTests.swift; sourceTree = "<group>"; };
+		50D3D4FBAB1EDDADF07B3EB7 /* SFTPExchange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPExchange.swift; sourceTree = "<group>"; };
+		58262CD3E56624DC4A685B19 /* KeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysView.swift; sourceTree = "<group>"; };
+		5AF0BE9FA1602BCEAF50A4C0 /* StoreAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreAccess.swift; sourceTree = "<group>"; };
+		5C81D353DAC08A10C54BFC5A /* TransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportTests.swift; sourceTree = "<group>"; };
+		7175445C85971BBC01D1B9E3 /* ConnectionEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionEditor.swift; sourceTree = "<group>"; };
+		7B5C75DADB4BA5324C289CF9 /* StoreOfferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreOfferView.swift; sourceTree = "<group>"; };
+		7D5DC2A9883514D9D8C2A328 /* KeyboardRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardRow.swift; sourceTree = "<group>"; };
+		7D9E3CCADE6AC4FD2C897D3F /* NerdSSHell.storekit */ = {isa = PBXFileReference; path = NerdSSHell.storekit; sourceTree = "<group>"; };
+		82C17D44DA45A6F13E825DF8 /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
+		86A3AF3F0884E76FB670D2B4 /* TerminalCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalCommands.swift; sourceTree = "<group>"; };
+		92734DE25AE7B1A3D44E2521 /* TabStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabStrip.swift; sourceTree = "<group>"; };
+		96969032BCCD7591F99674B5 /* SFTPBrowserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SFTPBrowserModel.swift; sourceTree = "<group>"; };
+		99B65A02263351EEB55D884A /* ThirdParty.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdParty.txt; sourceTree = "<group>"; };
+		9B6A54C08DAAC05B4E874CA7 /* Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
+		B0D629F92E5C7BB290CA956A /* LICENSE */ = {isa = PBXFileReference; name = LICENSE; path = ../LICENSE; sourceTree = "<group>"; };
+		B2C49629F880E9E0B4DB51F2 /* TerminalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalTests.swift; sourceTree = "<group>"; };
+		BA32A2DE9ACC58D633769976 /* NerdSSHell.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NerdSSHell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BE9255065201F3AACF263295 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		C5B20907D053393182482AFD /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		C6E7E030A63F82D8EED3F853 /* SSHTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHTransport.swift; sourceTree = "<group>"; };
+		C97161E17F10577449293E81 /* TerminalPaste.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalPaste.swift; sourceTree = "<group>"; };
+		CA38361DB03217BB6FE26D49 /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
+		CC9139DADCDA2F1282A2EB95 /* TerminalSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalSurface.swift; sourceTree = "<group>"; };
+		E1D87F6869BE5F5AFFA234CC /* StorePreviewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorePreviewUITests.swift; sourceTree = "<group>"; };
+		E5645E574EFF783FA76C3209 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		E701F72D9F37A3890907A87C /* SSHAuthentication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHAuthentication.swift; sourceTree = "<group>"; };
+		E8CD063FEE74E67A2EF165B2 /* NerdSSHellTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NerdSSHellTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		ED0D1AF0FD0B587AE2B4AB24 /* SecureLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureLibrary.swift; sourceTree = "<group>"; };
+		F20C307D165535BC15BFFAE3 /* TerminalFind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalFind.swift; sourceTree = "<group>"; };
+		F35BF88058D1788F3E501250 /* SwiftTerm */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SwiftTerm; path = Packages/SwiftTerm; sourceTree = SOURCE_ROOT; };
+		F50AF33A0EAAC492197DEB3D /* CompactWorkspaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactWorkspaceTests.swift; sourceTree = "<group>"; };
+		F9D206F32251C66B1E64D618 /* PTYInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PTYInput.swift; sourceTree = "<group>"; };
+		FBFABAC5E603A89989130270 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+		FF13D8CEAA5E741C73330716 /* app-dark-256.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "app-dark-256.png"; path = "../ui/branding/app-dark-256.png"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2A9E4AD65FE0C2AF547603E0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E0F3F2D9A41C67F58B16E32 /* Citadel in Frameworks */,
+				B983C910FB7670B7A91618BB /* SwiftTerm in Frameworks */,
+				9D5E9852A95B20A07A1F1C00 /* NIO in Frameworks */,
+				30B419608CF89D54D24107AE /* NIOCore in Frameworks */,
+				1E0DB28B8F01B720889EDB7C /* NIOPosix in Frameworks */,
+				FA6C642EA74EEBEE272F4AD0 /* NIOSSH in Frameworks */,
+				A23AB1B91B312DBECAED2E19 /* Crypto in Frameworks */,
+				3AB95F88C3105E170455CB6D /* Logging in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		00B941A746FDA241A653B166 /* Files */ = {
+			isa = PBXGroup;
+			children = (
+				4035B367ECF57BDA058DCBD7 /* SFTPBrowser.swift */,
+				96969032BCCD7591F99674B5 /* SFTPBrowserModel.swift */,
+				50D3D4FBAB1EDDADF07B3EB7 /* SFTPExchange.swift */,
+				40A740EF58DE4AEEAE4FAB31 /* SFTPFiles.swift */,
+			);
+			path = Files;
+			sourceTree = "<group>";
+		};
+		0F5530FE168C75DA18231EF2 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				F35BF88058D1788F3E501250 /* SwiftTerm */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		161D35A4E7D6B309DEBA2F92 /* StoreKit */ = {
+			isa = PBXGroup;
+			children = (
+				7D9E3CCADE6AC4FD2C897D3F /* NerdSSHell.storekit */,
+			);
+			path = StoreKit;
+			sourceTree = "<group>";
+		};
+		1D33DE05FAC0A2059EF8684F /* NerdSSHellTests */ = {
+			isa = PBXGroup;
+			children = (
+				F50AF33A0EAAC492197DEB3D /* CompactWorkspaceTests.swift */,
+				10677AB838376707C3CE64CE /* FilesTests.swift */,
+				065BD7A4C9AFE706BC841553 /* LibraryTests.swift */,
+				2733ACC738D6D8FB360F0F74 /* LoopbackTests.swift */,
+				CA38361DB03217BB6FE26D49 /* StoreTests.swift */,
+				B2C49629F880E9E0B4DB51F2 /* TerminalTests.swift */,
+				38CAC895D22CE16D5B424570 /* TmuxTests.swift */,
+				5C81D353DAC08A10C54BFC5A /* TransportTests.swift */,
+				4A5921B98573BD98A96F4D9E /* WorkspaceLocalTests.swift */,
+			);
+			path = NerdSSHellTests;
+			sourceTree = "<group>";
+		};
+		2BAB0E4728B74B8A11A564C0 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				04EB2762C85EC58B53D4BF22 /* TmuxService.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		3350ABA641C097D6D56BE719 = {
+			isa = PBXGroup;
+			children = (
+				F36C204747EB8878B15FE4AE /* iPad */,
+				98DA605EA70C542363C96CD3 /* NerdSSHell */,
+				1D33DE05FAC0A2059EF8684F /* NerdSSHellTests */,
+				CC2DEB224BE59376A5E4BE25 /* NerdSSHellUITests */,
+				0F5530FE168C75DA18231EF2 /* Packages */,
+				8A1C60233608EB6A1C29F458 /* Shared */,
+				161D35A4E7D6B309DEBA2F92 /* StoreKit */,
+				D29D902B430F88B7584C1720 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5196058C11798D39F6CD872A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				191F5742DB124DBEC5D6D0B5 /* Assets.xcassets */,
+				E5645E574EFF783FA76C3209 /* PrivacyInfo.xcprivacy */,
+				99B65A02263351EEB55D884A /* ThirdParty.txt */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		57BDDCE681C95C60A9D7CAF2 /* Terminal */ = {
+			isa = PBXGroup;
+			children = (
+				09DCA75FBFD74A18D7EB97B5 /* TerminalCanvas.swift */,
+				C97161E17F10577449293E81 /* TerminalPaste.swift */,
+				CC9139DADCDA2F1282A2EB95 /* TerminalSurface.swift */,
+			);
+			path = Terminal;
+			sourceTree = "<group>";
+		};
+		5F9EFD09257C68D5939B6518 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				7175445C85971BBC01D1B9E3 /* ConnectionEditor.swift */,
+				BE9255065201F3AACF263295 /* Design.swift */,
+				7D5DC2A9883514D9D8C2A328 /* KeyboardRow.swift */,
+				58262CD3E56624DC4A685B19 /* KeysView.swift */,
+				069A392246D0BB8969096482 /* PaneLayout.swift */,
+				FBFABAC5E603A89989130270 /* Preferences.swift */,
+				46F7A2636D0CDB6D016FB5AB /* Scratchpad.swift */,
+				92734DE25AE7B1A3D44E2521 /* TabStrip.swift */,
+				86A3AF3F0884E76FB670D2B4 /* TerminalCommands.swift */,
+				F20C307D165535BC15BFFAE3 /* TerminalFind.swift */,
+				1D384EAD522B4E4DD8FF9B99 /* WorkspaceView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		8A1C60233608EB6A1C29F458 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				FF13D8CEAA5E741C73330716 /* app-dark-256.png */,
+				B0D629F92E5C7BB290CA956A /* LICENSE */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		98DA605EA70C542363C96CD3 /* NerdSSHell */ = {
+			isa = PBXGroup;
+			children = (
+				00B941A746FDA241A653B166 /* Files */,
+				A342A5D6F28105AD8878DF8D /* Model */,
+				2BAB0E4728B74B8A11A564C0 /* Persistence */,
+				5196058C11798D39F6CD872A /* Resources */,
+				FB72E366A8ABE9AECDE9F32A /* Store */,
+				57BDDCE681C95C60A9D7CAF2 /* Terminal */,
+				F6DCEB1133D11EF4BC466491 /* Transport */,
+				5F9EFD09257C68D5939B6518 /* Views */,
+				0C70E3E1C6CA43A7C3E89717 /* NerdSSHellApp.swift */,
+			);
+			path = NerdSSHell;
+			sourceTree = "<group>";
+		};
+		A342A5D6F28105AD8878DF8D /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				82C17D44DA45A6F13E825DF8 /* Connection.swift */,
+				ED0D1AF0FD0B587AE2B4AB24 /* SecureLibrary.swift */,
+				C5B20907D053393182482AFD /* Session.swift */,
+				9B6A54C08DAAC05B4E874CA7 /* Workspace.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		CC2DEB224BE59376A5E4BE25 /* NerdSSHellUITests */ = {
+			isa = PBXGroup;
+			children = (
+				E1D87F6869BE5F5AFFA234CC /* StorePreviewUITests.swift */,
+				25E6A85B3FB450D7A6B38E1F /* WorkspaceUITests.swift */,
+			);
+			path = NerdSSHellUITests;
+			sourceTree = "<group>";
+		};
+		D29D902B430F88B7584C1720 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BA32A2DE9ACC58D633769976 /* NerdSSHell.app */,
+				E8CD063FEE74E67A2EF165B2 /* NerdSSHellTests.xctest */,
+				3501CB3415E20E50B8A43F7E /* NerdSSHellUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F36C204747EB8878B15FE4AE /* iPad */ = {
+			isa = PBXGroup;
+			children = (
+				418F2FC2F17673F99E4934E6 /* Version.xcconfig */,
+			);
+			name = iPad;
+			path = .;
+			sourceTree = "<group>";
+		};
+		F6DCEB1133D11EF4BC466491 /* Transport */ = {
+			isa = PBXGroup;
+			children = (
+				378C55CC8188684376A53BA0 /* PTYHandler.swift */,
+				F9D206F32251C66B1E64D618 /* PTYInput.swift */,
+				E701F72D9F37A3890907A87C /* SSHAuthentication.swift */,
+				091F2EF4254000F7CEF026CE /* SSHSession.swift */,
+				C6E7E030A63F82D8EED3F853 /* SSHTransport.swift */,
+			);
+			path = Transport;
+			sourceTree = "<group>";
+		};
+		FB72E366A8ABE9AECDE9F32A /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				5AF0BE9FA1602BCEAF50A4C0 /* StoreAccess.swift */,
+				7B5C75DADB4BA5324C289CF9 /* StoreOfferView.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0FC08863750AA713EF9774C5 /* NerdSSHellUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 47F8EB22D533287E606D46D0 /* Build configuration list for PBXNativeTarget "NerdSSHellUITests" */;
+			buildPhases = (
+				F33672BE59C86C51A9836D88 /* Sources */,
+				C49AC1C2DA20EEB556BFE985 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7DD6E793048A5A492EB64056 /* PBXTargetDependency */,
+			);
+			name = NerdSSHellUITests;
+			packageProductDependencies = (
+			);
+			productName = NerdSSHellUITests;
+			productReference = 3501CB3415E20E50B8A43F7E /* NerdSSHellUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		327CBCB03FF6E17807661FCC /* NerdSSHell */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4EFF02EB1BC82861C6B90F59 /* Build configuration list for PBXNativeTarget "NerdSSHell" */;
+			buildPhases = (
+				DC60929DA6BD57D6DA522C9D /* Sources */,
+				E54F0FD06F3F08966FE25C88 /* Resources */,
+				2A9E4AD65FE0C2AF547603E0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NerdSSHell;
+			packageProductDependencies = (
+				1CFB2703285A984B8D2CE1F9 /* Citadel */,
+				0F133684F02BECFD47187DAD /* SwiftTerm */,
+				41B64012CCDADE91E9351210 /* NIO */,
+				220FC59ED0721CCD308248C7 /* NIOCore */,
+				13CDCA11D5F7B0114B430DA2 /* NIOPosix */,
+				3DC51A2E2828BEF13538FAC0 /* NIOSSH */,
+				E712A9EAB1C73B9BDB0BE9A4 /* Crypto */,
+				C13379DC62FABB18DCAA4A3C /* Logging */,
+			);
+			productName = NerdSSHell;
+			productReference = BA32A2DE9ACC58D633769976 /* NerdSSHell.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C0EA0B034EC464DDB2415199 /* NerdSSHellTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F7BF4D3E8ABCC54E4A202E67 /* Build configuration list for PBXNativeTarget "NerdSSHellTests" */;
+			buildPhases = (
+				DD4526011D6BCF86F2DDE107 /* Sources */,
+				D5A7D6ED038DF0C383840F2D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				68ED74D0733D98338B8CC016 /* PBXTargetDependency */,
+			);
+			name = NerdSSHellTests;
+			packageProductDependencies = (
+			);
+			productName = NerdSSHellTests;
+			productReference = E8CD063FEE74E67A2EF165B2 /* NerdSSHellTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4965249AEF78295E99D6DC4A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0FC08863750AA713EF9774C5 = {
+						TestTargetID = 327CBCB03FF6E17807661FCC;
+					};
+				};
+			};
+			buildConfigurationList = E96A17048DCF7EBC48FD72F7 /* Build configuration list for PBXProject "NerdSSHell" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3350ABA641C097D6D56BE719;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4479F4F5DF7FBC7AEC704FDC /* XCRemoteSwiftPackageReference "Citadel" */,
+				AAF9C88D9B7477C913FA0BEB /* XCRemoteSwiftPackageReference "swift-crypto" */,
+				2B6B1EEC4F87BFC7484701F4 /* XCRemoteSwiftPackageReference "swift-log" */,
+				63770AA1CBB9500AD6FD6911 /* XCRemoteSwiftPackageReference "swift-nio" */,
+				D48BC08C4A7AD0942F8F5696 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */,
+				DF364A6FE6C9FB83EB63A481 /* XCLocalSwiftPackageReference "Packages/SwiftTerm" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D29D902B430F88B7584C1720 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				327CBCB03FF6E17807661FCC /* NerdSSHell */,
+				C0EA0B034EC464DDB2415199 /* NerdSSHellTests */,
+				0FC08863750AA713EF9774C5 /* NerdSSHellUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C49AC1C2DA20EEB556BFE985 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F70DBDA812FBB96B2F528A35 /* NerdSSHell.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D5A7D6ED038DF0C383840F2D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				84A8D97E0FFA1B03AE8B4835 /* NerdSSHell.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E54F0FD06F3F08966FE25C88 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7666A48A0A8A92C08DB57E1 /* Assets.xcassets in Resources */,
+				A3AC9EF7C13CA3FA93B570BC /* LICENSE in Resources */,
+				A23238BCBDC140AC56AA24B0 /* PrivacyInfo.xcprivacy in Resources */,
+				4398133A9CD3BFE0FDCB694F /* ThirdParty.txt in Resources */,
+				AA7BC275A4825122051D64BD /* app-dark-256.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		DC60929DA6BD57D6DA522C9D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D8248A7091B28C00D1D7D722 /* Connection.swift in Sources */,
+				47B3B210F095C65E38DCB9B3 /* ConnectionEditor.swift in Sources */,
+				FD127A7277EF668F724AE9CA /* Design.swift in Sources */,
+				CD5E0CCDEADDEB9775185996 /* KeyboardRow.swift in Sources */,
+				74EBBCF6F856527D26A05304 /* KeysView.swift in Sources */,
+				475DCA8700BE35D8008835FD /* NerdSSHellApp.swift in Sources */,
+				4BE6A5AAC3E112F4FF3FBEC4 /* PTYHandler.swift in Sources */,
+				321AEAA01FB1CC8CDBBFE5BF /* PTYInput.swift in Sources */,
+				4413F9E10AA5E9BF889A8BFA /* PaneLayout.swift in Sources */,
+				E8AC683DA2B8E7C47940A885 /* Preferences.swift in Sources */,
+				68A5DC2D8141BC77476366F8 /* SFTPBrowser.swift in Sources */,
+				9A52A115C999B909AD0B2F75 /* SFTPBrowserModel.swift in Sources */,
+				EA18EEA9782C3270365FC61C /* SFTPExchange.swift in Sources */,
+				1814F3022D1C54A7889EF836 /* SFTPFiles.swift in Sources */,
+				EA19E14CA3FCECA91AB9E08E /* SSHAuthentication.swift in Sources */,
+				F662B0A5140E6AF5E64B7033 /* SSHSession.swift in Sources */,
+				70F9AB3D2254B60D9842BE42 /* SSHTransport.swift in Sources */,
+				7CC212921C351116A839C793 /* Scratchpad.swift in Sources */,
+				055B31BB7F8C604EFAB643AC /* SecureLibrary.swift in Sources */,
+				5E1555309FF1D055D458AB74 /* Session.swift in Sources */,
+				027828FCAA0C9DBFDFC94CB9 /* StoreAccess.swift in Sources */,
+				71A6D79A8B7D2DBDC0EF03AD /* StoreOfferView.swift in Sources */,
+				4BC554FDCB5F11FF5DF90AE9 /* TabStrip.swift in Sources */,
+				765C75B2F492489EA45ABFE8 /* TerminalCanvas.swift in Sources */,
+				95F9A69C5A65A16B4628FE53 /* TerminalCommands.swift in Sources */,
+				B37CED17F610B4DFEA3DA7D3 /* TerminalFind.swift in Sources */,
+				B359B4CA78F61A45F3E0CE6B /* TerminalPaste.swift in Sources */,
+				B47DB4E3F6896B1FDA5C9E68 /* TerminalSurface.swift in Sources */,
+				C0B0E4EF03D29E08595D9B6A /* TmuxService.swift in Sources */,
+				C1493ED2720DCF881E4857A7 /* Workspace.swift in Sources */,
+				20AB4C9EAABC2C51161FD99F /* WorkspaceView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DD4526011D6BCF86F2DDE107 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E7B5F5A944576C9AADD2C611 /* CompactWorkspaceTests.swift in Sources */,
+				7CE3B06C757400C9E17BF060 /* FilesTests.swift in Sources */,
+				51CBCD44D425A4FE71848331 /* LibraryTests.swift in Sources */,
+				08C77CBFAE0634E59DFBACA1 /* LoopbackTests.swift in Sources */,
+				36C693D519B851B2998BB679 /* StoreTests.swift in Sources */,
+				FD96D1BD29C6D90A47D81DF8 /* TerminalTests.swift in Sources */,
+				175EB41FC9A5ED0F0B64D628 /* TmuxTests.swift in Sources */,
+				D564392F4C534473BE7AF2F8 /* TransportTests.swift in Sources */,
+				E69602145271784AC62AFAB9 /* WorkspaceLocalTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F33672BE59C86C51A9836D88 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6380340C11BE1EBC6CCDB145 /* StorePreviewUITests.swift in Sources */,
+				ADDE6E5B82BBBA8C4CF2EDEB /* WorkspaceUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		68ED74D0733D98338B8CC016 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 327CBCB03FF6E17807661FCC /* NerdSSHell */;
+			targetProxy = 5993B384887610C5D50C1358 /* PBXContainerItemProxy */;
+		};
+		7DD6E793048A5A492EB64056 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 327CBCB03FF6E17807661FCC /* NerdSSHell */;
+			targetProxy = C269CAFC7D617C6FBA2E42C5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		17219491CBCE38CA2A1570F7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = NerdSSHell;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Nicholas Zeidler";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to SSH and SFTP servers you choose on your local network.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		1BE56DB9C8B4DB9ABDC547B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NerdSSHell.app/NerdSSHell";
+			};
+			name = Debug;
+		};
+		3F35FAF1620943098A919178 /* StorePreview */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NerdSSHell.app/NerdSSHell";
+			};
+			name = StorePreview;
+		};
+		451281971357CB433AC202E7 /* StorePreview */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = NerdSSHell;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Nicholas Zeidler";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to SSH and SFTP servers you choose on your local network.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = StorePreview;
+		};
+		50983484569169D5978C6CE5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 418F2FC2F17673F99E4934E6 /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		5956F2B89C848CAE96C76623 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = NerdSSHell;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Nicholas Zeidler";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to SSH and SFTP servers you choose on your local network.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		6B26CC30615704E3D0011308 /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_TARGET_NAME = NerdSSHell;
+			};
+			name = AppStore;
+		};
+		6DF71CF8D6EF67DD7BF1C1F2 /* StorePreview */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_TARGET_NAME = NerdSSHell;
+			};
+			name = StorePreview;
+		};
+		8679755B3AF993D36A8E9A7B /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = NerdSSHell;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Nicholas Zeidler";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to SSH and SFTP servers you choose on your local network.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = AppStore;
+		};
+		B3701E40E7AFC293FE67811B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_TARGET_NAME = NerdSSHell;
+			};
+			name = Debug;
+		};
+		CE60EA7A66534D4DA44AE3F9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 418F2FC2F17673F99E4934E6 /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		D3FEA011B36863DA32123AD9 /* StorePreview */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 418F2FC2F17673F99E4934E6 /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG NERD_STORE_PREVIEW";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = StorePreview;
+		};
+		D4E7F986025E564EF98E8FB7 /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 418F2FC2F17673F99E4934E6 /* Version.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 5;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) NERD_APP_STORE";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = AppStore;
+		};
+		EE91636B3B28CF7EDC94B983 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NerdSSHell.app/NerdSSHell";
+			};
+			name = Release;
+		};
+		F5726DD98981E3D3768EF715 /* AppStore */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NerdSSHell.app/NerdSSHell";
+			};
+			name = AppStore;
+		};
+		F957433ADC255C33106A73FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.nerdsshell.ipad.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_TARGET_NAME = NerdSSHell;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		47F8EB22D533287E606D46D0 /* Build configuration list for PBXNativeTarget "NerdSSHellUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6B26CC30615704E3D0011308 /* AppStore */,
+				B3701E40E7AFC293FE67811B /* Debug */,
+				F957433ADC255C33106A73FD /* Release */,
+				6DF71CF8D6EF67DD7BF1C1F2 /* StorePreview */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = AppStore;
+		};
+		4EFF02EB1BC82861C6B90F59 /* Build configuration list for PBXNativeTarget "NerdSSHell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8679755B3AF993D36A8E9A7B /* AppStore */,
+				5956F2B89C848CAE96C76623 /* Debug */,
+				17219491CBCE38CA2A1570F7 /* Release */,
+				451281971357CB433AC202E7 /* StorePreview */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = AppStore;
+		};
+		E96A17048DCF7EBC48FD72F7 /* Build configuration list for PBXProject "NerdSSHell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D4E7F986025E564EF98E8FB7 /* AppStore */,
+				50983484569169D5978C6CE5 /* Debug */,
+				CE60EA7A66534D4DA44AE3F9 /* Release */,
+				D3FEA011B36863DA32123AD9 /* StorePreview */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = AppStore;
+		};
+		F7BF4D3E8ABCC54E4A202E67 /* Build configuration list for PBXNativeTarget "NerdSSHellTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F5726DD98981E3D3768EF715 /* AppStore */,
+				1BE56DB9C8B4DB9ABDC547B7 /* Debug */,
+				EE91636B3B28CF7EDC94B983 /* Release */,
+				3F35FAF1620943098A919178 /* StorePreview */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = AppStore;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DF364A6FE6C9FB83EB63A481 /* XCLocalSwiftPackageReference "Packages/SwiftTerm" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SwiftTerm;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		2B6B1EEC4F87BFC7484701F4 /* XCRemoteSwiftPackageReference "swift-log" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-log.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.18.0;
+			};
+		};
+		4479F4F5DF7FBC7AEC704FDC /* XCRemoteSwiftPackageReference "Citadel" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/orlandos-nl/Citadel.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.12.1;
+			};
+		};
+		63770AA1CBB9500AD6FD6911 /* XCRemoteSwiftPackageReference "swift-nio" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-nio.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.106.1;
+			};
+		};
+		AAF9C88D9B7477C913FA0BEB /* XCRemoteSwiftPackageReference "swift-crypto" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-crypto.git";
+			requirement = {
+				kind = revision;
+				revision = b0b1963823fe828065ef49c09c8c9489f43cf7be;
+			};
+		};
+		D48BC08C4A7AD0942F8F5696 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Wellz26/swift-nio-ssh.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.3.8;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0F133684F02BECFD47187DAD /* SwiftTerm */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SwiftTerm;
+		};
+		13CDCA11D5F7B0114B430DA2 /* NIOPosix */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 63770AA1CBB9500AD6FD6911 /* XCRemoteSwiftPackageReference "swift-nio" */;
+			productName = NIOPosix;
+		};
+		1CFB2703285A984B8D2CE1F9 /* Citadel */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4479F4F5DF7FBC7AEC704FDC /* XCRemoteSwiftPackageReference "Citadel" */;
+			productName = Citadel;
+		};
+		220FC59ED0721CCD308248C7 /* NIOCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 63770AA1CBB9500AD6FD6911 /* XCRemoteSwiftPackageReference "swift-nio" */;
+			productName = NIOCore;
+		};
+		3DC51A2E2828BEF13538FAC0 /* NIOSSH */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D48BC08C4A7AD0942F8F5696 /* XCRemoteSwiftPackageReference "swift-nio-ssh" */;
+			productName = NIOSSH;
+		};
+		41B64012CCDADE91E9351210 /* NIO */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 63770AA1CBB9500AD6FD6911 /* XCRemoteSwiftPackageReference "swift-nio" */;
+			productName = NIO;
+		};
+		C13379DC62FABB18DCAA4A3C /* Logging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2B6B1EEC4F87BFC7484701F4 /* XCRemoteSwiftPackageReference "swift-log" */;
+			productName = Logging;
+		};
+		E712A9EAB1C73B9BDB0BE9A4 /* Crypto */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAF9C88D9B7477C913FA0BEB /* XCRemoteSwiftPackageReference "swift-crypto" */;
+			productName = Crypto;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4965249AEF78295E99D6DC4A /* Project object */;
+}

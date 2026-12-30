@@ -4,9 +4,11 @@
 
 ## Choose your installation route
 
-Choose the Windows 11 x64 installer or the Apple Silicon Mac preview. Both include the runtime and run without Node.js, Git or Codex.
+For Windows 11 x64, use the Setup executable. For an Apple silicon Mac, use the direct disk image. Both include their runtime and work without Node.js, Git or Codex.
 
-Source builds require Git, Node.js/npm and network access for dependencies and packaging tools.
+The [iPadOS 18+ project](https://github.com/zeidlern/NerdSSHell/blob/main/iPad/README.md) is available as source only in 1.5.0. There is no public iPad installer, TestFlight invitation, App Store download or trial offer. The Mac App Store staging target is developer-only.
+
+Desktop source builds require Git, Node.js/npm and network access for dependencies and packaging tools.
 
 Project-owned source starting with NerdSSHell 1.2.9 uses [AGPLv3 only](https://github.com/zeidlern/NerdSSHell/blob/main/LICENSE) (`AGPL-3.0-only`), including its source-delivery and notice obligations and Section 13's source offer for modified covered versions of NerdSSHell that users interact with remotely over a network. Earlier published releases retain their original terms; for example, [v1.2.8 remains GPL-3.0-only](https://github.com/zeidlern/NerdSSHell/blob/v1.2.8/LICENSE). Use the license belonging to the revision you build. Third-party components retain their own licenses.
 
@@ -14,17 +16,25 @@ Check [Releases](https://github.com/zeidlern/NerdSSHell/releases) for available 
 
 ## macOS (Apple Silicon)
 
-The preview requires an Apple Silicon Mac. Its [Electron runtime requires macOS 13 Ventura or later](https://www.electronjs.org/blog/electron-44-0#removed-macos-12-support). Automated package tests run on macOS 15.
+Use an Apple silicon Mac with [macOS 13 Ventura or later](https://www.electronjs.org/blog/electron-44-0#removed-macos-12-support). The 1.5.0 direct download requires Developer ID signing and Apple notarization of both the app and disk image. The exact filename `NerdSSHell-1.5.0-arm64-Preview.dmg` lets older versions recognize the update. Some update prompts still say “preview.” Earlier previews such as 1.4.6 used an ad hoc app signature and an unsigned, unnotarized disk image.
 
-Open the arm64 disk image and drag NerdSSHell to Applications. For a browser download, check the image against the release's published SHA-256. The Mac preview is ad hoc signed and has no Apple notarization. macOS Gatekeeper may block it.
+### Install or replace the app
 
-Starting with 1.4.0, NerdSSHell checks at launch and downloads a newer Apple Silicon preview in the background. Starting with 1.4.6, it checks every hour while open and does not repeatedly offer a dismissed version. You can also choose **NerdSSHell → Check for Updates…**. After the disk image passes verification, choose **Open Disk Image**. Save notes and finish local or Standard SSH work before quitting NerdSSHell and replacing it in Applications. If you're using 1.3.0, download and install 1.4.0 manually once to enable these checks.
+Save your Scratchpad and finish local Zsh or Standard SSH work. Quitting can stop those jobs. Persistent tmux sessions stay on the server. Keep a private backup of your settings. Choose one download route.
 
-The Mac stores its profile under `~/Library/Application Support/nerdsshell`. To use the same servers on both computers, add the connections on the Mac, verify the host fingerprints and select the private keys at their Mac paths. Re-enter remembered Windows passwords. Connect to the same SSH account and tmux socket to discover existing Persistent sessions.
+- **In-app update.** Choose **NerdSSHell → Check for Updates…**. After verification, select **Open Disk Image** or defer with **Not Now**. Starting with 1.4.0 the app checks at launch and downloads a newer image in the background. Starting with 1.4.6 it also checks hourly and suppresses repeat offers for a dismissed version during that session.
+- **Manual download.** For a new install or an upgrade from 1.3.0, download the matching DMG and `SHA256SUMS.txt` from the same [GitHub release](https://github.com/zeidlern/NerdSSHell/releases). In Terminal, type `shasum -a 256` followed by a space, drag the downloaded image into Terminal and press Return. Compare the complete digest with the line for the exact filename before opening the image.
 
-Use an arm64 build of Node **22.24.0+ within 22.x** or **24.24.0+ within 24.x**, npm and Xcode to build from the repository. Run these commands from the checkout:
+Quit NerdSSHell normally. Drag NerdSSHell from the mounted image into Applications and confirm replacement if prompted. Eject the disk image and open the copy in Applications. Check **Help and about** for the intended version. Stop on any unexpected publisher, Gatekeeper warning or checksum mismatch. Keep security controls enabled.
+
+Opening a disk image alone never replaces the installed app. A fresh direct installation stores its profile under `~/Library/Application Support/nerdsshell`. An existing legacy `betterssh` profile takes precedence. Keep both folders intact if both exist. When moving from Windows, add the connections on the Mac, check the fingerprints, choose the local key files and re-enter passwords. Connect to the same SSH account and tmux socket to find existing Persistent sessions.
+
+### Build a local Mac copy
+
+Use an arm64 build of Node **22.24.0+ within 22.x** or **24.24.0+ within 24.x**, npm and Xcode. In a clean checkout, use the canonical temporary path for the Mac test fixtures.
 
 ```sh
+export TMPDIR="$(node -p "require('node:fs').realpathSync(require('node:os').tmpdir())")"
 npm ci --omit=optional
 npm run check
 npm test
@@ -32,7 +42,7 @@ npm run dist:mac
 npm run verify:package:mac
 ```
 
-The local build produces `dist/mac-arm64/NerdSSHell.app` and `dist/NerdSSHell-<version>-arm64.dmg` with an ad hoc signature. Open the local `.app` from the build directory or use the disk image. `npm start` runs the source build with the verified Electron SDK. See [macOS acceptance](../TESTING.md#macos-build-and-packaged-acceptance) for disposable testing and [distribution](../PUBLIC-RELEASE.md#macos-preview-and-signing) for signing.
+The local `npm run dist:mac` command creates an ad hoc–signed `dist/mac-arm64/NerdSSHell.app` and an unsigned `dist/NerdSSHell-<version>-arm64.dmg`. Developer ID signing and notarization use a separate release process. See [Mac acceptance](https://github.com/zeidlern/NerdSSHell/blob/main/docs/TESTING.md#macos-build-and-packaged-acceptance) for disposable testing and [release procedures](https://github.com/zeidlern/NerdSSHell/blob/main/docs/PUBLIC-RELEASE.md) for signing.
 
 ## Windows requirements
 
@@ -43,6 +53,8 @@ For remote work, you need a reachable SSH server, an authorized username and pas
 Do not expose a home server's SSH port to the internet just to use NerdSSHell; a trusted LAN or properly managed VPN is enough when it provides connectivity.
 
 ## Route A: an official installer
+
+The 1.5.0 Windows asset is `NerdSSHell-1.5.0-x64-Setup.exe`. It has no Authenticode signature. Verify the file against `SHA256SUMS.txt` and follow your normal security policy.
 
 **Upgrading from 1.2.10 or 1.2.11:** these versions can finish downloading an update and then report “Windows update helper could not be prepared.” Their helper expects a DLL absent from the official Electron 45 package. Save your notes, finish local or Standard SSH work, quit normally, and install 1.2.12 or later once using the steps below. Persistent sessions stay on the server and can be reattached after startup.
 
@@ -135,4 +147,4 @@ Upgrade downloads the matching installer, verifies its size and published SHA-25
 
 If both a current-user and an all-users installation are registered, upgrade each copy manually with the official installer. Choose the matching scope and keep the two installation folders separate. Exit NerdSSHell normally before running setup.
 
-Windows security or UAC prompts still apply, and unsigned packages have no verified publisher identity. A failed check/download leaves the app usable. Version1.0.4 has no startup checker: install the first release containing this feature once before it can offer future upgrades.
+Windows security or UAC prompts still apply, and unsigned packages have no verified publisher identity. A failed check/download leaves the app usable. Version 1.0.4 has no startup checker. Install a newer version manually to enable future offers.

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const asar = require('@electron/asar');
 const { lockedPackages } = require('./lib/lock-packages.cjs');
+const { verifyNativeNotices, verifyRuntimeNotices } = require('./lib/native-notices.cjs');
 const { PRODUCT_NAME } = require('../src/branding.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -19,6 +20,11 @@ const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'u
 // Git may check Markdown out as CRLF on Windows; preserve byte comparisons
 // for the packaged licenses while normalizing only the text inventory.
 const notices = fs.readFileSync(path.join(root, 'docs', 'THIRD-PARTY-NOTICES.md'), 'utf8').replaceAll('\r\n', '\n');
+const metadata = require('../package.json');
+const packaged = JSON.parse(asar.extractFile(archive, 'package.json'));
+assert.deepEqual(packaged.electronRuntime, metadata.electronRuntime, 'Packaged Electron runtime differs from the notice inputs');
+assert.equal(packaged.dependencies?.['node-pty'], metadata.dependencies['node-pty'], 'Packaged node-pty differs from the notice inputs');
+verifyNativeNotices(root, metadata, notices);
 let verified = 0;
 for (const file of ['LICENSE', 'docs/THIRD-PARTY-NOTICES.md']) {
   assert.deepEqual(asar.extractFile(archive, file), fs.readFileSync(path.join(root, file)), `${file} differs in packaged ASAR`);
@@ -40,8 +46,8 @@ for (const [name, entry] of lockedPackages(lock, true)) {
   }
 }
 
-for (const file of ['LICENSE.electron.txt', 'LICENSES.chromium.html']) {
-  const stat = fs.statSync(path.join(macBundle ? resources : unpacked, file));
-  assert.ok(stat.size > 100, `Missing or empty ${file}`);
-}
-console.log(`Verified project license, third-party notice inventory, ${verified} exact packaged JavaScript license files and Electron/Chromium notices.`);
+const mas = process.argv[3] === '--mas';
+assert.ok(!mas || macBundle, 'MAS notices require a Mac app bundle');
+const runtime = macBundle ? (mas ? 'mas-arm64' : 'darwin-arm64') : 'win32-x64';
+verifyRuntimeNotices(macBundle ? resources : unpacked, runtime);
+console.log(`Verified project license, native and artwork notices, ${verified} exact packaged JavaScript license files and Electron/Chromium notices.`);

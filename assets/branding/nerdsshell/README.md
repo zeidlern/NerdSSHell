@@ -2,9 +2,9 @@
 
 **Official product name:** NerdSSHell
 
-**Tagline:** Built for Windows nerds with Linux problems
+**Tagline:** Built for nerds with server problems
 
-The approved Windows/Linux glasses concept is now integrated into the product. The original `light/` and `dark/` PNGs remain concept masters, unchanged from commit `69f86f1`. Use the production assets below for new product surfaces. See [the full branding guide](../../../docs/BRANDING.md) for integration and reproduction details.
+The current glasses show three cyan terminal panes and a penguin. The original `light/` and `dark/` PNGs remain concept masters, unchanged from commit `69f86f1`. Use the production assets below for new product surfaces. See [the full branding guide](../../../docs/BRANDING.md) for integration and reproduction details.
 
 ## Canonical production assets
 
@@ -27,12 +27,12 @@ Regenerate production exports with `python scripts/Generate-Branding.py` from th
 The mascot is a nerd face built around the terminal:
 
 - glasses are the defining feature;
-- the left lens carries the Windows mark;
+- the left lens carries one tall pane beside two short panes,
 - the right lens carries the Linux/Tux mark;
 - the lower face is a terminal with a `>_` prompt;
 - `SSH` is emphasized in blue/cyan in the wordmark.
 
-For small icons, preserve the **face + glasses + Windows/Linux lenses** whenever they remain legible. Those elements are the clever, recognizable part of the identity.
+For small icons, preserve the **face, glasses and split-pane/penguin lenses** whenever they remain legible. Those elements are the clever, recognizable part of the identity.
 
 ## Light set
 
@@ -60,4 +60,4 @@ The visible product name is NerdSSHell. Retained legacy data-directory, installe
 
 ## Branding rights
 
-The approved artwork references Windows and Linux/Tux. Third-party names and marks retain their owners' rights; use does not imply endorsement. The project license grants no general right to use NerdSSHell branding for third-party distributions. See [LICENSE](../../../LICENSE).
+Tux was created by Larry Ewing (lewing@isc.tamu.edu) using GIMP. The right lens shows a stylized adaptation. Third-party names and marks retain their owners' rights; use does not imply endorsement. The project license grants no general right to use NerdSSHell branding for third-party distributions. See [LICENSE](../../../LICENSE).

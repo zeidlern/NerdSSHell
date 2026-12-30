@@ -22,7 +22,9 @@ Create a new version tag from reviewed `main`; never reuse a published tag for c
 
 The owner-created stable tag triggers automated publication of the already-tested Windows build. The publisher requires the existing tag, exact-source successful main CI, matching version/lockfile/CHANGELOG and verified SHA-256 assets. It never creates or replaces protected tags. Recover an incomplete draft by dispatching **Publish validated release** on `main` with the same tag; conflicting assets fail rather than being overwritten. Published releases remain unchanged. See the [release process](https://github.com/zeidlern/NerdSSHell/blob/main/docs/PUBLIC-RELEASE.md) for validation, artifact retention and the optional owner-approved GitHub App route to unattended tag creation.
 
-Publish consumer assets only, rather than full diagnostics archives. Signed distribution requires an approved publisher identity, protected signing environment and valid timestamped signatures on the application and installer. Keep signing enrollment and any paid service under the owner's control.
+For GitHub 1.5.0, verify the unsigned Windows x64 installer against the accepted main artifact. Require a Developer ID–signed and notarized Apple silicon app and disk image. Validate both stapled tickets, Gatekeeper results and the exact checksum of `NerdSSHell-1.5.0-arm64-Preview.dmg` before publishing. The filename supports existing updaters. An ad hoc build cannot satisfy this release requirement.
+
+Include iPad source only. Keep Mac App Store staging, test builds, diagnostics, signing evidence and private configuration out of consumer downloads. Signed distribution requires an approved publisher identity, protected signing environment and valid timestamped signatures. Keep signing enrollment and any paid service under the owner's control.
 
 Synchronize the [Wiki](Publishing-the-Wiki.md), Help and README with the release. Delete only merged or deliberately superseded branches after verifying that their work is retained.
 

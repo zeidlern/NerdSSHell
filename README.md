@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/branding/nerdsshell/production/wordmark-dark-tagline.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/branding/nerdsshell/production/wordmark-light-tagline.svg">
-  <img alt="NerdSSHell — Built for Windows nerds with Linux problems" src="assets/branding/nerdsshell/production/wordmark-light-tagline.svg" width="740">
+  <img alt="NerdSSHell — Built for nerds with server problems" src="assets/branding/nerdsshell/production/wordmark-light-tagline.svg" width="740">
 </picture>
 
 # NerdSSHell
@@ -14,11 +14,17 @@ NerdSSHell brings your remote AI servers, home lab, split terminals, SFTP transf
 
 ## Get NerdSSHell
 
-[**Download the latest stable version**](https://github.com/zeidlern/NerdSSHell/releases/latest) · [Product and download page](https://www.burningtokens.net/category/nerdsshell.html) · [Release history](https://github.com/zeidlern/NerdSSHell/releases)
+[**Latest stable release**](https://github.com/zeidlern/NerdSSHell/releases/latest) · [Product page](https://www.burningtokens.net/category/nerdsshell.html) · [Release history](https://github.com/zeidlern/NerdSSHell/releases)
 
-- **Windows 11 x64:** choose the Windows Setup executable in the latest release's Assets.
-- **Apple Silicon macOS:** choose the arm64 preview DMG. See the release's signing and notarization status before installation.
-- **iPad:** planned, not available yet.
+Use the assets and checksums for the version shown on GitHub. The 1.5.0 release plan covers two desktop downloads and a native iPad project.
+
+| Platform | What to look for in 1.5.0 |
+| --- | --- |
+| Windows 11 x64 | `NerdSSHell-1.5.0-x64-Setup.exe` is the unsigned Windows installer. Check its SHA-256 and follow your normal security policy. |
+| Apple silicon Mac | `NerdSSHell-1.5.0-arm64-Preview.dmg` is the direct download. The release requires Developer ID signing and Apple notarization of both the app and the disk image. Older updaters require the `Preview` filename. |
+| iPadOS 18 or later | [Native iPad project](iPad/README.md) in the source tree only. There is no public iPad installer, TestFlight invitation, App Store download or trial offer. |
+
+The iPad client supports SSH tabs, split panes, Ed25519 keys in Keychain, SFTP, keyboard shortcuts and Scratchpad paste review. The regular development build includes all features. See [iPad testing and limitations](iPad/ACCEPTANCE.md) for the scope of device and StoreKit checks. The separate Mac App Store target is for developer inspection only.
 
 ## Screenshots
 
@@ -46,7 +52,7 @@ Switch to a single local Zsh shell while retaining remote sessions in the other 
 
 </details>
 
-## Why NerdSSHell?
+## Desktop features
 
 | Feature | What it helps you do |
 | --- | --- |
@@ -64,9 +70,9 @@ Switch to a single local Zsh shell while retaining remote sessions in the other 
 
 ## Install
 
-Desktop builds target **Windows 11 x64** and **Apple Silicon macOS**. Packaged builds include their runtime and run without Node.js, Git or Codex.
+Both desktop downloads include their runtime. You can use them without Node.js, Git or Codex. Before upgrading, save notes and finish work in local consoles and Standard SSH shells. Quitting can stop those jobs. Persistent sessions stay on the remote server.
 
-Packaged Windows builds offer a verified upgrade when a newer stable GitHub release is published. Starting with 1.4.6, NerdSSHell checks at launch and every hour while open; choosing **Not now** dismisses that version for the current session, but a newer version can still be offered. Upgrade is optional; quitting still confirms unsaved notes and nonpersistent work.
+**Windows.** Select **Upgrade** to download and verify the installer, then approve the normal quit prompts. Canceling a quit prompt cancels the upgrade. **Not now** dismisses the offer for this session. Starting with 1.4.6, the packaged app checks at launch and every hour while open.
 
 <details><summary>Upgrading from older 1.2.x releases</summary>
 
@@ -78,9 +84,9 @@ Versions 1.2.10 and 1.2.11 can finish downloading an update, then report “Wind
 
 </details>
 
-Download the latest Windows installer from [GitHub Releases](https://github.com/zeidlern/NerdSSHell/releases/latest). Each release identifies available assets, checksums, signing status and known limitations. If a release contains only source archives, use the source-build instructions below. Check the exact asset's checksum and publisher status before installing; an unsigned build has no verified publisher identity. See [installation, upgrades and removal](docs/wiki/Installation.md).
+For manual installation, compare your download with the matching entry in `SHA256SUMS.txt`. A matching hash confirms the bytes. The Windows installer has no Authenticode publisher signature. Keep the existing installation folder and scope. See [installation, upgrades and removal](docs/wiki/Installation.md).
 
-The Apple Silicon preview checks for updates at launch and, starting with 1.4.6, every hour while open. It downloads the matching disk image in the background and does not repeatedly offer a dismissed version. Use **NerdSSHell → Check for Updates…** to check on demand. After verification, choose **Open Disk Image**, then quit NerdSSHell and replace it in Applications. Install 1.4.0 manually once to enable these checks if you're on 1.3.0. See [macOS installation and source builds](docs/wiki/Installation.md#macos-apple-silicon).
+**Mac.** Starting with 1.4.0, the app checks at launch and downloads a matching disk image in the background. Starting with 1.4.6, it also checks hourly. Choose **NerdSSHell → Check for Updates…** to check manually. After verification, choose **Open Disk Image**, quit NerdSSHell and drag the new app into Applications. Opening the disk image does not install it. Users of 1.3.0 can install the latest release manually. See [Mac verification and source builds](docs/wiki/Installation.md#macos-apple-silicon).
 
 Remote connections require a reachable SSH server. Persistent sessions need **tmux 3.2 or newer**; file transfer needs the server's SFTP subsystem. Local consoles work without a server.
 
@@ -105,6 +111,8 @@ Disk recording is off by default. Archives, exports, saved notes and backups are
 
 ## Build from source
 
+For Apple platforms, see the [Mac build steps](docs/wiki/Installation.md#macos-apple-silicon) or the [iPad build guide](iPad/README.md).
+
 Use Windows 11 x64, Git and **Node 22 x64 version 22.24.0 or later within the 22.x line**. Node 24 x64 version 24.24.0 or later within the 24.x line is also supported. Clone the repository and select the release tag or commit you intend to build:
 
 ```powershell
@@ -125,7 +133,7 @@ The [Wiki](https://github.com/zeidlern/NerdSSHell/wiki) covers connections, trus
 
 For help, see [SUPPORT.md](SUPPORT.md). Bugs and feature requests are welcome through [Issues](https://github.com/zeidlern/NerdSSHell/issues); focused pull requests are welcome through [CONTRIBUTING.md](CONTRIBUTING.md). Report security vulnerabilities [privately](SECURITY.md).
 
-Windows ARM64, Intel Mac and Linux desktop builds, mobile clients, ProxyJump, a tunneling UI, recursive/resumable folder transfer, cloud sync and unattended updates are not implemented. Prompt detection can miss unfamiliar programs. See [known limits](docs/wiki/Troubleshooting.md).
+Windows ARM64, Intel Mac and Linux desktop builds, ProxyJump, a tunneling UI, recursive/resumable folder transfer, cloud sync and unattended updates are not implemented. Prompt detection can miss unfamiliar programs. See [known limits](docs/wiki/Troubleshooting.md).
 
 ## License
 

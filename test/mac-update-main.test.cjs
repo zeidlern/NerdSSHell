@@ -146,13 +146,24 @@ async function fixture(t, settings = {}) {
     require: name => {
       if (name === 'electron') return electron;
       if (name === 'node:timers') return { setInterval(fn, ms) { const timer = { fn, ms, active: true, unref() { this.unrefed = true; } }; timers.push(timer); return timer; }, clearInterval(timer) { timer.active = false; } };
+      if (settings.mas && /^\.\/(release-updater|mac-preview-updater|release-transport|update-handoff)\.cjs$/.test(name)) {
+        assert.fail('Store builds omit desktop updater modules');
+      }
+      if (settings.mas && name === './workbench.cjs') return {
+        installWorkbench(options) {
+          const profile = { id: 'server', name: 'Remote', host: 'synthetic.invalid', port: 22, username: 'test' };
+          return actual(name).installWorkbench({ ...options,
+            connections: new Map([[profile.id, { profile, remote: { connected: true } }]]),
+            localFactory: assert.fail, dialog: { showOpenDialog: assert.fail } });
+        }
+      };
       if (name === './mac-preview-updater.cjs') return { MacPreviewUpdater };
       return actual(name);
     },
     __dirname: path.dirname(filename), Buffer, AbortController, Response, URL,
     process: {
       ...process,
-      platform: settings.platform || 'darwin', arch: settings.arch || 'arm64',
+      mas: settings.mas, platform: settings.platform || 'darwin', arch: settings.arch || 'arm64',
       execPath: path.join(directory, 'NerdSSHell.app', 'Contents', 'MacOS', settings.executable || 'NerdSSHell')
     },
     console, setTimeout, clearTimeout
@@ -349,4 +360,28 @@ test('eligible Mac main polls hourly while open, skips reload, and clears timer 
  timer.fn(); await waitFor(() => f.checks.length === 2); assert.equal(f.checks[1].manual, false);
  f.window.webContents.emit('did-start-loading'); timer.fn(); assert.equal(f.checks.length, 2);
  f.window.webContents.emit('did-finish-load'); timer.fn(); await waitFor(() => f.checks.length === 3); f.app.emit('will-quit'); assert.equal(timer.active, false);
+});
+
+test('MAS main has no update mechanism or local shell path and keeps remote command review', async t => {
+  const f = await fixture(t, { mas: true });
+  await f.finishLoad();
+  assert.equal((await f.invoke('state')).macAppStore, true);
+  await assert.rejects(f.invoke('licenseNotices', '/untrusted'), /no arguments/);
+  const notices = await f.invoke('licenseNotices');
+  for (const expected of ['GNU AFFERO GENERAL PUBLIC LICENSE', 'Larry Ewing', 'FFmpeg and source code',
+    'GNU LESSER GENERAL PUBLIC LICENSE', 'Electron contributors']) assert.ok(notices.includes(expected), expected);
+  assert.equal(f.updateItem(), undefined);
+  assert.deepEqual([f.controllers, f.checks, f.timers], [[], [], []]);
+  await assert.rejects(f.invoke('publicLink', 'releases'), /Unknown help destination/);
+  assert.deepEqual(Array.from((await f.invoke('workbenchContext')).targets, target => target.id), ['server']);
+  for (const [name, ...args] of [
+    ['localOpen', 'local:zsh'], ['localOpen', 'local:zsh', true], ['localAdminOpen', 'local:cmd'],
+    ['workbenchActions', 'local:zsh'], ['workbenchDetect', 'local:zsh'],
+    ['workbenchTemplate', 'local:zsh', 'system.disk'], ['workbenchReview', 'local:zsh', { code: 'pwd' }]
+  ]) await assert.rejects(f.invoke(name, ...args), /local shell installation is not available/);
+  const review = await f.invoke('workbenchReview', 'server', { code: 'pwd' });
+  assert.match(review.destination, /REMOTE.*test@synthetic\.invalid:22/);
+  await f.invoke('workbenchCancelReview', review.token);
+  await assert.rejects(f.invoke('workbenchRun', review.token), /already used/);
+  assert.deepEqual(f.opened, []);
 });

@@ -52,11 +52,13 @@ Startup defaults connect automatically and open all currently running sessions. 
 
 ## Find and back up your data
 
-Fresh installations use `%APPDATA%\nerdsshell`; upgrades retain an existing `%APPDATA%\betterssh` legacy folder. Confirm the actual `settings.json`. Startup does not move, merge or delete data; if both folders exist it selects legacy data and leaves the other untouched. The UI has no Data folder button. Explicit `--user-data-dir`, source test profiles and redirected roaming profiles may use another location. Verify it before backup/restore.
+On a Mac, the direct app uses `~/Library/Application Support/nerdsshell` for a fresh profile. An existing `betterssh` folder in Application Support takes precedence.
+
+Fresh Windows installations use `%APPDATA%\nerdsshell`. Upgrades retain an existing `%APPDATA%\betterssh` legacy folder. Confirm the actual `settings.json`. Startup does not move, merge or delete data. If both folders exist, it selects legacy data and leaves the other untouched. The UI has no Data folder button. Explicit `--user-data-dir`, source test profiles and redirected roaming profiles may use another location. Verify it before backup/restore.
 
 `settings.json` contains profiles, trust pins, appearance, workspace layout and saved Actions/Favorites. Normal saving retains `settings.json.backup`. That single backup is not a substitute for your own complete, versioned private backup.
 
-Opt-in remembered SSH login passwords use the separate `remembered-passwords.json` credential file, encrypted for your Windows account. They are not plaintext fields in `settings.json`. Use **Forget password** in a connection's controls to remove its saved password without disconnecting it. See [connections and authentication](Connections-and-Trust.md) and [security and privacy](Security-and-Privacy.md) for the scope and limits of Windows account protection. A backup of the data directory can retain encrypted credentials after you forget them in the app.
+Opt-in remembered SSH login passwords use the separate `remembered-passwords.json` credential file with Windows account or macOS Keychain protection. They are not plaintext fields in `settings.json`. Use **Forget password** in a connection's controls to remove its saved password without disconnecting it. See [connections and authentication](Connections-and-Trust.md) and [security and privacy](Security-and-Privacy.md) for the scope and limits of that protection. A backup of the data directory can retain encrypted credentials after you forget them in the app.
 
 Close the app normally before copying its whole data directory. Keep backups outside the repository and protect them as personal configuration. Do not upload settings, archives, diagnostic dumps or backups to GitHub, Discord or an AI service. If Windows uses a roaming/synchronized profile, organizational backup/sync policies may copy those files elsewhere.
 

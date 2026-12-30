@@ -17,10 +17,10 @@ Select **Add a connection** on the welcome screen or the **+** beside the connec
 | Name | Your label, such as `Lab server` |
 | Server | Hostname or address; the UI's sample address is not a configured server |
 | Port | Usually 22; use the administrator's actual value |
-| Username | The server account, not necessarily your Windows username |
+| Username | The account you use on the server |
 | Standard SSH terminal baud rate (Advanced) | Speed reported by new Standard pseudo-terminals; server default preserves existing behavior |
 | Sign in with | SSH agent, private-key file or password. Choose **Password** for username and password sign-in. |
-| Remember password on this PC | Optional for password sign-in; saves the next successfully authenticated password encrypted for your Windows account |
+| Remember password on this PC or Mac | Optionally encrypt the next successfully authenticated password using Windows account or macOS Keychain protection |
 | On connection | Open all running sessions, restore previous views, or show sessions without opening them |
 | Connect when NerdSSHell starts | Whether the app attempts to connect automatically |
 
@@ -40,13 +40,15 @@ This advanced compatibility setting changes the speed reported to remote termina
 
 **Windows SSH agent:** NerdSSHell connects to the Windows OpenSSH agent named pipe. The agent must already be available and contain an appropriate key. Agent configuration is a separate Windows/SSH setup task. WSL's agent is not automatically the Windows agent, and this option is not a promise of Pageant or every third-party agent's compatibility. If unavailable, choose a protected private-key file or password instead of disabling authentication checks.
 
-**Private-key file:** Browse to the local private key. NerdSSHell stores its path in the profile, not the private-key file contents. Protect the file with Windows permissions and preferably a passphrase. Encrypted keys prompt for a passphrase; it is held in memory for the active connection/reconnection, not saved into settings.
+**Mac SSH agent.** The direct Mac app uses the agent socket identified by `SSH_AUTH_SOCK`. If the agent is unavailable, choose a protected private-key file or password.
 
-**Password:** NerdSSHell prompts when needed and keeps it in memory for the active connection/intentional recovery. Select **Remember password on this PC** in the connection form or password prompt to reuse it after disconnecting or restarting the app. Remembering is off by default. The password is saved only after the server's host key is verified and authentication succeeds. It is encrypted using Windows account protection and kept separately from ordinary connection settings; the edit form never displays a saved password.
+**Private-key file.** Choose the local private key. NerdSSHell saves the file path in the profile. Protect the key with local account permissions and preferably a passphrase. The app holds the passphrase in memory for the active connection and reconnection. It never saves the passphrase in settings.
+
+**Password.** NerdSSHell prompts when needed and keeps the password in memory for the active connection and intentional recovery. Select **Remember password on this PC** or **Remember password on this Mac** in the connection form or password prompt to reuse it after disconnecting or restarting the app. Remembering is off by default. The password is saved only after the server's host key is verified and authentication succeeds. NerdSSHell encrypts saved passwords using Windows account or macOS Keychain protection and keeps them separate from ordinary connection settings. The edit form never displays a saved password.
 
 Use **Forget password** in the connection controls to remove the saved password and turn remembering off. This clears the app's reconnect password cache and leaves an already authenticated session running. You can also turn remembering off while editing the connection. A rejected saved password is removed so you can enter a replacement. Changing the server, port, username or authentication method, or removing the profile, removes its saved password.
 
-Saved passwords are intended for the same Windows account on this PC. Other software running as your Windows user may be able to decrypt them; account protection does not defend against same-user malware or a compromised operating system. If Windows encryption is unavailable, NerdSSHell does not fall back to plaintext password storage. See [security and privacy](Security-and-Privacy.md).
+Saved passwords are intended for the same local account and device. Software running as your user may still be able to decrypt them. If system encryption is unavailable, NerdSSHell does not fall back to plaintext password storage. See [security and privacy](Security-and-Privacy.md).
 
 NerdSSHell verifies the server before prompting for its password or sign-in challenge. Some servers ask for the password through a keyboard-interactive prompt. Choose **Password** for those servers too and respond to the prompts they show. A server can also ask for a one-time code after accepting a password. Only a password accepted through direct password authentication can be remembered.
 

@@ -10,9 +10,9 @@ const PUBLIC_LINKS = Object.freeze({
   releases: 'https://github.com/zeidlern/NerdSSHell/releases'
 });
 
-function installPublicLinks({ handle, shell }) {
+function installPublicLinks({ handle, shell, allowReleases = true }) {
   handle('publicLink', destination => {
-    if (typeof destination !== 'string' || !Object.hasOwn(PUBLIC_LINKS, destination)) throw new Error('Unknown help destination.');
+    if (typeof destination !== 'string' || !Object.hasOwn(PUBLIC_LINKS, destination) || (!allowReleases && destination === 'releases')) throw new Error('Unknown help destination.');
     return shell.openExternal(PUBLIC_LINKS[destination]);
   });
 }

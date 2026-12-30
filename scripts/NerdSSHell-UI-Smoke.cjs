@@ -68,7 +68,7 @@ async function main() {
     await page.addInitScript(bridge, initial);
     await page.goto('http://nerdsshell.test/ui/index.html');
     await wait(() => document.querySelector('.connection-actions button'));
-    check('NerdSSHell identity and dark icon load from bundled assets', await page.evaluate(() => document.title === 'NerdSSHell' && document.querySelector('.brand-tagline').textContent === 'Built for Windows nerds with Linux problems' && document.querySelector('#brandIcon').naturalWidth === 64));
+    check('NerdSSHell identity and dark icon load from bundled assets', await page.evaluate(() => document.title === 'NerdSSHell' && document.querySelector('.brand-tagline').textContent === 'Built for nerds with server problems' && document.querySelector('#brandIcon').naturalWidth === 64));
     check('Fresh UI uses the logo-blue accent', await page.evaluate(() => document.documentElement.style.getPropertyValue('--accent') === '#00aaf0'));
     await page.locator('#help').click(); await wait(() => document.querySelector('#aboutBrandIcon').naturalWidth === 512);
     check('About loads the large theme-matched mascot through bundled assets', await page.evaluate(() => document.querySelector('#aboutBrandIcon').getAttribute('src').endsWith('app-dark-512.png') && document.querySelector('#aboutBrandIcon').getBoundingClientRect().width >= 140));

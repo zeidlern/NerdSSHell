@@ -2,7 +2,21 @@
 
 This checkpoint document is kept in Git at the owner's explicit request so another session can recover the work. The initial implementation round preserved version 1.0.3. The owner subsequently authorized merge, publication and local installation as 1.0.4; the existing v1.0.3 release remains intact.
 
-## Current completion status
+## December 29, 2026 — GitHub 1.5.0 integration
+
+The owner authorized a single GitHub release after iPad testing. The integration combines the desktop work since v1.4.6, a developer-only Mac App Store stage and the [native iPad project](iPad/README.md). Preserve earlier releases and tags. This checkpoint records preparation. It establishes no public release, TestFlight distribution, App Store submission or purchase.
+
+**iPad.** The regular full-access 1.5.0 build 5 upgraded build 4 on physical hardware after the [security dependency refresh](docs/DEPENDENCIES.md#150-release-review). The isolated test host passed 62 of 62 tests and was removed. Build 5 passed 73 tests on each simulator, 35 StorePreview tests, 33 AppStore simulator tests and 22 archive checks. The external server login with a dedicated device-generated Ed25519 key and a remote terminal was verified on build 2 only. Build 4 also passed 73 tests on each simulator, 35 StorePreview tests, 33 AppStore simulator tests and 19 archive-checker tests. See [iPad acceptance](iPad/ACCEPTANCE.md) for scope. The separate Store configuration and proposed products have no live billing acceptance.
+
+**Desktop.** Keep the Windows x64 installer unsigned and preserve the installer GUID and existing data locations. Require Developer ID signing and notarization of both the direct Apple silicon app and image. Preserve the `NerdSSHell-1.5.0-arm64-Preview.dmg` name used by existing updaters. Earlier 1.4.7 and 1.4.8 results apply only to those candidates.
+
+**Release checks still required at this checkpoint.** Validate the integrated source on protected main, including Windows packaging and upgrade checks. Verify the exact signed Mac artifacts, both stapled tickets, Gatekeeper and updater compatibility before publication. Check the public release assets, checksums and latest-release metadata after publication. See the [changelog](CHANGELOG.md) and [release process](docs/PUBLIC-RELEASE.md).
+
+## Earlier Apple Silicon release candidates
+
+The public baseline for this work was v1.4.6. Local 1.4.7 added independent app and disk image notarization, resumable receipts, Gatekeeper verification and a compatibility test with the v1.4.6 updater. The 1.4.8 candidate adds the three-pane artwork, offline credits, native notice checks and leaner packaging. See CHANGELOG.md and docs/PUBLIC-RELEASE.md for validation and release steps. Keep the existing release files and identifiers intact. Treat any Mac App Store staging and iPad app work as separate targets.
+
+## Earlier desktop recovery status
 
 The prior round is complete: PR8 was squash-merged as b952306, v1.0.4 was published immutable with seven verified assets, and the actual local installed copy passed71 host/password,190 UI and48 ASAR checks. Its corrected registered/shortcut target is the NerdSSHell program folder; existing data was preserved. Private completion records remain under .local/release-1.0.4.
 
@@ -389,3 +403,11 @@ The owner authorized installation, protected merge and publication of 1.4.2. The
 ## December 12, 2026 — Terminal rendering maintenance
 
 The owner authorized a protected merge and GitHub release for changes following the desktop review. The 1.4.3 branch starts at `13cb70e`. The shared renderer decodes output directly and skips prompt sampling when disabled. [Validation](docs/VALIDATION.md) records the Windows comparison and regression results. Require successful Windows and Apple Silicon package jobs on the exact main commit before tagging.
+
+## December 29, 2026 — Mac App Store preflight
+
+The unpublished 1.4.7 store variant starts at `a862df6` on `codex/mac-app-store-preflight`. [Staging and remaining acceptance](docs/TESTING.md#unsigned-mac-app-store-staging) cover the isolated local build. Apple Silicon with Node 24.24.0 passed source checks and 1,239 regressions with five Windows-only skips. Both disposable SSH tests passed, including all 300 appliance cycles. The unsigned MAS bundle passed static checks. A disposable clone rejected an edited main process, an added native resource, an unexpected camera declaration and RunAsNode enabled. The original remained unchanged. No executable launch, sandbox acceptance, Windows acceptance, account changes, distribution signing, installation or publication occurred for this stage.
+
+## December 29, 2026 — Mac App Store 1.4.8 staging
+
+Branch `codex/mac-app-store-1.4.8` starts at `0526d79` and integrates the unsigned staging work from `0e9fc96`. It keeps the older branch and bundle intact. The isolated MAS stage passed source checks, 1,249 regressions with five Windows-only skips, 31 focused checks and static package verification. The source and ASAR-extracted loopback tests each completed 300 SSH cycles. The extracted modules also passed the simulated MAS startup, updater exclusion, local shell exclusion and license viewer checks. A disposable bundle clone rejected nine alterations. No Electron app launch, platform signing, provisioning, Windows acceptance or submission was performed for this stage.

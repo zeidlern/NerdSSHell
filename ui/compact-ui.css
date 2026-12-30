@@ -25,6 +25,8 @@
 .about-brand-copy .about-tagline{font-size:15px;line-height:1.5;margin:10px 0 16px;color:var(--text)}
 .about-brand-copy .about-version{font-size:12px;color:var(--text)}.about-version>span:last-child{color:var(--muted)}
 .about-shortcuts-heading{font-size:13px;font-weight:600;margin:0 0 16px}
+#licensePanel summary{cursor:pointer;color:var(--text);padding-block:6px}
+#licenseText{max-height:32vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;border:1px solid var(--line);padding:12px;border-radius:6px}
 #helpDialog .help-grid{grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:10px 16px}#helpDialog .help-grid>*{overflow-wrap:anywhere}
 @media(max-width:560px){#helpDialog{padding:20px}.about-brand{flex-direction:column;gap:16px;text-align:center}.about-logo{width:144px;height:144px}.about-brand-copy .about-name{font-size:32px}#helpDialog .help-grid{grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:10px}}
 @media(max-width:700px){#titlebar{padding:0 8px;gap:8px}.brand{font-size:15px}.toolbar{min-width:0}.layout-buttons>span{display:none}}

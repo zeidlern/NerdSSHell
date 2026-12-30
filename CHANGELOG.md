@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.5.0 - Signed Mac distribution and native iPad source
+
+### Changes since 1.4.6
+
+- Update the desktop runtime to Electron 45.8.3 with seven Chromium security backports. Update the build tools minimatch and tar, and pin the iPad app to Apple Swift Crypto 5.2.0. See the [dependency review](https://github.com/zeidlern/NerdSSHell/blob/v1.5.0/docs/DEPENDENCIES.md) for coverage and the separate artwork-tool advisory.
+- Refresh the desktop icons and wordmarks. Open **Help and about → Licenses and third-party notices** to read the bundled license texts and credits offline. Packaging checks cover native dependencies and runtime notices.
+- Keep the existing Windows x64 installer identity, saved settings, SSH behavior and update flow. Exclude unused native binaries from the desktop packages.
+- Add Developer ID signing, separate Apple notarization and stapled-ticket checks for the Apple silicon app and disk image. Remove the Electron example app from the Mac package and explain local network access for connections to servers you select.
+- Add the [native iPadOS 18+ project](https://github.com/zeidlern/NerdSSHell/blob/v1.5.0/iPad/README.md) as source only. It supports multiple windows, two-pane SSH sessions, Find, touch modifiers, hardware keyboard shortcuts, SFTP, Scratchpad and tmux reattachment. The app keeps Ed25519 keys and approved host fingerprints in device-only Keychain items.
+
+### Install or upgrade
+
+Save notes and finish local or Standard SSH work before quitting. Closing a Persistent view leaves its tmux session on the server. For manual downloads, compare the exact file with its entry in `SHA256SUMS.txt`. Stop on a mismatch or security warning.
+
+- **Windows 11 x64.** The installer `NerdSSHell-1.5.0-x64-Setup.exe` is unsigned. SHA-256 checks the downloaded bytes. It cannot establish a Windows publisher identity. Choose **Upgrade** and confirm the normal quit prompts, or quit normally and run Setup in the existing installation folder and scope. Choose **Not now** to defer.
+- **Apple silicon Mac.** The direct release requires the Developer ID–signed and notarized `NerdSSHell-1.5.0-arm64-Preview.dmg`. The filename preserves compatibility with the 1.4.6 updater. Choose **NerdSSHell → Check for Updates…**, approve **Open Disk Image**, quit the app and replace it in Applications. Keep Gatekeeper enabled.
+- **iPad.** The standard development build has full access. The StoreKit preview and separate Store configuration are for development. No public iPad installation, trial or purchase is offered. The Mac App Store stage is also developer-only.
+
+### iPad validation and limits
+
+Build 5 passed 73 tests on each of two iPad simulator sizes, 35 StorePreview checks, 33 AppStore simulator checks and 22 archive-checker tests. The isolated hardware test host passed 62 of 62 tests under a separate identifier. The regular full-access development build upgraded build 4 in place on a physical iPad and retained the saved connection. The earlier external Ed25519 login and remote terminal check used build 2. Build 3 passed 69 tests per simulator, 59 hardware tests and nine local StoreKit checks. These suites overlap.
+
+See [iPad acceptance](https://github.com/zeidlern/NerdSSHell/blob/v1.5.0/iPad/ACCEPTANCE.md) for coverage. Local StoreKit simulations do not establish Apple sandbox purchases, live billing or App Store approval.
+
+## 1.4.8 - Three panes and a penguin
+
+- Update the app icons and wordmarks across Windows and macOS. Add native attributions, package checks and a local license viewer.
+- Keep the Windows installer identity, user data, SSH behavior and release updater unchanged. This is a local release candidate.
+- Exclude unused native binaries and the Electron example app from the Apple Silicon package. Describe local network access when connecting to a user-selected host.
+- Apple Silicon checks passed with 1,242 tests passing and five Windows-only skips. Both dependency audits reported zero known vulnerabilities. The isolated SSH test passed 300 cycles. The local package passed verification, Zsh, Standard SSH, agent sign-in, tmux reattachment and SFTP tests. Native Windows acceptance is pending.
+- The separate [unsigned App Store stage](docs/TESTING.md#unsigned-mac-app-store-staging) includes the new artwork and offline licenses. It verifies the MAS runtime, FFmpeg and SSH files, and keeps desktop updates and local shells disabled. The branch passed 1,249 source tests with five Windows-only skips. Node tests using the extracted archive passed 300 loopback SSH cycles. A signed sandbox test remains pending.
+
+## 1.4.7 - Apple Silicon distribution candidate
+
+- Sign the application and disk image with Developer ID, notarize each artifact and validate both stapled tickets. Preserve the manual update prompt and the versioned preview filename expected by older clients.
+- Keep the desktop settings, SSH and update behavior for Windows and direct macOS distribution. This local candidate is separate from preview CI and has not been published.
+- Apple Silicon source checks passed with 1,231 tests passing, five Windows-only skips and no failures. Both lockfile audits returned zero advisories. The isolated SSH test passed all 300 appliance cycles.
+- Add [unsigned Mac App Store staging](docs/TESTING.md#unsigned-mac-app-store-staging) for local inspection on Apple Silicon. The store variant keeps the remote workbench and omits desktop updates and local shells.
+- Store staging passed static bundle, ASAR, fuse and notice checks. The Mac source suite passed 1,239 tests with five Windows-only skips. Signing, provisioning, sandboxed runtime and store acceptance remain open.
+
 ## 1.4.6 - Check for updates while NerdSSHell is open
 
 - Check the official stable GitHub release at launch and every hour while packaged Windows and Apple Silicon builds remain open. A declined version is not repeatedly offered in the same session; a newer release can still appear. Mac users can check manually at any time.

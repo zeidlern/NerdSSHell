@@ -20,6 +20,8 @@ id_dsa*
 # Local trust stores, signing material and connection backups must stay private.
 .ssh/
 known_hosts*
+*.provisionprofile
+*.mobileprovision
 *.pfx
 *.p12
 *.kdbx
@@ -27,3 +29,16 @@ known_hosts*
 settings.json.backup
 settings.json.tmp
 remembered-passwords.json*
+
+# Xcode local state and distribution material
+.DS_Store
+xcuserdata/
+DerivedData/
+*.xcarchive/
+*.ipa
+*.mobileprovision
+*.provisionprofile
+*.xcresult/
+.build/
+iPad/Packages/SwiftTerm/Sources/Upstream/
+__pycache__/

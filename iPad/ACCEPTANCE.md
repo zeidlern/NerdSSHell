@@ -1,5 +1,19 @@
 # iPad acceptance
 
+## 1.6.0 build 6
+
+December 29, 2026, Central Time. Two fresh iPadOS 27.3 simulators ran the same Swift source and dependency pins as 1.5.0 build 5. The build uses Xcode's ad hoc simulator signature.
+
+| Test | Passed |
+| --- | ---: |
+| iPad Pro 13-inch M4 · code, SSH integration and UI | 73 of 73 |
+| iPad mini A17 Pro · code, SSH integration and UI | 73 of 73 |
+| StorePreview on iPad Pro · local StoreKit and workspace | 35 of 35 |
+| AppStore configuration on iPad Pro · policy, workspace and files | 33 of 33 |
+| Disposable SSH server harness | 6 of 6 |
+
+The simulator test hosts opened isolated SSH fixtures to exercise host verification, Keychain login, terminal sessions, tmux, SFTP and UI. Local test transactions exercised the Store preview. All reported suites had zero failures and zero skipped tests. Real hardware, external SSH servers and Apple's Store sandbox were outside this run. The build 5 device results follow below.
+
 ## Build 5
 
 NerdSSHell 1.5.0 build 5, December 29, 2026, Central Time. The [dependency review](../docs/DEPENDENCIES.md#150-release-review) covers the move to Swift Crypto 5.2.0. The full commit pin resolved in a fresh build with the original nine other package revisions. Citadel and swift-nio-ssh use their unchanged upstream sources. The 5.4.0 candidate did not compile with Citadel.

@@ -281,14 +281,16 @@ async function accessibleAction(pid, executable, action, requiredName = '', wait
         $elements=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition);
         if($elements.Count -gt 5000){throw 'Accessibility tree exceeded its bound'};$names=@();$button=$null;
         for($index=0;$index -lt $elements.Count;$index++){$element=$elements.Item($index);$current=$element.Current;
-          if($current.Name){$names+=$current.Name};if($current.Name -ceq ${psquote(action)} -and $current.ControlType -eq [Windows.Automation.ControlType]::Button){$button=$element}};
+          # UI Automation properties are live. Take one name snapshot per element.
+          $name=[string]$current.Name
+          if($name){$names+=$name};if($name -ceq ${psquote(action)} -and $current.ControlType -eq [Windows.Automation.ControlType]::Button){$button=$element}};
         if(${psquote(action)} -eq 'observe'){
-          $observations++;if(@($names|Where-Object {$_.StartsWith('The update check or download could not finish.',[StringComparison]::Ordinal)}).Count){throw 'Actual fused startup displayed an update-check failure'};
+          $observations++;if(@($names|Where-Object {([string]$_).StartsWith('The update check or download could not finish.',[StringComparison]::Ordinal)}).Count){throw 'Actual fused startup displayed an update-check failure'};
           foreach($name in $names){if($name -match '^NerdSSHell ([0-9]+\.[0-9]+\.[0-9]+) is available\. Upgrade now\?'){
             if([version]$Matches[1] -le [version]${psquote(canonicalVersion)}){throw 'Actual fused startup offered an obsolete release'};$observedNewerOffer=$true}};
           Start-Sleep -Milliseconds 200;continue
         };
-        $required=${psquote(requiredName)};if($required -and @($names|Where-Object {$_.StartsWith($required,[StringComparison]::Ordinal)}).Count -eq 0){Start-Sleep -Milliseconds 100;continue};
+        $required=${psquote(requiredName)};if($required -and @($names|Where-Object {([string]$_).StartsWith($required,[StringComparison]::Ordinal)}).Count -eq 0){Start-Sleep -Milliseconds 100;continue};
         if(${psquote(action)} -eq 'inspect'){@{names=$names;pid=$owned.Id}|ConvertTo-Json -Depth 3 -Compress;return};
         if($button){if(-not $button.Current.IsEnabled){throw 'Owned consent button is disabled'};
           $invoke=$button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern);$invoke.Invoke();

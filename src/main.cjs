@@ -105,6 +105,7 @@ function requestPrompt(options, generation) {
 }
 function cancelAllPrompts() {
   promptGeneration++;
+  sessionCommands?.cancelPending();
   for (const [id, answer] of [...prompts]) {
     try { emit('promptCancelled', { id }); } catch {}
     answer(null);
@@ -547,7 +548,18 @@ function registerIPC() {
     // The provider gates discovery, command review and direct local launches before any folder dialog.
     shellProvider: macAppStore ? () => [] : undefined,
     getStore: () => store, app, dialog, getWindow: () => window, emit, queueOutput, discardOutput, output, forKey, actionTarget: key => sessionCommands.context(key), launchWithViewSlot, pendingPromptCount: () => prompts.size });
-  sessionCommands = installSessionCommands({ handle, connections, forKey, assertInput: key => workbench.assertInput(key), resolveAction: (key, id, argument) => workbench.resolvePaneAction(key, id, argument) });
+  sessionCommands = installSessionCommands({ handle, connections, forKey, assertInput: key => workbench.assertInput(key),
+    resolveAction: (key, id, argument) => workbench.resolvePaneAction(key, id, argument),
+    localHostname: require('node:os').hostname,
+    confirmDisruptive: async options => {
+      const parent = window;
+      const valid = () => !quitting && !quitPending && !rendererReloading && parent && parent === window &&
+        !parent.isDestroyed() && !parent.webContents.isDestroyed?.() && !options.signal.aborted;
+      if (!valid()) return null;
+      // A renderer promptReply must not be able to approve a disruptive terminal action.
+      const answer = await nativeDialog.showMessageBox(parent, options);
+      return valid() ? answer : null;
+    } });
 }
 // Resolve storage before the single-instance lock so upgrades share the same
 // owned profile/lock. Explicit CLI profiles keep acceptance and custom profiles
@@ -667,6 +679,7 @@ else {
   app.on('before-quit', event => {
     if (quitting) return;
     event.preventDefault(); if (quitPending) return; quitPending = true; startupUpdater?.quitAttempt();
+    sessionCommands?.cancelPending();
     Promise.resolve().then(async () => {
       const scratchRevision = app.nerdsshellScratchpadRevision || 0;
       if (app.nerdsshellScratchpadDirty && !await confirm('Discard unsaved scratchpad?', 'Quit without saving your scratchpad?', 'Cancel to keep editing or use Save As. Notes are not stored automatically.')) return;

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0 - System Favorites and confirmation
+
+- Add Install system updates, Restart this computer and Shut down this computer to the default desktop Favorites, where available. Keep custom Favorites and the existing settings format.
+- Show the destination and command in a native confirmation before a disruptive built-in sends terminal input. The confirmation cancels when the pane, connection, input state or approved command changes.
+
+- The iPad source now builds as 1.6.0 (6). The Favorites change applies to desktop terminals.
+
+Desktop source validation passed 1,273 tests on macOS with five Windows-only skips. On iPadOS 27.3 simulators, build 6 passed 73 tests on the 13-inch Pro and 73 on the mini. The simulated StorePreview and AppStore policy suites passed 35 and 33 tests respectively. See the [iPad acceptance record](https://github.com/zeidlern/NerdSSHell/blob/v1.6.0/iPad/ACCEPTANCE.md) for the distinct hardware and simulator results.
+
+The direct Mac image uses Developer ID signing and Apple notarization. Windows setup remains unsigned. Verify the downloaded file with `SHA256SUMS.txt`. iPad source builds use the [Xcode instructions](https://github.com/zeidlern/NerdSSHell/blob/v1.6.0/iPad/README.md).
+
 ## 1.5.0 - Signed Mac distribution and native iPad source
 
 ### Changes since 1.4.6

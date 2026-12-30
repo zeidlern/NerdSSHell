@@ -21,7 +21,11 @@ button.danger,.error,.connection-status.disconnected{color:var(--danger,#ff9298)
 #notice{bottom:16px}#transfers{bottom:16px}
 .pane-head{display:flex;gap:5px;overflow-x:auto;white-space:nowrap;flex-shrink:0}.pane-head .pane-title{min-width:65px}.pane-rename{margin-left:auto}
 .pane-head button{flex-shrink:0}.pane-head .pane-title,.pane-head .pane-state{overflow:hidden;text-overflow:ellipsis}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}
-.pane-actions{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 7px;border-bottom:1px solid var(--line);background:var(--panel);flex:none;min-width:0}.pane-favorites{display:flex;flex:1 1 100px;gap:5px;overflow-x:auto;scrollbar-width:thin;min-width:0}.pane-favorites button{flex:none;white-space:nowrap;font-size:11px;padding:4px 7px}.pane-favorites-configure{flex:none;white-space:nowrap;font-size:11px;padding:4px 7px}.pane-action-select{flex:none;width:auto;max-width:180px;padding:4px;font-size:11px}
+.pane-actions{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 7px;border-bottom:1px solid var(--line);background:var(--panel);flex:none;min-width:0}
+/* Reserve room for the horizontal scrollbar so split panes keep their terminal rows. */
+.pane-favorites{display:flex;align-items:flex-start;flex:1 1 100px;gap:5px;block-size:34px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;min-width:0}
+.pane-favorites button{flex:none;white-space:nowrap;font-size:11px;padding:4px 7px}
+.pane-favorites-configure{flex:none;white-space:nowrap;font-size:11px;padding:4px 7px}.pane-action-select{flex:none;width:auto;max-width:180px;padding:4px;font-size:11px}
 .pane-actions{flex-wrap:wrap}.pane-action-argument{display:flex;align-items:center;flex-wrap:wrap;gap:7px;flex:1 0 100%;padding:5px 0 3px;margin:0}.pane-action-argument-title{font-size:11px;font-weight:600}.pane-action-argument label{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:11px;margin:0}.pane-action-argument input{width:180px;max-width:220px;padding:4px 6px;font-size:11px}.pane-action-argument button{font-size:11px;padding:4px 7px}
 .favorite-config-row{display:flex;flex-direction:row;gap:10px;align-items:center;margin:0;padding:11px 8px;border-bottom:1px solid var(--line-soft);font-size:12px;line-height:1.4}.favorite-config-row:hover{background:var(--button-hover)}
 #actionConfigList>.wb-action{width:100%;text-align:left;margin:2px 0;white-space:normal}
@@ -56,5 +60,4 @@ button.danger,.error,.connection-status.disconnected{color:var(--danger,#ff9298)
 @media(max-width:850px){.brand-name{font-size:17px}.brand-tagline{font-size:9px}.brand{gap:7px}#titlebar{padding:0 10px}.brand img{width:32px;height:32px}}
 
 .prompt-actions{flex-wrap:wrap}#promptChoices{display:contents}
-.pane-favorites .pane-favorite-button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .pane-favorites .pane-favorite-button:focus-visible{outline-offset:-2px}

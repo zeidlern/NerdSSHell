@@ -16,12 +16,12 @@ NerdSSHell brings your remote AI servers, home lab, split terminals, SFTP transf
 
 [**Latest stable release**](https://github.com/zeidlern/NerdSSHell/releases/latest) · [Product page](https://www.burningtokens.net/category/nerdsshell.html) · [Release history](https://github.com/zeidlern/NerdSSHell/releases)
 
-Use the assets and checksums for the version shown on GitHub. The 1.5.0 release plan covers two desktop downloads and a native iPad project.
+Use the assets and checksums for the version shown on GitHub. The 1.6.0 release includes two desktop downloads and a native iPad project.
 
-| Platform | What to look for in 1.5.0 |
+| Platform | What to look for in 1.6.0 |
 | --- | --- |
-| Windows 11 x64 | `NerdSSHell-1.5.0-x64-Setup.exe` is the unsigned Windows installer. Check its SHA-256 and follow your normal security policy. |
-| Apple silicon Mac | `NerdSSHell-1.5.0-arm64-Preview.dmg` is the direct download. The release requires Developer ID signing and Apple notarization of both the app and the disk image. Older updaters require the `Preview` filename. |
+| Windows 11 x64 | `NerdSSHell-1.6.0-x64-Setup.exe` is the unsigned Windows installer. Check its SHA-256 and follow your normal security policy. |
+| Apple silicon Mac | `NerdSSHell-1.6.0-arm64-Preview.dmg` is the direct download. The release requires Developer ID signing and Apple notarization of both the app and the disk image. Older updaters require the `Preview` filename. |
 | iPadOS 18 or later | [Native iPad project](iPad/README.md) in the source tree only. There is no public iPad installer, TestFlight invitation, App Store download or trial offer. |
 
 The iPad client supports SSH tabs, split panes, Ed25519 keys in Keychain, SFTP, keyboard shortcuts and Scratchpad paste review. The regular development build includes all features. See [iPad testing and limitations](iPad/ACCEPTANCE.md) for the scope of device and StoreKit checks. The separate Mac App Store target is for developer inspection only.
@@ -105,7 +105,7 @@ Quick connections use plain SSH network-device mode without automatic Linux/tmux
 
 **Persistent Close/Disconnect leaves remote work running.** **End** terminates it after confirmation. A server reboot or server-side termination still stops that work. Standard SSH and local consoles cannot be reattached after closure and their work may stop.
 
-**Actions and Favorites send a command plus Enter into the current terminal context.** Check the host, account, program and partial input line before clicking. The separate workbench provides command review for a new console.
+**Actions and Favorites send a command plus Enter into the current terminal context.** Built-in updates, restart, shutdown, and service or container restarts ask for native confirmation before sending input. Check the host, account, program and partial input line before clicking. The separate workbench provides command review for a new console.
 
 Disk recording is off by default. Archives, exports, saved notes and backups are plaintext. Copy-on-selection is on by default and can put terminal text into Windows clipboard history. Read [security and privacy](docs/wiki/Security-and-Privacy.md).
 

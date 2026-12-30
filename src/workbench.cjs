@@ -3,8 +3,8 @@ const path = require('node:path'), fs = require('node:fs'), os = require('node:o
 const { randomUUID } = require('node:crypto');
 const { LocalRemote, installedShells, shellFamily } = require('./local-remote.cjs');
 const { boundedText, diagnosticSnapshot } = require('./diagnostics.cjs');
-const { actions, PROBE, parsePlatform, scriptText, commandWarnings, ReviewTickets } = require('./action-catalog.cjs');
-const { OS_TYPES, osType, validateSettings, configuredActions, compileConfigured, previewFacts, favoriteIds, newActionId } = require('./action-settings.cjs');
+const { PROBE, parsePlatform, scriptText, commandWarnings, ReviewTickets } = require('./action-catalog.cjs');
+const { OS_TYPES, osType, validateSettings, configuredActions, compileConfigured, previewFacts, favoriteIds, workbenchPreferences: preferences, newActionId } = require('./action-settings.cjs');
 const MAC_ACTION_TOOLS = { softwareupdate: '/usr/sbin/softwareupdate', sudo: '/usr/bin/sudo', shutdown: '/sbin/shutdown' };
 function localFamily(shell) { return shell.family || shellFamily(shell.baseId || shell.id); }
 function localComputer(shell) { return localFamily(shell) === 'posix' ? 'This Mac' : 'This PC'; }
@@ -13,12 +13,6 @@ function localPlatform(shell) {
   if (family !== 'posix') return { system: 'Windows', caps: [], shell: family };
   const caps = Object.entries(MAC_ACTION_TOOLS).filter(([, file]) => fs.existsSync(file)).map(([tool]) => tool);
   return { system: 'Darwin', caps, shell: family, local: true };
-}
-function preferences(value = {}) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Quick Actions preferences.');
-  const favorites = value.favorites === undefined ? ['system.info', 'system.disk', 'updates.check'] : value.favorites;
-  if (!Array.isArray(favorites) || favorites.length > 3 || favorites.some(id => !actions.some(a => a.id === id))) throw new Error('Choose up to three built-in favorite actions.');
-  return { favorites: [...new Set(favorites)] };
 }
 function installWorkbench({ handle, connections, getStore, app, dialog, getWindow, emit, queueOutput, discardOutput, output, forKey, actionTarget = () => undefined, shellProvider = installedShells, localFactory = (s, o) => new LocalRemote(s, o), launchWithViewSlot = (_remote, operation) => operation({}), pendingPromptCount = () => 0 }) {
   const facts = new WeakMap(), probes = new WeakMap(), reviews = new ReviewTickets(), locks = new Map(), journal = [];
@@ -34,7 +28,7 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
     if (typeof id !== 'string' || id.length > 100) throw new Error('Choose a destination.');
     if (id.startsWith('local:')) {
       const s = localShell(id);
-      const result = { id, local: true, shell: s, persistent: false, title: `LOCAL · ${localComputer(s)} / ${s.name}`, confirmWord: localFamily(s) === 'posix' ? os.hostname() : '',
+      const result = { id, local: true, shell: s, persistent: false, title: `LOCAL · ${localComputer(s)} / ${s.name}`, confirmWord: os.hostname(),
         validate() { if (localShell(id).executable !== s.executable) throw new Error('Local shell changed. Review again.'); } };
       return bindPane(result, key);
     }
@@ -61,7 +55,7 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
     return o;
   }
   function configuration() { return validateSettings(getStore().data.actionConfiguration || {}); }
-  function favorites(settings, os) { return favoriteIds(settings, os, preferences(getStore().data.workbench).favorites); }
+  function favorites(settings, os) { return favoriteIds(settings, os, getStore().data.workbench?.favorites); }
   function platform(o) { return generic(o) ? { system: 'network-device', caps: [] } : o.local ? localPlatform(o.shell) : facts.get(o.remote) || { system: 'unknown', caps: [] }; }
   function context() {
     const targets = shellProvider().map(s => {
@@ -70,7 +64,7 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
     });
     for (const [id, r] of connections) if (r.profile.local && r.remote.shell?.administrator && r.remote.connected && !r.remote.closing) targets.push({ id, title: `LOCAL · Administrator / ${r.remote.shell.name}`, local: true, administrator: true, system: 'Windows', shell: r.profile.shellFamily || shellFamily(r.remote.shell.baseId || r.remote.shell.id), shellId: r.profile.shellId || r.remote.shell.baseId });
     for (const [id, r] of connections) if (!r.profile.local && r.profile.terminalType !== 'generic' && r.remote?.profile?.terminalType !== 'generic' && r.remote?.connected && !r.remote.closing) targets.push({ id, title: `REMOTE · ${r.profile.name} · ${r.profile.username}@${r.profile.host}:${r.profile.port}`, local: false, system: facts.get(r.remote)?.system || 'unknown', mode: r.profile.sessionMode });
-    return { targets, preferences: preferences(getStore().data.workbench) };
+    return { targets, preferences: preferences(getStore().data.workbench, { readLegacy: true }) };
   }
   async function getLocal(s, cwd) {
     let r = connections.get(s.id);
@@ -115,7 +109,7 @@ function installWorkbench({ handle, connections, getStore, app, dialog, getWindo
     } finally { launches--; }
   }
   handle('workbenchContext', context);
-  handle('actionConfiguration', () => ({ ...configuration(), osTypes: [...OS_TYPES], defaults: preferences(getStore().data.workbench).favorites }));
+  handle('actionConfiguration', () => ({ ...configuration(), osTypes: [...OS_TYPES], defaults: preferences(getStore().data.workbench, { readLegacy: true }).favorites }));
   handle('actionConfigurationSave', value => {
     const checked = validateSettings(value), store = getStore(), prior = store.data.actionConfiguration;
     store.data.actionConfiguration = checked;

@@ -113,7 +113,7 @@
 <div class="action-config-layout"><section aria-label="Saved actions"><h4>Actions</h4><div id="actionConfigList"></div></section><section aria-label="Action editor"><h4>Action editor</h4><button id="actionNew" type="button">New custom action</button><label>Name<input id="actionName" maxlength="80" autocomplete="off"></label><label>Command<textarea id="actionCode" spellcheck="false" maxlength="8192"></textarea></label><p id="actionEditHint" class="hint">Select a recipe or create a custom action. Nothing executes here.</p><div class="wb-buttons"><button id="actionStore" type="button">Keep custom action</button><button id="actionDelete" type="button">Remove custom action</button></div></section></div><p id="actionConfigStatus" role="status"></p>
 </section>
 <section id="preferences-favorites" class="preference-section" role="tabpanel" aria-labelledby="preferenceTab-favorites" tabindex="0" hidden>
-<h3>Configure Favorites</h3><p class="hint">Choose the actions that appear as favorites in matching terminal sessions. Selecting a favorite inserts its command and sends Enter in that session.</p>
+<h3>Configure Favorites</h3><p class="hint">Choose the actions that appear as favorites in matching terminal sessions. Favorites run in their own terminal session. Built-in commands that can interrupt work ask for confirmation first.</p>
 <div class="configuration-scope"><label>Operating system<select id="favoriteOS"></select></label><label id="favoriteShellField">Windows shell<select id="favoriteShell"><option value="powershell">PowerShell</option><option value="cmd">Command Prompt</option></select></label></div>
 <div id="favoriteConfigList" aria-label="Favorite actions"></div><p id="favoriteConfigStatus" role="status"></p>
 </section>

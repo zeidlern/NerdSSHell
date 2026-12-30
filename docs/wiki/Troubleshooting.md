@@ -18,7 +18,7 @@ Record the About version, full source SHA for source builds, operating system an
 
 **Windows flags the executable:** check the exact source, hash, signature and release notes. Unsigned builds can have unknown-publisher warnings. Do not disable security software or add broad exclusions.
 
-**The Mac download says “Preview.”** Version 1.5.0 retains the `-arm64-Preview.dmg` suffix for older updaters. Check the [installation guide](Installation.md#macos-apple-silicon) and the exact release notes for the expected signature. If verification fails or Gatekeeper blocks the app, stop and report the version and redacted warning. Keep Gatekeeper enabled.
+**The Mac download says “Preview.”** Version 1.6.0 retains the `-arm64-Preview.dmg` suffix for older updaters. Check the [installation guide](Installation.md#macos-apple-silicon) and the exact release notes for the expected signature. If verification fails or Gatekeeper blocks the app, stop and report the version and redacted warning. Keep Gatekeeper enabled.
 
 **The old Mac version still opens.** Opening the disk image does not replace the app. After saving notes and finishing local and Standard work, quit normally, copy the verified app into Applications, eject the disk image and reopen the installed copy. Check **Help and about**.
 

@@ -4,7 +4,7 @@ NerdSSHell is a native SwiftUI SSH client for **iPadOS 18 or later**. Use it to 
 
 **GitHub provides the iPad source only.** [Build it in Xcode](#build-from-a-clean-checkout) with the **NerdSSHell** scheme for full access in Debug and Release. No iPad installer is included. There has been no TestFlight or App Store release.
 
-On a 13-inch iPad Pro M4 running iPadOS 27.3.1, the separate Debug QA app passed 62 of 62 tests. The unrestricted Release build of 1.5.0 (5), signed with Apple Development, upgraded build 4 in place and displayed the saved connection and **Full access**. See the [acceptance record](ACCEPTANCE.md) for the test scope and remaining checks.
+The 1.6.0 (6) full suite passed on the iPad Pro and iPad mini simulators. The latest physical-device evidence is for 1.5.0 (5). On a 13-inch iPad Pro M4 running iPadOS 27.3.1, the separate Debug QA app passed 62 of 62 tests. The unrestricted Release build of 1.5.0 (5), signed with Apple Development, upgraded build 4 in place and displayed the saved connection and **Full access**. See the [acceptance record](ACCEPTANCE.md) for the test scope and remaining checks.
 
 The [StoreKit preview](#storekit-preview) runs only in the simulator. The [dedicated Store candidate](#dedicated-store-candidate) uses a separate build configuration. Neither is needed for the unrestricted source build.
 

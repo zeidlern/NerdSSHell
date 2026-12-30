@@ -10,15 +10,9 @@ function quickPreferences(value = {}) {
   return { defaults: quickSettings(value.defaults), recent: quickRecent(value.recent ?? []) };
 }
 const { appearance } = require('../ui/appearance.js');
-const { validateSettings } = require('./action-settings.cjs');
+const { validateSettings, workbenchPreferences, OS_TYPES, DEFAULT_FAVORITES } = require('./action-settings.cjs');
 const { notifications, sessionDefaults, preferences } = require('./preferences.cjs');
 const DEFAULT_APPEARANCE = Object.freeze(appearance());
-function workbenchPreferences(value = {}) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Quick Actions preferences.');
-  const favorites = value.favorites === undefined ? ['system.info', 'system.disk', 'updates.check'] : value.favorites;
-  if (!Array.isArray(favorites) || favorites.length > 3 || favorites.some(id => typeof id !== 'string' || !/^[a-z]+\.[a-z]+$/.test(id) || id.length > 64)) throw new Error('Invalid Quick Actions favorites.');
-  return { favorites: [...new Set(favorites)] };
-}
 function initialState() { return { version: 1, profiles: [], pins: {}, quickConnect: quickPreferences(), appearance: appearance(), notifications: notifications(), sessionDefaults: sessionDefaults(), workspace: workspace(), workbench: workbenchPreferences(), actionConfiguration: validateSettings() }; }
 function workspace(w = {}) {
   const layout = [1, 2, 4].includes(w.layout) ? w.layout : 1;
@@ -44,8 +38,10 @@ class StateStore {
       try {
         const v = JSON.parse(fs.readFileSync(this.file, 'utf8'));
         if (v.version !== 1 || !Array.isArray(v.profiles) || typeof v.pins !== 'object' || !v.pins) throw new Error('Unsupported settings format.');
-        const legacy = workbenchPreferences(v.workbench);
-        const actionConfiguration = validateSettings(v.actionConfiguration ?? { favoritesByOS: Object.fromEntries(require('./action-settings.cjs').OS_TYPES.map(os => [os, legacy.favorites])) });
+        const legacy = workbenchPreferences(v.workbench, { readLegacy: true });
+        // Only a customized legacy list should become explicit OS overrides.
+        const actionConfiguration = validateSettings(v.actionConfiguration ?? (legacy.favorites.length === DEFAULT_FAVORITES.length
+          ? {} : { favoritesByOS: Object.fromEntries(OS_TYPES.map(os => [os, legacy.favorites])) }));
         this.data = { version: 1, profiles: v.profiles.map(profile), pins: { ...v.pins }, quickConnect: quickPreferences(v.quickConnect), appearance: appearance(v.appearance), notifications: notifications(v.notifications), sessionDefaults: sessionDefaults(v.sessionDefaults), workspace: workspace(v.workspace), workbench: legacy, actionConfiguration };
       } catch (e) {
         // Preserve corrupt data and fail explicitly, rather than silently losing connections or trust pins.
@@ -55,7 +51,8 @@ class StateStore {
   }
   save() {
     const temp = this.file + '.tmp';
-    fs.writeFileSync(temp, JSON.stringify(this.data, null, 2) + '\n', { mode: 0o600 });
+    const workbench = workbenchPreferences(this.data.workbench, { forStorage: true });
+    fs.writeFileSync(temp, JSON.stringify({ ...this.data, workbench }, null, 2) + '\n', { mode: 0o600 });
     // Windows requires a writable file handle for FlushFileBuffers.
     const fd = fs.openSync(temp, 'r+'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
     if (fs.existsSync(this.file)) fs.copyFileSync(this.file, this.file + '.backup');

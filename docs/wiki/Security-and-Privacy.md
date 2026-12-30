@@ -8,7 +8,7 @@ NerdSSHell is a terminal client: it intentionally gives commands access to your 
 
 Use an official release or a specifically reviewed source revision. Check the exact asset’s SHA-256 and the signing requirements for its platform. A version label, checksum on the same download page, green CI badge or source visibility is not an independent security certification. Unsigned builds do not authenticate a publisher.
 
-For 1.5.0, the Windows x64 installer is unsigned. The direct Apple silicon release requires a Developer ID signature and Apple notarization for both the app and disk image. Older Mac updaters expect the `Preview` filename. Keep Windows security checks and macOS Gatekeeper enabled. Check the release notes for each version’s signing status and known limitations. No test or code review can guarantee the absence of vulnerabilities.
+For 1.6.0, the Windows x64 installer is unsigned. The direct Apple silicon release requires a Developer ID signature and Apple notarization for both the app and disk image. Older Mac updaters expect the `Preview` filename. Keep Windows security checks and macOS Gatekeeper enabled. Check the release notes for each version’s signing status and known limitations. No test or code review can guarantee the absence of vulnerabilities.
 
 ## Authentication and terminal safety
 

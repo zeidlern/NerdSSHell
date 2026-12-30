@@ -167,13 +167,27 @@ async function localPowerShellSmoke({ evaluate, wait, check, screenshot }) {
       throw error;
     }
     check(`Phase 2 ${suffix}: Ctrl+C interrupts only the disposable local command`);
+    const actionBar = `views.get(${k}).actionBar`;
+    await wait(`${actionBar}.favoriteButtons.size === 6`, 'Default Favorites did not load.');
+    const wideActionHeight = await evaluate(`${actionBar}.bar.getBoundingClientRect().height`);
     const screen = () => evaluate(`(()=>{const t=views.get(${k}).terminal,b=t.buffer.active;return {cols:t.cols,rows:t.rows,baseY:b.baseY,cursorY:b.cursorY,cursorX:b.cursorX,screen:Array.from({length:t.rows},(_,i)=>({y:i,wrapped:b.getLine(b.baseY+i)?.isWrapped,text:b.getLine(b.baseY+i)?.translateToString(true)}))};})()`);
     for (let cycle = 0; cycle < 3; cycle++) {
       if (cycle===0) console.log('Cycle wide start:',suffix,JSON.stringify(await screen()));
       await evaluate(`$('layoutSideBySide').click(); true`);
       await evaluate('new Promise(resolve=>setTimeout(resolve,300))');
       await evaluate(`views.get(${k}).render.then(()=>true)`);
-      if (cycle===0) console.log('Cycle narrow:',suffix,JSON.stringify(await screen()));
+      if (cycle === 0) {
+        console.log('Cycle narrow:', suffix, JSON.stringify(await screen()));
+        check(`Phase 2 ${suffix}: split Favorites scroll without changing action-bar height`, await evaluate(`(() => {
+          const { bar, favorites } = ${actionBar};
+          if (bar.getBoundingClientRect().height !== ${wideActionHeight} || favorites.scrollWidth <= favorites.clientWidth) return false;
+          const previous = favorites.scrollLeft;
+          favorites.scrollLeft = favorites.scrollWidth;
+          const lastVisible = favorites.lastElementChild.getBoundingClientRect().right <= favorites.getBoundingClientRect().right + 1;
+          favorites.scrollLeft = previous;
+          return lastVisible;
+        })()`));
+      }
       await evaluate(`$('layoutOne').click(); true`);
       await evaluate('new Promise(resolve=>setTimeout(resolve,300))');
       await evaluate(`views.get(${k}).render.then(()=>true)`);

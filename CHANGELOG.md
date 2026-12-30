@@ -4,7 +4,8 @@
 
 ### Changes since 1.4.6
 
-- Update the desktop runtime to Electron 45.8.3 with seven Chromium security backports. Update the build tools minimatch and tar, and pin the iPad app to Apple Swift Crypto 5.2.0. See the [dependency review](https://github.com/zeidlern/NerdSSHell/blob/v1.5.0/docs/DEPENDENCIES.md) for coverage and the separate artwork-tool advisory.
+- Update the desktop runtime to Electron 45.8.3 with seven Chromium security backports. Update the build tools minimatch and tar, and pin the iPad app to Apple Swift Crypto 5.2.0. See the [dependency review](https://github.com/zeidlern/NerdSSHell/blob/v1.5.0/docs/DEPENDENCIES.md) for coverage.
+- Replace the optional Pillow artwork tool with the project’s verified Electron SDK. Future exports go to a separate review directory. This tooling change preserves the approved artwork.
 - Refresh the desktop icons and wordmarks. Open **Help and about → Licenses and third-party notices** to read the bundled license texts and credits offline. Packaging checks cover native dependencies and runtime notices.
 - Keep the existing Windows x64 installer identity, saved settings, SSH behavior and update flow. Exclude unused native binaries from the desktop packages.
 - Add Developer ID signing, separate Apple notarization and stapled-ticket checks for the Apple silicon app and disk image. Remove the Electron example app from the Mac package and explain local network access for connections to servers you select.
